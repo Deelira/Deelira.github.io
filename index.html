@@ -460,6 +460,79 @@
         .wip-card:nth-child(3):last-child figure { aspect-ratio: 4 / 3; }
       }
 
+      /* ---------- nichos completos ---------- */
+      .niche-base {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+        background: var(--line); border: 1px solid var(--line);
+        border-radius: 18px; overflow: hidden; margin-bottom: 34px;
+      }
+      .niche-base div { background: var(--surface); padding: 22px 24px; }
+      .niche-base strong { display: block; font-size: 16.5px; margin-bottom: 5px; letter-spacing: -0.01em; }
+      .niche-base span { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; display: block; }
+      .niche-tools { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+      .niche-filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1 1 auto; }
+      .niche-filter {
+        min-height: 42px; padding: 9px 17px; border-radius: 999px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-family: inherit; font-size: 14.5px; font-weight: 700;
+      }
+      .niche-filter[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .niche-filter:focus-visible, .niche-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .niche-search {
+        min-height: 44px; flex: 1 1 240px; max-width: 360px; width: 100%;
+        padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px;
+      }
+      .niche-count { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-soft); margin: 0 0 22px; }
+      .niche-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+      .niche-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px;
+      }
+      .niche-card[hidden] { display: none; }
+      .niche-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .niche-num { font-family: "IBM Plex Mono", monospace; color: var(--accent); font-size: 14px; font-weight: 500; }
+      .niche-ref {
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; text-transform: uppercase;
+        letter-spacing: 0.05em; background: var(--chip-bg); border-radius: 999px; padding: 6px 11px;
+      }
+      .niche-card h3 { margin: 0; font-size: 23px; letter-spacing: -0.02em; line-height: 1.15; }
+      .niche-card > p { margin: 0; color: var(--ink-soft); line-height: 1.65; font-size: 15.5px; }
+      .niche-core { list-style: none; margin: 4px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+      .niche-core li { font-size: 14.5px; line-height: 1.45; display: flex; gap: 8px; }
+      .niche-core li::before { content: "✓"; color: var(--accent); font-weight: 800; flex: none; }
+      .niche-card details { border-top: 1px solid var(--line); margin-top: 6px; }
+      .niche-card summary {
+        cursor: pointer; font-weight: 800; font-size: 15px; color: var(--accent);
+        padding: 16px 2px 6px; min-height: 44px; list-style: none;
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      }
+      .niche-card summary::-webkit-details-marker { display: none; }
+      .niche-card summary::after { content: "+"; font-size: 22px; line-height: 1; }
+      .niche-card details[open] summary::after { content: "–"; }
+      .niche-groups { display: grid; gap: 18px; padding: 12px 0 8px; }
+      .niche-group h4 {
+        margin: 0 0 8px; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+        text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); font-weight: 500;
+      }
+      .niche-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+      .niche-group li { font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); display: flex; gap: 8px; }
+      .niche-group li::before { content: "—"; color: var(--accent); font-weight: 700; flex: none; }
+      .niche-cta { font-weight: 800; text-decoration: none; font-size: 15px; margin-top: 4px; display: inline-flex; min-height: 36px; align-items: center; }
+      .niche-cta:hover { color: var(--accent); }
+      .niche-empty { border: 1px dashed var(--line); border-radius: 18px; padding: 36px 28px; text-align: center; color: var(--ink-soft); }
+      .niche-empty[hidden] { display: none; }
+      @media (max-width: 900px) { .niche-base { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 760px) {
+        .niche-grid { grid-template-columns: 1fr; }
+        .niche-card { padding: 26px 24px 22px; }
+        .niche-search { max-width: none; }
+      }
+      @media (max-width: 560px) {
+        .niche-base { grid-template-columns: 1fr; }
+        .niche-core { grid-template-columns: 1fr; }
+      }
+
       /* ---------- processo ---------- */
       .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
       .step .n { font-family: "IBM Plex Mono", monospace; font-size: 30px; font-weight: 500; color: var(--accent); }
@@ -545,6 +618,7 @@
           <a href="#precos">Preços</a>
           <a href="#projetos">Projetos</a>
           <a class="nav-systems" href="#sistemas"><span class="live-dot" aria-hidden="true"></span>Sistemas para testar</a>
+          <a href="#nichos">Nichos</a>
           <a href="#processo">Processo</a>
           <a href="#sobre">Sobre</a>
           <a href="#contato">Contato</a>
@@ -808,6 +882,7 @@
               <div class="body">
                 <h3>BugArena</h3>
                 <p>Jogo de quiz de programação com duelos online, ranking e revisão por período da faculdade.</p>
+                <div class="tags"><span class="tag">100 desafios</span><span class="tag">Duelo online</span><span class="tag">XP e ranking</span></div>
                 <button type="button" class="wip-test" data-sys-name="BugArena" data-sys-url="https://bugarena-yxdo.onrender.com" aria-haspopup="dialog">Testar o sistema ↗</button>
               </div>
             </article>
@@ -820,6 +895,7 @@
               <div class="body">
                 <h3>Jobs Fotografias</h3>
                 <p>Sistema para o cliente selecionar as fotos do pacote e os convidados acompanharem o evento ao vivo.</p>
+                <div class="tags"><span class="tag">Live Fotos</span><span class="tag">Seleção do pacote</span><span class="tag">Download</span></div>
                 <button type="button" class="wip-test" data-sys-name="Jobs Fotografias" data-sys-url="https://jobs-fotografias.alissonlira.com.br" aria-haspopup="dialog">Testar o sistema ↗</button>
               </div>
             </article>
@@ -832,37 +908,190 @@
               <div class="body">
                 <h3>SL Presents</h3>
                 <p>Vitrine de presentes e belezaria com catálogo de produtos de exemplo O Boticário e Natura: monte o carrinho e o pedido chega prontinho no WhatsApp da loja.</p>
+                <div class="tags"><span class="tag">Catálogo e estoque</span><span class="tag">Carrinho</span><span class="tag">Pedido no WhatsApp</span></div>
                 <button type="button" class="wip-test" data-sys-name="SL Presents" data-sys-url="https://sl-presentes.alissonlira.com.br" aria-haspopup="dialog">Testar o sistema ↗</button>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
 
-            <!-- Cards pausados por enquanto (14/12/2026): D'HOMEM e Casa Belmont saíram da vitrine,
-                 mas os sistemas seguem no ar. Para voltar, é só descomentar os dois cards abaixo. -->
-            <!--
-            <article class="wip-card">
-              <figure>
-                <span class="wip-badge">● Teste agora — em análise</span>
-                <img src="assets/andamento-dhomem.jpg" width="390" height="294" loading="lazy" alt="Tela inicial da vitrine da loja masculina D'HOMEM em desenvolvimento" />
-              </figure>
-              <div class="body">
-                <h3>D'HOMEM</h3>
-                <p>Vitrine de loja masculina: o cliente passeia pela coleção, monta o kit e chama no WhatsApp.</p>
-                <button type="button" class="wip-test" data-sys-name="D'HOMEM" data-sys-url="https://dhomem-exemplo.onrender.com" aria-haspopup="dialog">Testar o sistema ↗</button>
-              </div>
+      <!-- NICHOS COMPLETOS: escopo fechado de cada sistema, no padrão das grandes referências -->
+      <section id="nichos">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="num">05</span>
+            <div>
+              <h2>11 nichos, sistemas completos</h2>
+              <p>Não é só uma página bonita. Cada nicho já nasce com o que o negócio precisa para vender, atender e organizar a rotina — página do cliente, painel do dono e automação no WhatsApp, espelhado no padrão das grandes referências de cada área. Abra um nicho e veja tudo que entra.</p>
+            </div>
+          </div>
+
+          <div class="niche-base" aria-label="Base profissional presente em todos os sistemas">
+            <div><strong>Página que vende</strong><span>Identidade do negócio, carregamento rápido e tudo pensado primeiro para o celular.</span></div>
+            <div><strong>Painel só do dono</strong><span>Área separada, com login, para você atualizar sem depender de mim nem de programador.</span></div>
+            <div><strong>WhatsApp no fluxo</strong><span>Pedido, agendamento e confirmação chegam prontinhos na conversa que você já usa.</span></div>
+            <div><strong>Google e mapa</strong><span>SEO local, endereço, horário e rota para quem procura o seu serviço na cidade.</span></div>
+            <div><strong>Números na mão</strong><span>Visitas, pedidos, agendamentos e itens mais procurados, sem planilha solta.</span></div>
+            <div><strong>Segurança e suporte</strong><span>HTTPS, backup, privacidade dos dados dos clientes e treinamento na entrega.</span></div>
+          </div>
+
+          <div class="niche-tools">
+            <div class="niche-filters" role="group" aria-label="Filtrar nichos">
+              <button type="button" class="niche-filter" data-filter="todos" aria-pressed="true">Todos</button>
+              <button type="button" class="niche-filter" data-filter="vendas" aria-pressed="false">Vendas e pedidos</button>
+              <button type="button" class="niche-filter" data-filter="agenda" aria-pressed="false">Agenda e saúde</button>
+              <button type="button" class="niche-filter" data-filter="conteudo" aria-pressed="false">Conteúdo e educação</button>
+            </div>
+            <input class="niche-search" id="nicheSearch" type="search" placeholder="Buscar: delivery, prontuário, estoque…" aria-label="Buscar nicho ou recurso" />
+          </div>
+          <p class="niche-count" id="nicheCount" aria-live="polite">11 nichos completos</p>
+
+          <div class="niche-grid" id="nicheGrid">
+            <article class="niche-card" data-cat="vendas" data-search="loja moda roupa catalogo estoque tamanho cor carrinho vitrine">
+              <div class="niche-top"><span class="niche-num">/01</span><span class="niche-ref">Padrão · Nuvemshop / Shopify</span></div>
+              <h3>Loja de moda</h3>
+              <p>Vitrine viva da coleção: o cliente passeia, monta o kit e fecha no WhatsApp — e você troca peça e preço em minutos.</p>
+              <ul class="niche-core"><li>Catálogo por categoria</li><li>Tamanho, cor e estoque</li><li>Carrinho e pedido no WhatsApp</li><li>Novidades e promoções</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Busca, filtros e página de cada peça com fotos e medidas</li><li>Provador de combinação: monte o look completo</li><li>Entrega, retirada, troca e formas de pagamento claras</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Cadastro de peças, variações, estoque e preço promocional</li><li>Pedidos recebidos, status e histórico do cliente</li><li>Cupom, coleção da estação e peças em destaque</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Pedido formatado no WhatsApp e aviso de peça esgotada</li><li>Mais vistos, mais pedidos e estoque baixo em alerta</li><li>Link pronto para Instagram, bio e status</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
             </article>
 
-            <article class="wip-card">
-              <figure>
-                <span class="wip-badge">● Teste agora — em análise</span>
-                <img src="assets/andamento-casa-belmont.jpg" width="390" height="390" loading="lazy" alt="Tela inicial da página do salão Casa Belmont em desenvolvimento" />
-              </figure>
-              <div class="body">
-                <h3>Casa Belmont</h3>
-                <p>Página de salão com serviços, resultados e agendamento direto no WhatsApp.</p>
-                <button type="button" class="wip-test" data-sys-name="Casa Belmont" data-sys-url="https://casa-belmont-exemplo.onrender.com" aria-haspopup="dialog">Testar o sistema ↗</button>
-              </div>
+            <article class="niche-card" data-cat="agenda" data-search="salao barbearia beleza cabelo unha agenda profissional comissao">
+              <div class="niche-top"><span class="niche-num">/02</span><span class="niche-ref">Padrão · Trinks / Booksy</span></div>
+              <h3>Salão e barbearia</h3>
+              <p>Agenda cheia sem telefone tocando: o cliente escolhe serviço, profissional e horário livre — e você só atende.</p>
+              <ul class="niche-core"><li>Agendamento online</li><li>Profissionais e serviços</li><li>Lembrete no WhatsApp</li><li>Resultados e avaliações</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Serviços com preço, duração e fotos de resultados</li><li>Horários realmente livres, sem conflito de agenda</li><li>Pacotes, combos e vale-presente</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Agenda do dia por profissional, bloqueios e folgas</li><li>Cadastro de clientes, preferências e histórico</li><li>Comissão, caixa do dia e serviços mais procurados</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Confirmação, lembrete e pedido de avaliação automáticos</li><li>Lista de espera quando o horário lota</li><li>Retorno de cliente que sumiu há semanas</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
             </article>
-            -->
+
+            <article class="niche-card" data-cat="agenda" data-search="fisioterapia fisio saude consulta avaliacao sessao evolucao paciente">
+              <div class="niche-top"><span class="niche-num">/03</span><span class="niche-ref">Padrão · Doctoralia</span></div>
+              <h3>Fisioterapia</h3>
+              <p>Confiança antes da primeira sessão: especialidades claras, agenda online e acompanhamento da evolução do paciente.</p>
+              <ul class="niche-core"><li>Agendamento de avaliação</li><li>Especialidades e convênios</li><li>Prontuário de evolução</li><li>Lembrete de sessão</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Paciente vê</h4><ul><li>Áreas de atuação, formação e depoimentos</li><li>Primeira avaliação com horários livres e endereço no mapa</li><li>Orientações pré-sessão e perguntas frequentes</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Agenda, pacotes de sessões e faltas</li><li>Ficha do paciente e evolução sessão a sessão</li><li>Recebimentos por paciente e por convênio</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Lembrete e confirmação no WhatsApp</li><li>Aviso de pacote acabando para renovar</li><li>Dados de saúde protegidos, acesso só com login</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="agenda" data-search="psicologia psicologa terapia prontuario sigilo sessao online paciente lgpd">
+              <div class="niche-top"><span class="niche-num">/04</span><span class="niche-ref">Padrão · Doctoralia Pro</span></div>
+              <h3>Psicologia</h3>
+              <p>Acolhimento com sigilo: agenda discreta, prontuário protegido e a rotina do consultório organizada num lugar só.</p>
+              <ul class="niche-core"><li>Agenda online e presencial</li><li>Prontuário sigiloso</li><li>Lembrete discreto</li><li>Controle de sessões</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Paciente vê</h4><ul><li>Abordagem, público atendido e como funciona a terapia</li><li>Horários livres sem expor a agenda de ninguém</li><li>Valor, duração e atendimento online explicados</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Prontuário por paciente, com acesso só seu</li><li>Agenda, remarcação, faltas e pacotes mensais</li><li>Financeiro por paciente, sem misturar com o pessoal</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Lembrete neutro, sem expor o motivo da consulta</li><li>Contrato e orientações enviados na primeira sessão</li><li>Privacidade e LGPD desde a estrutura do sistema</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+            <article class="niche-card" data-cat="agenda" data-search="massoterapia massagem relaxamento bem estar sessao pacote vale presente">
+              <div class="niche-top"><span class="niche-num">/05</span><span class="niche-ref">Padrão · Trinks / Booksy</span></div>
+              <h3>Massoterapia e bem-estar</h3>
+              <p>Experiência que se vende sozinha: técnicas, benefícios e pacotes com agendamento em poucos toques.</p>
+              <ul class="niche-core"><li>Agendamento online</li><li>Técnicas e benefícios</li><li>Pacotes e vale-presente</li><li>Ficha de anamnese</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Cada técnica com duração, benefício e preço</li><li>Horários livres e escolha do ambiente</li><li>Pacote com desconto e vale-presente para presentear</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Agenda com tempo de preparo entre sessões</li><li>Anamnese, contraindicações e preferências do cliente</li><li>Saldo de pacotes e validade de cada vale</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Confirmação e lembrete no WhatsApp</li><li>Convite de retorno no ritmo ideal de cada cliente</li><li>Técnicas mais procuradas e horários de pico</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="conteudo" data-search="agencia marketing social media conteudo portfolio servicos leads proposta">
+              <div class="niche-top"><span class="niche-num">/06</span><span class="niche-ref">Padrão · mLabs / Etus</span></div>
+              <h3>Agência de marketing</h3>
+              <p>Vitrine que prova resultado: serviços, cases e uma entrada organizada para novos clientes pedirem proposta.</p>
+              <ul class="niche-core"><li>Serviços e planos</li><li>Cases com resultado</li><li>Pedido de proposta</li><li>Vitrine de conteúdo</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Serviços, planos e o que entra em cada um</li><li>Cases, bastidores e conteúdo recente da agência</li><li>Formulário de briefing que já qualifica o pedido</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Leads recebidos com origem e status de contato</li><li>Publicação de cases e novidades sem programador</li><li>Clientes ativos, entregas e renovação de contrato</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Lead novo cai direto no WhatsApp da equipe</li><li>Resposta automática com próximos passos</li><li>Serviço mais pedido e canal que mais traz cliente</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="conteudo" data-search="fotografia fotografo evento live fotos galeria selecao album casamento formatura">
+              <div class="niche-top"><span class="niche-num">/07</span><span class="niche-ref">Padrão · Alboom</span></div>
+              <h3>Fotografia e Live Fotos</h3>
+              <p>O evento acontecendo na tela do convidado — e o cliente selecionando o álbum sem troca infinita de mensagens.</p>
+              <ul class="niche-core"><li>Galeria ao vivo do evento</li><li>Seleção de fotos do pacote</li><li>Portfólio por tipo de evento</li><li>Pedido de orçamento</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente e convidado veem</h4><ul><li>Fotos do evento publicadas durante a festa, por capítulo</li><li>Busca e download em alta qualidade</li><li>Seleção das fotos do pacote com contador ao vivo</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Criação de evento com página e código próprios</li><li>Publicação automática das fotos, sem duplicar</li><li>Contratos, datas e entregas pendentes</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Link do evento pronto para QR code na mesa</li><li>Aviso quando o cliente termina a seleção</li><li>Acessos e downloads de cada evento</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="vendas" data-search="lanchonete hamburgueria delivery ifood cardapio pedido entrega fidelidade combo">
+              <div class="niche-top"><span class="niche-num">/08</span><span class="niche-ref">Padrão · iFood / Anota AI</span></div>
+              <h3>Lanchonete e delivery próprio</h3>
+              <p>Seu delivery sem mensalidade de plataforma: cardápio seu, cliente seu, pedido direto no seu WhatsApp.</p>
+              <ul class="niche-core"><li>Cardápio com fotos e combos</li><li>Carrinho e checkout simples</li><li>Entrega ou retirada</li><li>Aberto/fechado ao vivo</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Cardápio por categoria, adicionais e observação do lanche</li><li>Taxa e tempo de entrega antes de fechar</li><li>Pagamento na entrega ou no Pix, sem cadastro chato</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Preço, combo do dia e item esgotado na hora</li><li>Pedidos recebidos, status e impressão da comanda</li><li>Área de entrega, taxa por bairro e horários</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Pedido completo e formatado no WhatsApp</li><li>Fidelidade com carimbo digital para quem volta</li><li>Lanches campeões e horários de maior movimento</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+            <article class="niche-card" data-cat="vendas" data-search="presentes cosmeticos perfumaria boticario natura catalogo kit estoque revenda">
+              <div class="niche-top"><span class="niche-num">/09</span><span class="niche-ref">Padrão · Nuvemshop</span></div>
+              <h3>Presentes e cosméticos</h3>
+              <p>Catálogo sempre atualizado para vender sem depender de foto solta no status: kit montado, estoque certo, pedido no WhatsApp.</p>
+              <ul class="niche-core"><li>Catálogo por categoria</li><li>Kits para presentear</li><li>Estoque em tempo real</li><li>Carrinho no WhatsApp</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Cliente vê</h4><ul><li>Perfumes, cuidados e kits com preço e descrição</li><li>Busca por ocasião: aniversário, mãe, namorados</li><li>Cartão de presente e embalagem na finalização</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Cadastro com foto, categoria, preço e quantidade</li><li>Alerta de estoque baixo e item que acabou</li><li>Pedidos, clientes frequentes e datas especiais</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Pedido no WhatsApp já com itens e total</li><li>Lembrete de data comemorativa para o cliente fiel</li><li>Produtos campeões em cada época do ano</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="conteudo" data-search="quiz educacao jogo escola curso aluno ranking duelo xp trilha aprendizagem">
+              <div class="niche-top"><span class="niche-num">/10</span><span class="niche-ref">Padrão · Kahoot</span></div>
+              <h3>Quiz e educação gamificada</h3>
+              <p>Aprender jogando: trilhas de desafios, duelo com colegas e ranking que faz o aluno voltar todo dia.</p>
+              <ul class="niche-core"><li>Trilhas por assunto</li><li>Duelo e ranking</li><li>XP, nível e conquistas</li><li>Revisão do conteúdo</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Aluno vê</h4><ul><li>Desafios por trilha e nível, com explicação da resposta</li><li>Duelo em tempo real e ranking da turma</li><li>Progresso, sequência de dias e medalhas</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Banco de questões por tema e dificuldade</li><li>Turmas, alunos e desempenho de cada um</li><li>Assuntos com mais erro para reforçar em aula</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Desafio do dia e lembrete de sequência</li><li>Relatório de evolução por aluno e por turma</li><li>Login simples, pensado para o celular</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+
+            <article class="niche-card" data-cat="conteudo" data-search="portfolio pessoal identidade visual marca designer profissional cases behance">
+              <div class="niche-top"><span class="niche-num">/11</span><span class="niche-ref">Padrão · Behance</span></div>
+              <h3>Portfólio e identidade pessoal</h3>
+              <p>Sua marca com presença de referência: cases bem apresentados, serviços claros e contato em um toque.</p>
+              <ul class="niche-core"><li>Identidade visual completa</li><li>Cases com galeria</li><li>Serviços e preços</li><li>Contato direto</li></ul>
+              <details><summary>Ver sistema completo</summary><div class="niche-groups">
+                <div class="niche-group"><h4>Visitante vê</h4><ul><li>Quem você é, o que faz e para quem já fez</li><li>Cases com marca, paleta, tipografia e aplicações</li><li>Pacotes com preço fechado, sem precisar perguntar</li></ul></div>
+                <div class="niche-group"><h4>Você controla</h4><ul><li>Novos trabalhos e sistemas para testar</li><li>Preços, pacotes e disponibilidade</li><li>Links de Instagram, WhatsApp e e-mail num lugar só</li></ul></div>
+                <div class="niche-group"><h4>Automação e números</h4><ul><li>Pedido de orçamento já formatado no WhatsApp</li><li>Link único para bio, cartão e proposta</li><li>Visitas e cliques em cada serviço</li></ul></div>
+              </div></details>
+              <a class="niche-cta" href="#contato">Quero esse sistema →</a>
+            </article>
+          </div>
+          <div class="niche-empty" id="nicheEmpty" hidden>
+            <p style="margin:0 0 6px;"><strong>Não achei esse nicho aqui — ainda.</strong></p>
+            <p style="margin:0;">Me conta como o seu negócio funciona que eu monto o sistema no mesmo padrão: página do cliente, seu painel e WhatsApp no fluxo. <a href="#contato" style="font-weight:800;">Falar comigo →</a></p>
           </div>
         </div>
       </section>
@@ -871,7 +1100,7 @@
       <section id="processo">
         <div class="wrap">
           <div class="sec-head">
-            <span class="num">05</span>
+            <span class="num">06</span>
             <div>
               <h2>Como funciona</h2>
               <p>Do primeiro papo à entrega, em quatro passos simples.</p>
@@ -906,7 +1135,7 @@
       <section id="sobre">
         <div class="wrap">
           <div class="sec-head">
-            <span class="num">06</span>
+            <span class="num">07</span>
             <div><h2>Sobre</h2></div>
           </div>
           <div class="about">
@@ -998,6 +1227,40 @@
         // Letreiro: duplica o conteúdo para o loop contínuo
         var track = document.getElementById("marqueeTrack");
         if (track) { track.innerHTML += track.innerHTML; }
+
+        // Nichos completos: filtro por área + busca por recurso (estoque, delivery…)
+        var nicheCards = Array.prototype.slice.call(document.querySelectorAll(".niche-card"));
+        var nicheFilters = document.querySelectorAll(".niche-filter");
+        var nicheSearch = document.getElementById("nicheSearch");
+        var nicheCount = document.getElementById("nicheCount");
+        var nicheEmpty = document.getElementById("nicheEmpty");
+        var activeFilter = "todos";
+        function normalizeText(t) {
+          return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        function applyNicheFilter() {
+          var q = normalizeText(nicheSearch ? nicheSearch.value.trim() : "");
+          var visible = 0;
+          nicheCards.forEach(function (card) {
+            var inCat = activeFilter === "todos" || card.getAttribute("data-cat") === activeFilter;
+            var inSearch = !q || normalizeText(card.textContent + " " + (card.getAttribute("data-search") || "")).indexOf(q) !== -1;
+            var show = inCat && inSearch;
+            card.hidden = !show;
+            if (show) { visible++; }
+          });
+          if (nicheCount) {
+            nicheCount.textContent = visible === 1 ? "1 nicho completo" : visible + " nichos completos";
+          }
+          if (nicheEmpty) { nicheEmpty.hidden = visible !== 0; }
+        }
+        nicheFilters.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeFilter = btn.getAttribute("data-filter");
+            nicheFilters.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            applyNicheFilter();
+          });
+        });
+        if (nicheSearch) { nicheSearch.addEventListener("input", applyNicheFilter); }
 
         // Projetos em andamento: o sistema abre num pop-up em tela cheia,
         // dentro do próprio portfólio. O iframe só carrega ao abrir o modal
