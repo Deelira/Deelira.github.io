@@ -123,10 +123,11 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <label>E-mail<input id="email" type="email" autocomplete="username" value="alisson@lira.com.br" required></label>
     <label><span id="senha-rotulo">Senha</span><input id="senha" type="password" autocomplete="current-password" required></label>
     <label id="confirmar-wrap" hidden>Confirmar senha<input id="confirmar-senha" type="password" autocomplete="new-password"></label>
-    <p class="note" id="login-ajuda" hidden>Primeiro acesso neste aparelho: crie sua senha (mínimo de 6 caracteres). Ela fica guardada só aqui, em código — nunca no chat nem no site.</p>
+    <p class="note" id="login-ajuda" hidden>Primeiro acesso: crie sua senha uma vez só (mínimo de 6 caracteres). Ela vale em qualquer aparelho.</p>
     <p class="note" id="login-erro" role="alert" hidden></p>
     <button class="btn gold" id="login-btn" style="width:100%;margin-top:16px">Entrar no painel</button>
-    <p class="note" style="margin-top:12px">Trava deste aparelho por enquanto — o login no servidor vem depois.</p>
+    <button class="btn" type="button" id="login-modo" style="margin-top:12px">Primeiro acesso? Criar senha</button>
+    <p class="note" style="margin-top:12px">Login no servidor: a mesma senha em qualquer aparelho.</p>
   </form>
 </div>
 
@@ -142,7 +143,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 
 <section class="card" id="trocar-senha" hidden style="margin-bottom:16px">
   <h2>Trocar senha</h2>
-  <p class="note">A senha nova vale neste aparelho. Mínimo de 6 caracteres.</p>
+  <p class="note">A senha nova vale em qualquer aparelho. Mínimo de 6 caracteres.</p>
   <form id="trocar-senha-form">
     <label style="display:block;font-weight:700;margin:14px 0 7px">Senha atual<input id="senha-atual" type="password" autocomplete="current-password" required style="width:100%;margin-top:7px"></label>
     <label style="display:block;font-weight:700;margin:14px 0 7px">Nova senha<input id="senha-nova" type="password" autocomplete="new-password" required style="width:100%;margin-top:7px"></label>
@@ -217,17 +218,20 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 </div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* Login do Alisson: e-mail fixo e senha criada por ele no painel.
-   Só o hash SHA-256 fica neste aparelho (localStorage) — a senha em si
-   nunca vai pro código, pro chat nem pro servidor. É uma trava do
-   aparelho até existir login no servidor. */
+/* Login de verdade no servidor (Supabase Auth do projeto jobs-fotografias):
+   e-mail fixo, senha criada uma vez só pelo Alisson no painel e válida em
+   qualquer aparelho. Sessão persistida e renovada pelo supabase-js. */
 var LOGIN_EMAIL="alisson@lira.com.br";
-var SENHA_HASH_KEY="central-alisson-senha-hash";
-var SESSAO_KEY="central-alisson";
 var SB_URL="https://xlwtwfnfkpsuktjhlraf.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
+var sbAuth=(window.supabase&&window.supabase.createClient)
+  ?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
+  :null;
+/* Limpa a trava local antiga: ela não vale mais. */
+try{localStorage.removeItem("central-alisson-senha-hash");sessionStorage.removeItem("central-alisson")}catch(e){}
 
 var SISTEMAS=[
  {id:"jobs",nome:"Jobs Fotografias",desc:"Site, galerias de clientes e Live Fotos em evento.",url:"https://jobs-fotografias.alissonlira.com.br",admin:"https://jobs-fotografias.alissonlira.com.br/admin.html",contadores:[]},
@@ -259,39 +263,66 @@ function entrar(){
   $("login").hidden=true;$("painel").hidden=false;
   montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
-function hashGuardado(){try{return localStorage.getItem(SENHA_HASH_KEY)||""}catch(e){return""}}
-async function hashSenha(senha){
-  if(!window.crypto||!crypto.subtle)throw new Error("sem-crypto");
-  var dados=new TextEncoder().encode(LOGIN_EMAIL+":"+senha);
-  var buf=await crypto.subtle.digest("SHA-256",dados);
-  return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
-}
 function erroLogin(msg){var e=$("login-erro");e.textContent=msg;e.hidden=!msg}
+var modoCriar=false;
 function prepararLogin(){
-  var primeiro=!hashGuardado();
-  $("confirmar-wrap").hidden=!primeiro;
-  $("confirmar-senha").required=primeiro;
-  $("login-ajuda").hidden=!primeiro;
-  $("senha-rotulo").textContent=primeiro?"Crie sua senha":"Senha";
-  $("senha").autocomplete=primeiro?"new-password":"current-password";
-  $("login-btn").textContent=primeiro?"Criar senha e entrar":"Entrar no painel";
+  $("confirmar-wrap").hidden=!modoCriar;
+  $("confirmar-senha").required=modoCriar;
+  $("login-ajuda").hidden=!modoCriar;
+  $("senha-rotulo").textContent=modoCriar?"Crie sua senha":"Senha";
+  $("senha").autocomplete=modoCriar?"new-password":"current-password";
+  $("login-btn").textContent=modoCriar?"Criar senha e entrar":"Entrar no painel";
+  $("login-modo").textContent=modoCriar?"Já criei minha senha — entrar":"Primeiro acesso? Criar senha";
 }
+$("login-modo").addEventListener("click",function(){modoCriar=!modoCriar;erroLogin("");prepararLogin();$("senha").focus()});
 prepararLogin();
+function msgErroAuth(err,criando){
+  var m=String((err&&err.message)||err||"").toLowerCase();
+  if(m.indexOf("email not confirmed")>=0||m.indexOf("not confirmed")>=0)
+    return "Falta confirmar o e-mail: abre a caixa de entrada de "+LOGIN_EMAIL+", clica no link de confirmação do Supabase e depois entra aqui com a senha criada. Se o e-mail não chegar, a confirmação precisa ser desligada no Supabase (Authentication → Providers → Email → Confirm email).";
+  if(m.indexOf("already registered")>=0||m.indexOf("already exists")>=0||m.indexOf("user already")>=0)
+    return "Essa conta já foi criada. Volta pra “Já criei minha senha — entrar” e entra com a senha que tu definiu.";
+  if(m.indexOf("invalid login")>=0||m.indexOf("invalid credentials")>=0)
+    return "E-mail ou senha não conferem. Se ainda não criou a senha, toca em “Primeiro acesso? Criar senha”.";
+  if(m.indexOf("password")>=0&&(m.indexOf("least")>=0||m.indexOf("short")>=0||m.indexOf("weak")>=0))
+    return "A senha precisa ter pelo menos 6 caracteres.";
+  if(m.indexOf("rate")>=0||m.indexOf("too many")>=0)
+    return "Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.";
+  return criando?"Não consegui criar a senha agora. Confere a internet e tenta de novo."
+                :"Não consegui entrar agora. Confere a internet e tenta de novo.";
+}
 $("login-form").addEventListener("submit",async function(e){
   e.preventDefault();erroLogin("");
   if($("email").value.trim().toLowerCase()!==LOGIN_EMAIL){erroLogin("E-mail ou senha não conferem.");return}
-  var senha=$("senha").value,guardado=hashGuardado();
+  if(!sbAuth){erroLogin("Não consegui carregar o login no servidor. Confere a internet, atualiza a página e tenta de novo.");return}
+  var senha=$("senha").value,btn=$("login-btn");
+  if(modoCriar){
+    if(senha.length<6){erroLogin("A senha precisa ter pelo menos 6 caracteres.");return}
+    if(senha!==$("confirmar-senha").value){erroLogin("As senhas não são iguais. Confere e tenta de novo.");return}
+  }
+  btn.disabled=true;btn.textContent=modoCriar?"Criando senha…":"Entrando…";
   try{
-    if(!guardado){
-      if(senha.length<6){erroLogin("A senha precisa ter pelo menos 6 caracteres.");return}
-      if(senha!==$("confirmar-senha").value){erroLogin("As senhas não são iguais. Confere e tenta de novo.");return}
-      localStorage.setItem(SENHA_HASH_KEY,await hashSenha(senha));
-    }else if(await hashSenha(senha)!==guardado){erroLogin("E-mail ou senha não conferem.");return}
-  }catch(err){erroLogin("Não consegui guardar/conferir a senha neste navegador. Tenta pelo endereço https da central.");return}
-  $("senha").value="";$("confirmar-senha").value="";
-  sessionStorage.setItem(SESSAO_KEY,"1");entrar();
+    var r=modoCriar
+      ?await sbAuth.auth.signUp({email:LOGIN_EMAIL,password:senha})
+      :await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha});
+    if(r.error){erroLogin(msgErroAuth(r.error,modoCriar));return}
+    if(modoCriar&&r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0){
+      erroLogin("Essa conta já foi criada. Volta pra “Já criei minha senha — entrar” e entra com a senha que tu definiu.");return;
+    }
+    if(!r.data||!r.data.session){
+      erroLogin("Senha criada. Agora confirma o e-mail: abre a caixa de entrada de "+LOGIN_EMAIL+", clica no link de confirmação do Supabase e depois entra aqui com a senha criada. Se o e-mail não chegar, a confirmação precisa ser desligada no Supabase (Authentication → Providers → Email → Confirm email).");
+      modoCriar=false;prepararLogin();return;
+    }
+    $("senha").value="";$("confirmar-senha").value="";
+    entrar();
+  }catch(err){erroLogin(msgErroAuth(err,modoCriar))}
+  finally{btn.disabled=false;prepararLogin()}
 });
-$("sair").addEventListener("click",function(){sessionStorage.removeItem(SESSAO_KEY);location.reload()});
+$("sair").addEventListener("click",async function(){
+  this.disabled=true;
+  try{if(sbAuth)await sbAuth.auth.signOut()}catch(e){}
+  location.reload();
+});
 function msgTrocar(msg){var e=$("trocar-senha-msg");e.textContent=msg;e.hidden=!msg}
 $("trocar-senha-btn").addEventListener("click",function(){
   var sec=$("trocar-senha"),abrir=sec.hidden;
@@ -305,18 +336,20 @@ $("trocar-senha-cancelar").addEventListener("click",function(){
 $("trocar-senha-form").addEventListener("submit",async function(e){
   e.preventDefault();msgTrocar("");
   var nova=$("senha-nova").value;
+  if(!sbAuth){msgTrocar("Login no servidor não carregou. Atualiza a página e tenta de novo.");return}
+  if(nova.length<6){msgTrocar("A nova senha precisa ter pelo menos 6 caracteres.");return}
+  if(nova!==$("senha-nova-confirmar").value){msgTrocar("As senhas novas não são iguais. Confere e tenta de novo.");return}
   try{
-    if(await hashSenha($("senha-atual").value)!==hashGuardado()){msgTrocar("A senha atual não confere.");return}
-    if(nova.length<6){msgTrocar("A nova senha precisa ter pelo menos 6 caracteres.");return}
-    if(nova!==$("senha-nova-confirmar").value){msgTrocar("As senhas novas não são iguais. Confere e tenta de novo.");return}
-    localStorage.setItem(SENHA_HASH_KEY,await hashSenha(nova));
-  }catch(err){msgTrocar("Não consegui trocar a senha neste navegador. Tenta pelo endereço https da central.");return}
-  this.reset();msgTrocar("Senha trocada neste aparelho.");
+    var conf=await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:$("senha-atual").value});
+    if(conf.error){msgTrocar("A senha atual não confere.");return}
+    var r=await sbAuth.auth.updateUser({password:nova});
+    if(r.error){msgTrocar(msgErroAuth(r.error,false));return}
+  }catch(err){msgTrocar("Não consegui trocar a senha agora. Confere a internet e tenta de novo.");return}
+  this.reset();msgTrocar("Senha trocada. A nova vale em qualquer aparelho.");
 });
-/* Recarregamento logado: entrar() só é chamado no fim do script (abaixo),
-   depois que TODOS e as demais estruturas já foram montadas. Chamar aqui
-   quebrava montarLista() com TODOS ainda undefined e a lista de
-   sistemas principais ficava vazia ao atualizar a página. */
+/* Recarregamento logado: a sessão do Supabase é conferida no fim do
+   script (abaixo), depois que TODOS e as demais estruturas já foram
+   montadas. Chamar entrar() antes quebrava montarLista(). */
 
 setInterval(function(){$("relogio").textContent=new Date().toLocaleTimeString("pt-BR")},1000);
 
@@ -486,6 +519,7 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
+ {id:"nov-20261216-login-servidor",quando:"2026-12-16T08:55:00-03:00",titulo:"Login da central no servidor",texto:"Senha criada uma vez só e válida em qualquer aparelho, com o e-mail alisson@lira.com.br."},
  {id:"nov-20261216-central",quando:"2026-12-16T07:50:00-03:00",titulo:"Central administrativa nova",texto:"Painel no padrão do portfólio: Jobs, SL Presents e portfólio em destaque, prospectos recolhidos."},
  {id:"nov-20261216-online",quando:"2026-12-16T07:30:00-03:00",titulo:"Online agora no Live Fotos",texto:"O AO VIVO do Jobs mostra quantas pessoas estão na página do evento ao mesmo tempo."},
  {id:"nov-20261216-contadores",quando:"2026-12-16T07:10:00-03:00",titulo:"Contadores por nicho",texto:"Cada sistema mostra só os números que fazem sentido pra ele: pedidos nas lojas, visitas e logins nos agendamentos."}
@@ -616,9 +650,18 @@ function desenharGrafico(){
 var graficoTimer=null;
 window.addEventListener("resize",function(){clearTimeout(graficoTimer);graficoTimer=setTimeout(desenharGrafico,120)});
 if(window.ResizeObserver)new ResizeObserver(function(){desenharGrafico()}).observe($("grafico"));
-/* Inicialização: com login guardado na sessão, entra direto — agora sim,
-   com TODOS, notificações e demais estruturas já prontas. */
-if(sessionStorage.getItem(SESSAO_KEY)==="1"&&hashGuardado())entrar();else sessionStorage.removeItem(SESSAO_KEY);
+/* Inicialização: sessão do Supabase Auth (persistida e renovada) entra
+   direto — agora sim, com TODOS e demais estruturas já prontas. */
+if(sbAuth){
+  sbAuth.auth.onAuthStateChange(function(evento,sessao){
+    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
+  });
+  sbAuth.auth.getSession().then(function(r){
+    var sessao=r&&r.data?r.data.session:null;
+    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
+    else if(sessao)sbAuth.auth.signOut();
+  }).catch(function(){});
+}
 </script>
 </body>
 </html>
