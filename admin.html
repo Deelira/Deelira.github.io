@@ -49,6 +49,18 @@ canvas{width:100%;height:180px;background:#121110cc;border:1px solid var(--line)
 .note{color:var(--mut);font-size:14px;line-height:1.5}.ok{color:var(--green)}.warn{color:var(--gold2)}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}.loginbox{width:min(430px,100%)}
 .loginbox label{display:block;font-weight:700;margin:14px 0 7px}.loginbox input{width:100%}
+
+/* Central de notificações */
+.sino{position:relative}
+.selo{position:absolute;top:-7px;right:-7px;background:var(--gold);color:#161310;font-size:12px;font-weight:800;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+.notif{margin:0 0 22px}
+.notif-item{display:flex;gap:14px;padding:16px 4px;border-top:1px solid var(--line);align-items:flex-start}
+.notif-item:first-of-type{border-top:0}
+.notif-item .ponto{width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:7px;flex:none}
+.notif-item.lida{opacity:.55}.notif-item.lida .ponto{background:#555}
+.notif-item b{display:block;font-size:16px}
+.notif-item p{color:var(--mut);margin:3px 0 0;line-height:1.45}
+.notif-item time{margin-left:auto;color:var(--mut);font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap;padding-top:4px}
 [hidden]{display:none!important}
 footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
 @media(max-width:640px){.wrap{padding:16px}.kpi b{font-size:34px}header.top{align-items:flex-start}}
@@ -87,11 +99,17 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
 <div class="wrap">
 <header class="top">
   <div class="logo"><span class="eyebrow">Painel administrativo</span><div class="brand">Alisson Lira<span>.</span></div><p class="sub">Todos os sistemas, num lugar só · <span id="relogio"></span></p></div>
-  <div class="row"><button class="btn" id="atualizar">Atualizar status</button><button class="btn" id="sair">Sair</button></div>
+  <div class="row"><button class="btn sino" id="sino" aria-expanded="false" aria-controls="notificacoes">🔔 Notificações<span class="selo" id="selo-notif" hidden>0</span></button><button class="btn" id="atualizar">Atualizar status</button><button class="btn" id="sair">Sair</button></div>
 </header>
 
 
 
+
+<section class="card notif" id="notificacoes" hidden>
+  <div class="row"><div><span class="tag">Central de notificações</span><h2 style="margin-top:6px">Novidades</h2></div><span class="spacer"></span><button class="btn" id="notif-lidas">Marcar todas como lidas</button></div>
+  <div id="notif-lista" style="margin-top:10px"></div>
+  <p class="note">Evento novo do Jobs e pedido novo nos sistemas entram aqui sozinhos. Atualizações que fazemos nos sites também.</p>
+</section>
 <div id="inicio">
 <section>
   <h2>Sistemas principais</h2><p class="note">Os que estão no ar. Toca num sistema para ver status e opções dele.</p>
@@ -186,7 +204,7 @@ function fmt(n){return n==null||isNaN(n)?"—":Number(n).toLocaleString("pt-BR")
 
 function entrar(){
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();conferirStatus();carregarEventos();
+  montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
 $("login-form").addEventListener("submit",function(e){
   e.preventDefault();
@@ -358,6 +376,95 @@ function atualizarLive(){
     }).join("");
   });
 }
+
+/* ---------- Central de notificações ----------
+   Fontes reais: eventos_live (evento novo do Jobs), metricas_sistemas
+   (aumento de pedidos por sistema) e a lista NOVIDADES abaixo, que a
+   gente edita a cada atualização feita nos sites. Primeira carga só
+   semeia o que já existe, sem notificar tudo de uma vez. */
+var NOVIDADES=[
+ {id:"nov-20261216-central",quando:"2026-12-16T07:50:00-03:00",titulo:"Central administrativa nova",texto:"Painel no padrão do portfólio: Jobs, SL Presents e portfólio em destaque, prospectos recolhidos."},
+ {id:"nov-20261216-online",quando:"2026-12-16T07:30:00-03:00",titulo:"Online agora no Live Fotos",texto:"O AO VIVO do Jobs mostra quantas pessoas estão na página do evento ao mesmo tempo."},
+ {id:"nov-20261216-contadores",quando:"2026-12-16T07:10:00-03:00",titulo:"Contadores por nicho",texto:"Cada sistema mostra só os números que fazem sentido pra ele: pedidos nas lojas, visitas e logins nos agendamentos."}
+];
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var notifGeradas=lsGet("central-notif-geradas",[]);
+var notifLidas=lsGet("central-notif-lidas",[]);
+function todasNotif(){
+  return NOVIDADES.concat(notifGeradas).sort(function(a,b){return new Date(b.quando)-new Date(a.quando)});
+}
+function renderNotif(){
+  var lista=todasNotif();
+  var naoLidas=lista.filter(function(n){return notifLidas.indexOf(n.id)<0}).length;
+  var selo=$("selo-notif");
+  selo.hidden=naoLidas===0;
+  selo.textContent=naoLidas>9?"9+":String(naoLidas);
+  $("notif-lista").innerHTML=lista.length?lista.map(function(n){
+    var lida=notifLidas.indexOf(n.id)>=0;
+    var d=new Date(n.quando);
+    var quando=isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    return '<div class="notif-item'+(lida?" lida":"")+'"><span class="ponto"></span><div><b>'+esc(n.titulo)+'</b><p>'+esc(n.texto)+'</p></div><time>'+quando+'</time></div>';
+  }).join(""):'<p class="note">Nenhuma notificação por aqui ainda.</p>';
+}
+function novaNotif(id,titulo,texto){
+  if(notifGeradas.some(function(n){return n.id===id}))return;
+  notifGeradas.unshift({id:id,quando:new Date().toISOString(),titulo:titulo,texto:texto});
+  notifGeradas=notifGeradas.slice(0,60);
+  lsSet("central-notif-geradas",notifGeradas);
+  renderNotif();
+}
+$("sino").addEventListener("click",function(){
+  var abrir=$("notificacoes").hidden;
+  $("notificacoes").hidden=!abrir;
+  this.setAttribute("aria-expanded",abrir?"true":"false");
+  if(abrir)$("notificacoes").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("notif-lidas").addEventListener("click",function(){
+  notifLidas=todasNotif().map(function(n){return n.id});
+  lsSet("central-notif-lidas",notifLidas);
+  renderNotif();
+});
+function nomeSistema(id){
+  var s=TODOS.filter(function(x){return x.id===id})[0];
+  return s?s.nome:id;
+}
+function verificarNotificacoes(){
+  var semeado=lsGet("central-notif-semeado",false);
+  Promise.allSettled([
+    sb("eventos_live?select=codigo,nome,ativo"),
+    sb("metricas_sistemas?tipo=eq.pedido_finalizado&select=sistema,contagem")
+  ]).then(function(res){
+    var evs=res[0].status==="fulfilled"?(res[0].value||[]):null;
+    var peds=res[1].status==="fulfilled"?(res[1].value||[]):null;
+    if(evs){
+      var conhecidos=lsGet("central-notif-eventos",[]);
+      evs.forEach(function(e){
+        if(semeado&&conhecidos.indexOf(e.codigo)<0)
+          novaNotif("evento-"+e.codigo,"Jobs criou um novo evento","Novo evento do Live Fotos: "+(e.nome||e.codigo)+" ("+e.codigo+").");
+      });
+      lsSet("central-notif-eventos",evs.map(function(e){return e.codigo}));
+    }
+    if(peds){
+      var base=lsGet("central-notif-pedidos",{});
+      peds.forEach(function(r){
+        var antes=base[r.sistema];
+        if(semeado&&antes!=null&&r.contagem>antes){
+          var delta=r.contagem-antes;
+          novaNotif("pedido-"+r.sistema+"-"+r.contagem,
+            nomeSistema(r.sistema)+(delta===1?" fechou mais um pedido":" fechou mais "+delta+" pedidos"),
+            "Total de pedidos finalizados agora: "+fmt(r.contagem)+".");
+        }
+        base[r.sistema]=r.contagem;
+      });
+      lsSet("central-notif-pedidos",base);
+    }
+    if((evs||peds)&&!semeado)lsSet("central-notif-semeado",true);
+    renderNotif();
+  });
+}
+renderNotif();
+
 setInterval(atualizarLive,5000);
 
 function desenharGrafico(){
