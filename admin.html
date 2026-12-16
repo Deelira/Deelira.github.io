@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Central Alisson Lira — Painel Administrativo</title>
@@ -19,7 +20,7 @@ h1{font-weight:800;letter-spacing:-.03em;margin:0;font-size:clamp(28px,4vw,44px)
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .btn:hover{border-color:#ff6a2688}.btn.gold{background:var(--gold);color:#161310;border:0;font-weight:800}
 .lista{display:grid;gap:10px}
-.item.desativada{opacity:.62}.item.desativada .nome{color:var(--mut)}
+.item.desativada .nome{color:var(--mut);opacity:.62}.item.desativada .st{color:var(--red);opacity:1}
 .item.principal{padding:24px 22px;border-color:#ff6a2644;background:linear-gradient(160deg,#2a1a10,#1a1917 60%)}
 .item.principal .nome{font-size:22px}
 .recolhivel{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;color:var(--txt);cursor:pointer}
@@ -35,7 +36,7 @@ h1{font-weight:800;letter-spacing:-.03em;margin:0;font-size:clamp(28px,4vw,44px)
 .card{background:linear-gradient(180deg,#ffffff08,transparent),var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0006}
 .card h3{margin:0 0 6px;font-size:19px}.card p{color:var(--mut);margin:0 0 14px;line-height:1.45}
 .tag{display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.dot{width:9px;height:9px;border-radius:50%;background:#888}.dot.on{background:var(--green);box-shadow:0 0 0 5px #2ea44f22}.dot.off{background:var(--red)}
+.dot{width:9px;height:9px;border-radius:50%;background:#888}.dot.on{background:var(--green);box-shadow:0 0 0 5px #2ea44f22}.dot.off{background:var(--red);box-shadow:0 0 0 5px #ff6b6b22}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;margin:0 0 6px}
 .live{border:1px solid #ff6a2655;background:linear-gradient(160deg,#2a1a10,#161310 55%)}
@@ -383,10 +384,10 @@ var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,ur
  .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"prospectos",desativado:!!c[4],contadores:c[3]||["visita"]}}));
 var ORDEM={jobs:0,"sl-presents":1,portfolio:2};
 TODOS.sort(function(a,b){return (ORDEM[a.id]!=null?ORDEM[a.id]:9)-(ORDEM[b.id]!=null?ORDEM[b.id]:9)});
-var statusAtual={};
+var statusAtual={};TODOS.forEach(function(s,i){if(s.desativado)statusAtual[i]="off"});
 function linha(s,i){
   return '<button class="item'+(s.grupo==="principais"?" principal":"")+(s.desativado?" desativada":"")+'" data-abrir="'+i+'"><span><span class="nome">'+esc(s.nome)+'</span>'+
-  '<span class="st"><span class="dot" data-dot="'+i+'"></span><span data-st="'+i+'">'+(s.desativado?"fora do ar":"conferindo…")+'</span></span></span>'+
+  '<span class="st"><span class="dot'+(s.desativado?" off":"")+'" data-dot="'+i+'"></span><span data-st="'+i+'">'+(s.desativado?"fora do ar":"conferindo…")+'</span></span></span>'+
   '<span class="seta">›</span></button>';
 }
 var prospectosMontados=false;
@@ -466,15 +467,16 @@ function ping(url){
 }
 function conferirStatus(){TODOS.forEach(function(s,i){marcar(i)})}
 function aplicarStatus(i){
-  var st=statusAtual[i];
+  var st=TODOS[i].desativado?"off":statusAtual[i];
   document.querySelectorAll('[data-dot="'+i+'"]').forEach(function(d){d.className="dot"+(st==="on"?" on":st==="off"?" off":"")});
-  document.querySelectorAll('[data-st="'+i+'"]').forEach(function(t){t.textContent=st==="on"?"no ar":st==="off"?"fora do ar":"conferindo…"});
+  document.querySelectorAll('[data-st="'+i+'"]').forEach(function(t){t.textContent=st==="on"?"no ar":st==="off"?"fora do ar":"conferindo…";t.style.color=st==="off"?"var(--red)":st==="on"?"var(--green)":""});
   if(detalheAtual===i){
     $("det-dot").className="dot"+(st==="on"?" on":st==="off"?" off":"");
     $("det-st").textContent=st==="on"?"no ar":st==="off"?"fora do ar":"conferindo…";
   }
 }
 function marcar(i){
+  if(TODOS[i].desativado){statusAtual[i]="off";aplicarStatus(i);return}
   statusAtual[i]="";aplicarStatus(i);
   ping(TODOS[i].url).then(function(ok){statusAtual[i]=ok?"on":"off";aplicarStatus(i)});
 }
