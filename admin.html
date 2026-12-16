@@ -48,6 +48,11 @@ select,input{background:#121110;color:var(--txt);border:1px solid var(--line);bo
    embaixo — desktop largo 7 lado a lado, médio 4+3 da mesma largura,
    celular em fileiras equilibradas (3+2+2, telas estreitas 2+2+3). */
 .live .kpis{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+/* Números nas cores do gráfico: acessos laranja, downloads verde,
+   fotos creme; derivados seguem a mesma cor (taxa=downloads,
+   novas/última=fotos) e online no vermelho do AO VIVO. */
+#k-online{color:#ff6b6b}#k-acessos{color:#ff6a26}#k-downloads,#k-taxa{color:#2ea44f}
+#k-fotos,#k-novas,#k-ultima{color:#f2efe7}
 .live .kpi{min-width:0;height:100%;padding:clamp(14px,1.6vw,18px)}
 .live .kpi span{display:block;margin-top:6px;line-height:1.35;overflow-wrap:break-word}
 @media(max-width:1119px){
