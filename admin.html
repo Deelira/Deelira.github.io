@@ -93,6 +93,11 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
       </div>
     </div>
   </section>
+  <section class="card" style="margin-top:16px">
+      <h3>Contadores</h3>
+      <p class="note" id="met-nota">Visitas, logins e movimento da página, sem dados pessoais.</p>
+      <div class="kpis" id="met-kpis" style="margin-bottom:0"></div>
+    </section>
   <div id="detalhe-live" hidden>
 <section class="card live" id="ao-vivo">
   <div class="livehead">
@@ -125,23 +130,23 @@ var SB_URL="https://xlwtwfnfkpsuktjhlraf.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
 
 var SISTEMAS=[
- {nome:"Jobs Fotografias",desc:"Site, galerias de clientes e Live Fotos em evento.",url:"https://jobs-fotografias.alissonlira.com.br",admin:"https://jobs-fotografias.alissonlira.com.br/admin.html"},
- {nome:"SL Presents",desc:"Vitrine da loja com pedido pelo WhatsApp.",url:"https://sl-presentes.alissonlira.com.br"},
- {nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com"},
- {nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html"},
- {nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html"},
- {nome:"Portfólio",desc:"Tua página principal de vendas.",url:"https://alissonlira.com.br"}
+ {id:"jobs",nome:"Jobs Fotografias",desc:"Site, galerias de clientes e Live Fotos em evento.",url:"https://jobs-fotografias.alissonlira.com.br",admin:"https://jobs-fotografias.alissonlira.com.br/admin.html"},
+ {id:"sl-presents",nome:"SL Presents",desc:"Vitrine da loja com pedido pelo WhatsApp.",url:"https://sl-presentes.alissonlira.com.br"},
+ {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com"},
+ {id:"luciano",nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html"},
+ {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html"},
+ {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas.",url:"https://alissonlira.com.br"}
 ];
 var CLIENTES=[
- ["Graziela Nogueira","https://graziela-nogueira.alissonlira.com.br"],
- ["D'HOMEM","https://dhomem.alissonlira.com.br"],
- ["Casa Belmont","https://casa-belmont.alissonlira.com.br"],
- ["VFit Store","https://vfit-store.alissonlira.com.br"],
- ["Agência Eleva","https://agencia-elevaa.alissonlira.com.br"],
- ["Gustavo Massoterapia","https://gustavo-massoterapia.alissonlira.com.br"],
- ["CH Import's","https://ch-imports.alissonlira.com.br"],
- ["Ana Clara Alves","https://ana-clara-alves.alissonlira.com.br"],
- ["Loft 777","https://loft777.alissonlira.com.br"]
+ ["Graziela Nogueira","graziela","https://graziela-nogueira.alissonlira.com.br"],
+ ["D'HOMEM","dhomem","https://dhomem.alissonlira.com.br"],
+ ["Casa Belmont","casa-belmont","https://casa-belmont.alissonlira.com.br"],
+ ["VFit Store","vfit","https://vfit-store.alissonlira.com.br"],
+ ["Agência Eleva","eleva","https://agencia-elevaa.alissonlira.com.br"],
+ ["Gustavo Massoterapia","gustavo","https://gustavo-massoterapia.alissonlira.com.br"],
+ ["CH Import's","ch-imports","https://ch-imports.alissonlira.com.br"],
+ ["Ana Clara Alves","ana-clara","https://ana-clara-alves.alissonlira.com.br"],
+ ["Loft 777","loft777","https://loft777.alissonlira.com.br"]
 ];
 
 function $(id){return document.getElementById(id)}
@@ -163,8 +168,8 @@ if(sessionStorage.getItem("central-alisson")==="1")entrar();
 
 setInterval(function(){$("relogio").textContent=new Date().toLocaleTimeString("pt-BR")},1000);
 
-var TODOS=SISTEMAS.map(function(s){return{nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:"sistemas",jobs:s.nome==="Jobs Fotografias"}})
- .concat(CLIENTES.map(function(c){return{nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[1],admin:c[1]+"/admin.html",grupo:"clientes"}}));
+var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:"sistemas",jobs:s.nome==="Jobs Fotografias"}})
+ .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"clientes"}}));
 var statusAtual={};
 function linha(s,i){
   return '<button class="item" data-abrir="'+i+'"><span><span class="nome">'+esc(s.nome)+'</span>'+
@@ -190,6 +195,7 @@ function abrirDetalhe(i){
   $("detalhe-live").hidden=!s.jobs;
   aplicarStatus(i);
   window.scrollTo(0,0);
+  carregarMetricas(s);
   if(s.jobs)atualizarLive();
 }
 $("voltar").addEventListener("click",function(){$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1});
@@ -229,6 +235,19 @@ $("atualizar").addEventListener("click",function(){conferirStatus();atualizarLiv
 $("tela-cheia").addEventListener("click",function(){
   var el=$("ao-vivo");if(el.requestFullscreen)el.requestFullscreen();
 });
+
+
+/* ---------- Contadores por sistema (metricas_sistemas) ---------- */
+var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"]];
+function carregarMetricas(s){
+  $("met-kpis").innerHTML=TIPOS.map(function(t){return '<div class="kpi"><b id="met-'+t[0]+'">—</b><span>'+t[1]+'</span></div>'}).join("");
+  if(!s.id){$("met-nota").textContent="Este sistema ainda não tem contador ligado.";return}
+  sb("metricas_sistemas?sistema=eq."+encodeURIComponent(s.id)+"&select=tipo,contagem").then(function(rows){
+    var mapa={};(rows||[]).forEach(function(r){mapa[r.tipo]=r.contagem});
+    TIPOS.forEach(function(t){var el=$("met-"+t[0]);if(el)el.textContent=fmt(mapa[t[0]]||0)});
+    $("met-nota").textContent="Contagem agregada desde que o contador foi ligado, sem dados pessoais.";
+  }).catch(function(){$("met-nota").innerHTML='<span class="warn">Contador ainda não ligado no banco — rodar o SQL metricas-sistemas.sql para os números entrarem aqui.</span>'});
+}
 
 /* ---------- Live Fotos ao vivo (somente leitura, chave anon) ---------- */
 var historico=[],fotosBase=null,codigoAtual="";
