@@ -204,7 +204,9 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(n){return n==null||isNaN(n)?"—":Number(n).toLocaleString("pt-BR")}
 
+var entrou=false;
 function entrar(){
+  if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
   montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
@@ -215,7 +217,10 @@ $("login-form").addEventListener("submit",function(e){
   }else $("login-erro").hidden=false;
 });
 $("sair").addEventListener("click",function(){sessionStorage.removeItem("central-alisson");location.reload()});
-if(sessionStorage.getItem("central-alisson")==="1")entrar();
+/* Recarregamento logado: entrar() só é chamado no fim do script (abaixo),
+   depois que TODOS e as demais estruturas já foram montadas. Chamar aqui
+   quebrava montarLista() com TODOS ainda undefined e a lista de
+   sistemas principais ficava vazia ao atualizar a página. */
 
 setInterval(function(){$("relogio").textContent=new Date().toLocaleTimeString("pt-BR")},1000);
 
@@ -491,6 +496,9 @@ function desenharGrafico(){
     ctx.fillText(s[2]+" "+fmt(historico[historico.length-1][s[0]]),36+si*260,34);
   });
 }
+/* Inicialização: com login guardado na sessão, entra direto — agora sim,
+   com TODOS, notificações e demais estruturas já prontas. */
+if(sessionStorage.getItem("central-alisson")==="1")entrar();
 </script>
 </body>
 </html>
