@@ -76,7 +76,7 @@ select,input{background:#121110;color:var(--txt);border:1px solid var(--line);bo
   .live .kpi span{font-size:10.5px;letter-spacing:.05em}
 }
 canvas{display:block;width:100%;height:240px;background:#121110cc;border:1px solid var(--line);border-radius:18px}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}.thumbs img{width:100%;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}.thumbs img{display:block;width:100%;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#26241f}
 .note{color:var(--mut);font-size:14px;line-height:1.5}.ok{color:var(--green)}.warn{color:var(--gold2)}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}.loginbox{width:min(430px,100%);text-align:center;padding:34px 30px}
 .loginbox .logo{align-items:center}
@@ -97,7 +97,23 @@ canvas{display:block;width:100%;height:240px;background:#121110cc;border:1px sol
 [hidden]{display:none!important}
 footer{color:var(--mut);text-align:center;padding:28px;font-size:13px;line-height:1.6}
 footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
-@media(max-width:640px){.wrap{padding:16px}.kpi b{font-size:34px}header.top{align-items:flex-start}}
+@media(max-width:640px){
+  .wrap{padding:16px}
+  .kpi b{font-size:34px}
+  /* Cabeçalho empilhado no celular: marca em cima, botões embaixo,
+     sem espremer o subtítulo nem sobrepor texto ao rolar. */
+  header.top{flex-direction:column;align-items:stretch;gap:14px}
+  header.top .row{display:flex;flex-wrap:wrap;gap:8px}
+  header.top .row .btn{flex:1 1 auto;padding:10px 12px;white-space:nowrap}
+  .sub{line-height:1.45}
+  .recolhivel .titulo{min-width:0}
+  .recolhivel .qtd{flex:none;white-space:nowrap}
+  .livehead{flex-direction:column;align-items:stretch}
+  .livehead select{width:100%;max-width:100%}
+  .live .kpi span{overflow-wrap:anywhere;hyphens:auto}
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .thumbs img{height:82px;background:#26241f}
+}
 /* Celular na horizontal: AO VIVO do Jobs aproveita a largura —
    KPIs lado a lado numa fileira só e gráfico mais baixo, pra caber
    na altura curta da tela deitada. */
@@ -210,7 +226,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <div class="kpi"><b id="k-ultima" style="font-size:clamp(20px,3vw,30px)">—</b><span>última foto publicada</span></div>
   </div>
   <canvas id="grafico" width="1100" height="480"></canvas>
-  <p class="note">Atualiza a cada 5 segundos. <span id="metrica-nota"></span></p>
+  <p class="note">Atualiza sozinho a cada poucos segundos. <span id="metrica-nota"></span></p>
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
@@ -496,7 +512,7 @@ function carregarMetricas(s){
 }
 
 /* ---------- Live Fotos ao vivo (somente leitura, chave anon) ---------- */
-var historico=[],fotosBase=null,codigoAtual="";
+var historico=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="";
 function sb(caminho){
   return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
@@ -516,8 +532,35 @@ function carregarEventos(){
     atualizarLive();
   }).catch(function(){$("live-status").innerHTML='<span class="warn">Não consegui ler os eventos agora.</span>'});
 }
-$("evento").addEventListener("change",function(){codigoAtual=this.value;historico=[];fotosBase=null;atualizarLive()});
+$("evento").addEventListener("change",function(){codigoAtual=this.value;historico=[];fotosBase=null;thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";$("thumbs").innerHTML="";atualizarLive()});
 
+/* Grade de fotos sem piscar: reaproveita os <img> que já estão na tela
+   (mesma foto = mesmo nó, sem recarregar). Só entra foto nova e sai a
+   que caiu da lista; se nada mudou, não toca no DOM. */
+function renderThumbs(fotos){
+  var caixa=$("thumbs");
+  var lista=fotos.slice(-12).reverse().map(function(f){return f.previa||f.src||""}).filter(Boolean);
+  var assinatura=lista.join("\n");
+  if(assinatura===thumbsAssinatura)return;
+  thumbsAssinatura=assinatura;
+  var existentes={};
+  Array.prototype.forEach.call(caixa.querySelectorAll("img"),function(img){
+    existentes[img.getAttribute("data-src")]=img;
+  });
+  var usados={};
+  lista.forEach(function(src){
+    var img=existentes[src];
+    if(!img){
+      img=document.createElement("img");
+      img.alt="";img.decoding="async";img.setAttribute("data-src",src);img.src=src;
+    }
+    usados[src]=true;
+    caixa.appendChild(img); /* move pro fim = ordem da lista, sem recarregar */
+  });
+  Array.prototype.forEach.call(caixa.querySelectorAll("img"),function(img){
+    if(!usados[img.getAttribute("data-src")])img.remove();
+  });
+}
 function atualizarLive(){
   if(!codigoAtual)return;
   var codigo=codigoAtual;
@@ -545,16 +588,29 @@ function atualizarLive(){
     var ultima=fotos.length?fotos[fotos.length-1]:null;
     var quando=ultima&&(ultima.criadaEm||ultima.criada_em||ultima.createdTime);
     $("k-ultima").textContent=quando?new Date(quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):(ultima?"agora":"—");
-    $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(ev.nome||codigo)+'</b> ('+esc(codigo)+') · '+(ev.ativo?"evento ativo":"evento encerrado")+' · atualizado às '+new Date().toLocaleTimeString("pt-BR");
-    $("metrica-nota").innerHTML=(acessos==null&&downloads==null)
-      ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
-      :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora).');
-    historico.push({t:Date.now(),acessos:acessos||0,downloads:downloads||0,fotos:fotos.length});
-    if(historico.length>60)historico.shift();
-    desenharGrafico();
-    $("thumbs").innerHTML=fotos.slice(-12).reverse().map(function(f){
-      return '<img loading="lazy" alt="" src="'+esc(f.previa||f.src||"")+'">';
-    }).join("");
+    /* Só mexe no DOM quando algo muda de verdade: recriar os textos e
+       as fotos a cada atualização fazia piscar/sobrepor no celular. */
+    var statusSig=codigo+"|"+(ev.nome||"")+"|"+(ev.ativo?"1":"0");
+    if(statusSig!==liveStatusAssinatura){
+      liveStatusAssinatura=statusSig;
+      $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(ev.nome||codigo)+'</b> ('+esc(codigo)+') · '+(ev.ativo?"evento ativo":"evento encerrado")+' · atualizado às <span id="live-hora"></span>';
+    }
+    var horaEl=$("live-hora");if(horaEl)horaEl.textContent=new Date().toLocaleTimeString("pt-BR");
+    var notaSig=(acessos==null&&downloads==null)?"sem":(online==null?"sem-online":"ok");
+    if(notaSig!==metricaNotaAssinatura){
+      metricaNotaAssinatura=notaSig;
+      $("metrica-nota").innerHTML=(acessos==null&&downloads==null)
+        ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
+        :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora).');
+    }
+    var ponto={t:Date.now(),acessos:acessos||0,downloads:downloads||0,fotos:fotos.length};
+    var ultPonto=historico[historico.length-1];
+    if(!ultPonto||ultPonto.acessos!==ponto.acessos||ultPonto.downloads!==ponto.downloads||ultPonto.fotos!==ponto.fotos){
+      historico.push(ponto);
+      if(historico.length>60)historico.shift();
+      desenharGrafico();
+    }
+    renderThumbs(fotos);
   });
 }
 
@@ -564,6 +620,7 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
+ {id:"nov-20261216-central-mobile",quando:"2026-12-16T20:05:00-03:00",titulo:"Central no celular sem piscar",texto:"Cabeçalho empilhado no celular, textos sem sobrepor e fotos do AO VIVO sem recarregar a cada atualização — só entra foto nova."},
  {id:"nov-20261216-status-real",quando:"2026-12-16T17:15:00-03:00",titulo:"Status conferido de verdade",texto:"O “Conferir status” agora lê o código real da página: só mostra “no ar” se responder 200. Página desativada aparece como “fora do ar”."},
  {id:"nov-20261216-so-redefinir",quando:"2026-12-16T17:05:00-03:00",titulo:"Só login e redefinir senha",texto:"Saiu o “primeiro acesso”: na tela de entrada ficam só entrar e “Esqueci minha senha”. Redefinir com o e-mail de login correto já deixa a senha valendo, mesmo se a conta ainda não existia no servidor."},
  {id:"nov-20261216-redefinir-email",quando:"2026-12-16T17:00:00-03:00",titulo:"Esqueci minha senha no painel",texto:"Esqueceu a senha? Toca em “Esqueci minha senha”, confirma teu e-mail de login e, estando correto, tu troca a senha aqui no painel mesmo — sem PIN e sem link por e-mail. Vale para todos os painéis administrativos."},
@@ -657,7 +714,7 @@ function desenharGrafico(){
   var dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   var ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  var padL=44,padR=14,padT=34,padB=26,gw=W-padL-padR,gh=H-padT-padB;
+  var padL=44,padR=14,padT=(W<430?50:34),padB=26,gw=W-padL-padR,gh=H-padT-padB;
   var series=[["acessos","#ff6a26","Acessos"],["downloads","#2ea44f","Downloads"],["fotos","#f2efe7","Fotos"]];
   var max=1;historico.forEach(function(p){series.forEach(function(s){max=Math.max(max,p[s[0]])})});
   max=Math.ceil(max*1.15);
@@ -674,11 +731,14 @@ function desenharGrafico(){
     ctx.textAlign="right";
     ctx.fillText(new Date(historico[historico.length-1].t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}),W-padR,H-12);
   }
-  var lx=padL;ctx.textAlign="left";ctx.font="700 12px Archivo,sans-serif";
+  var lx=padL,ly=16;ctx.textAlign="left";
+  ctx.font="700 "+(W<430?11:12)+"px Archivo,sans-serif";
   series.forEach(function(s){
     var rot=s[2]+" "+fmt(historico.length?historico[historico.length-1][s[0]]:0);
-    ctx.fillStyle=s[1];ctx.beginPath();ctx.arc(lx+4,16,4,0,7);ctx.fill();
-    ctx.fillText(rot,lx+13,16);lx+=13+ctx.measureText(rot).width+22;
+    var larg=13+ctx.measureText(rot).width;
+    if(lx+larg>W-padR&&lx>padL){lx=padL;ly+=16} /* legenda quebra em vez de cortar */
+    ctx.fillStyle=s[1];ctx.beginPath();ctx.arc(lx+4,ly,4,0,7);ctx.fill();
+    ctx.fillText(rot,lx+13,ly);lx+=larg+16;
   });
   if(historico.length<2){
     ctx.fillStyle="#a8a396";ctx.font="14px Archivo,sans-serif";ctx.textAlign="center";
