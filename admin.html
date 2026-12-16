@@ -105,10 +105,13 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
     <div class="row"><select id="evento" aria-label="Evento"></select><button class="btn gold" id="tela-cheia">Tela cheia p/ vídeo</button></div>
   </div>
   <div class="kpis">
+    <div class="kpi"><b id="k-online">—</b><span>online agora</span></div>
     <div class="kpi"><b id="k-acessos">—</b><span>acessos à página</span></div>
     <div class="kpi"><b id="k-downloads">—</b><span>downloads de fotos</span></div>
     <div class="kpi"><b id="k-fotos">—</b><span>fotos publicadas</span></div>
     <div class="kpi"><b id="k-novas">0</b><span>fotos novas nesta sessão</span></div>
+    <div class="kpi"><b id="k-taxa">—</b><span>taxa de download</span></div>
+    <div class="kpi"><b id="k-ultima" style="font-size:clamp(20px,3vw,30px)">—</b><span>última foto publicada</span></div>
   </div>
   <canvas id="grafico" width="1100" height="360"></canvas>
   <p class="note">Atualiza a cada 5 segundos. <span id="metrica-nota"></span></p>
@@ -258,6 +261,10 @@ function sb(caminho){
   return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
+function sbRpc(nome,corpo){
+  return fetch(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo),cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
 function carregarEventos(){
   sb("eventos_live?select=codigo,nome,ativo&order=ativo.desc,codigo.asc").then(function(evs){
     var sel=$("evento");
@@ -277,7 +284,8 @@ function atualizarLive(){
   $("abrir-evento").href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigo);
   Promise.allSettled([
     sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
-    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads")
+    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
+    sbRpc("contar_online_live",{p_codigo:codigo})
   ]).then(function(res){
     if(codigo!==codigoAtual)return;
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
@@ -287,14 +295,20 @@ function atualizarLive(){
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
     var downloads=met?met.downloads:(m.downloads!=null?m.downloads:null);
     if(fotosBase===null)fotosBase=fotos.length;
+    var online=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
+    $("k-online").textContent=fmt(online);
     $("k-acessos").textContent=fmt(acessos);
     $("k-downloads").textContent=fmt(downloads);
     $("k-fotos").textContent=fmt(fotos.length);
     $("k-novas").textContent=fmt(Math.max(0,fotos.length-fotosBase));
+    $("k-taxa").textContent=(acessos&&downloads!=null)?Math.round(downloads/acessos*100)+"%":"—";
+    var ultima=fotos.length?fotos[fotos.length-1]:null;
+    var quando=ultima&&(ultima.criadaEm||ultima.criada_em||ultima.createdTime);
+    $("k-ultima").textContent=quando?new Date(quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):(ultima?"agora":"—");
     $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(ev.nome||codigo)+'</b> ('+esc(codigo)+') · '+(ev.ativo?"evento ativo":"evento encerrado")+' · atualizado às '+new Date().toLocaleTimeString("pt-BR");
     $("metrica-nota").innerHTML=(acessos==null&&downloads==null)
       ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
-      :'Acessos e downloads lidos do contador do evento.';
+      :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página nos últimos 30 segundos.');
     historico.push({t:Date.now(),acessos:acessos||0,downloads:downloads||0,fotos:fotos.length});
     if(historico.length>60)historico.shift();
     desenharGrafico();
