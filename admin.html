@@ -47,8 +47,10 @@ select,input{background:#121110;color:var(--txt);border:1px solid var(--line);bo
 canvas{width:100%;height:180px;background:#121110cc;border:1px solid var(--line);border-radius:18px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}.thumbs img{width:100%;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
 .note{color:var(--mut);font-size:14px;line-height:1.5}.ok{color:var(--green)}.warn{color:var(--gold2)}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}.loginbox{width:min(430px,100%)}
-.loginbox label{display:block;font-weight:700;margin:14px 0 7px}.loginbox input{width:100%}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}.loginbox{width:min(430px,100%);text-align:center;padding:34px 30px}
+.loginbox .logo{align-items:center}
+.loginbox label{display:block;font-weight:700;margin:16px 0 7px;text-align:center}.loginbox input{width:100%;text-align:center;margin-top:7px}
+.loginbox .note{text-align:center}
 
 /* Central de notificações */
 .sino{position:relative}
@@ -87,7 +89,7 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
 <body>
 <div id="login">
   <form class="card loginbox" id="login-form">
-    <div class="logo"><span class="eyebrow">Painel administrativo</span><div class="brand">Alisson Lira<span>.</span></div><p class="sub">Administração dos teus sistemas</p></div>
+    <div class="logo"><span class="eyebrow">Painel administrativo</span><div class="brand">Alisson Lira<span>.</span></div><p class="sub">Administração dos sistemas</p></div>
     <label>Usuário<input id="usuario" autocomplete="username" required></label>
     <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
     <p class="note" id="login-erro" hidden>Usuário ou senha não conferem.</p>
