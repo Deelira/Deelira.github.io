@@ -52,6 +52,23 @@ canvas{width:100%;height:180px;background:#0d1017aa;border:1px solid var(--line)
 [hidden]{display:none!important}
 footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
 @media(max-width:640px){.wrap{padding:16px}.kpi b{font-size:34px}header.top{align-items:flex-start}}
+/* Tela cheia do AO VIVO: horizontal no celular.
+   Nativo (Android/desktop): :fullscreen + trava de orientação via JS.
+   Fallback (iPhone Safari, sem fullscreen de elemento): painel girado 90°
+   ocupando a tela inteira, como se estivesse em modo horizontal. */
+#tela-cheia{touch-action:manipulation}
+body.travado{overflow:hidden}
+.live:fullscreen,.live:-webkit-full-screen{overflow:auto;border:0;border-radius:0;margin:0;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left));background:linear-gradient(160deg,#211a10,#12151e 55%)}
+.live.girado{position:fixed;top:50%;left:50%;z-index:9999;margin:0;border:0;border-radius:0;overflow:auto;
+  width:100vh;height:100vw;width:100dvh;height:100dvw;
+  padding:18px max(18px,env(safe-area-inset-top));
+  transform:translate(-50%,-50%) rotate(90deg);background:linear-gradient(160deg,#211a10,#12151e 55%)}
+@media(orientation:landscape){
+  /* Se ele girar o aparelho com o fallback ativo, desfaz a rotação. */
+  .live.girado{width:100vw;height:100vh;width:100dvw;height:100dvh;transform:translate(-50%,-50%)}
+}
+.live:fullscreen .kpis,.live:-webkit-full-screen .kpis,.live.girado .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.live:fullscreen canvas,.live:-webkit-full-screen canvas,.live.girado canvas{height:150px}
 </style>
 </head>
 <body>
@@ -230,7 +247,7 @@ function abrirDetalhe(i){
   carregarMetricas(s);
   if(s.jobs)atualizarLive();
 }
-$("voltar").addEventListener("click",function(){$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1});
+$("voltar").addEventListener("click",function(){tcSair();$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1});
 $("det-copiar").addEventListener("click",function(){
   var b=this;if(detalheAtual<0)return;
   navigator.clipboard&&navigator.clipboard.writeText(TODOS[detalheAtual].url);
@@ -264,9 +281,66 @@ function marcar(i){
   ping(TODOS[i].url).then(function(ok){statusAtual[i]=ok?"on":"off";aplicarStatus(i)});
 }
 $("atualizar").addEventListener("click",function(){conferirStatus();atualizarLive()});
+/* ---------- Tela cheia horizontal do AO VIVO ----------
+   Celular: fullscreen no painel + trava em modo horizontal (landscape).
+   iPhone Safari não tem fullscreen de elemento nem trava de orientação:
+   aí entra o fallback CSS (.girado), que gira o painel 90° na tela toda. */
+var tcGirado=false;
+function tcBotao(){
+  var ativo=tcGirado||!!(document.fullscreenElement||document.webkitFullscreenElement);
+  var b=$("tela-cheia");
+  b.textContent=ativo?"Sair da tela cheia":"Tela cheia p/ vídeo";
+  b.setAttribute("aria-pressed",ativo?"true":"false");
+}
+function tcDestravarOrientacao(){
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+}
+function tcEntrarGirado(){
+  tcGirado=true;
+  $("ao-vivo").classList.add("girado");
+  document.body.classList.add("travado");
+  window.scrollTo(0,0);
+  tcBotao();
+}
+function tcSair(){
+  if(tcGirado){
+    tcGirado=false;
+    $("ao-vivo").classList.remove("girado");
+    document.body.classList.remove("travado");
+  }
+  tcDestravarOrientacao();
+  if(document.fullscreenElement&&document.exitFullscreen){
+    var p=document.exitFullscreen();if(p&&p.catch)p.catch(function(){});
+  }else if(document.webkitFullscreenElement&&document.webkitExitFullscreen){
+    document.webkitExitFullscreen();
+  }
+  tcBotao();
+}
 $("tela-cheia").addEventListener("click",function(){
-  var el=$("ao-vivo");if(el.requestFullscreen)el.requestFullscreen();
+  var el=$("ao-vivo");
+  if(tcGirado||document.fullscreenElement||document.webkitFullscreenElement){tcSair();return}
+  var pedir=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!pedir){tcEntrarGirado();return}
+  var promessa;
+  try{promessa=pedir.call(el)}catch(e){tcEntrarGirado();return}
+  Promise.resolve(promessa).then(function(){
+    tcBotao();
+    if(screen.orientation&&screen.orientation.lock){
+      return screen.orientation.lock("landscape").catch(function(){
+        /* Sem trava (ex.: navegador não permite): se o celular continua
+           em pé, troca pro painel girado pra ficar horizontal de verdade. */
+        if(window.innerHeight>window.innerWidth&&window.matchMedia("(pointer:coarse)").matches){
+          tcSair();tcEntrarGirado();
+        }
+      });
+    }
+  }).catch(function(){tcEntrarGirado()});
 });
+document.addEventListener("fullscreenchange",function(){
+  if(!document.fullscreenElement)tcDestravarOrientacao();
+  tcBotao();
+});
+document.addEventListener("webkitfullscreenchange",tcBotao);
 
 
 /* ---------- Contadores por sistema (metricas_sistemas) ---------- */
