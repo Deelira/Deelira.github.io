@@ -265,25 +265,22 @@ function entrar(){
   montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
-/* Modos da tela de login: entrar, criar (primeiro acesso),
-   recuperar (pedir o link por e-mail) e redefinir (chegou pelo link). */
+/* Modos da tela de login: entrar, criar (primeiro acesso) e
+   recuperar (regra de todos os painéis: pergunta o e-mail do login;
+   se estiver correto, libera trocar a senha aqui no painel, sem PIN
+   e sem link por e-mail). */
 var modoLogin="entrar";
-var recuperandoSenha=false;
 function prepararLogin(){
-  var criar=modoLogin==="criar",recuperar=modoLogin==="recuperar",redefinir=modoLogin==="redefinir";
-  $("senha-wrap").hidden=recuperar;
-  $("senha").required=!recuperar;
-  $("confirmar-wrap").hidden=!(criar||redefinir);
-  $("confirmar-senha").required=criar||redefinir;
+  var criar=modoLogin==="criar",recuperar=modoLogin==="recuperar";
+  $("confirmar-wrap").hidden=!(criar||recuperar);
+  $("confirmar-senha").required=criar||recuperar;
   var ajuda=$("login-ajuda");
-  ajuda.hidden=!(criar||recuperar||redefinir);
+  ajuda.hidden=!(criar||recuperar);
   ajuda.textContent=criar?"Primeiro acesso: crie sua senha uma vez só (mínimo de 6 caracteres). Ela vale em qualquer aparelho."
-    :recuperar?"A gente envia um link de recuperação pro e-mail "+LOGIN_EMAIL+". Abre o link e define uma senha nova."
-    :redefinir?"Define a senha nova da central (mínimo de 6 caracteres). Ela vale em qualquer aparelho.":"";
-  $("senha-rotulo").textContent=criar?"Crie sua senha":redefinir?"Nova senha":"Senha";
-  $("senha").autocomplete=(criar||redefinir)?"new-password":"current-password";
-  $("login-btn").textContent=criar?"Criar senha e entrar":recuperar?"Enviar link de recuperação":redefinir?"Salvar nova senha":"Entrar no painel";
-  $("login-modo").hidden=redefinir;
+    :recuperar?"Confirma teu e-mail de login e digita a senha nova. Se o e-mail estiver correto, a troca é feita aqui no painel.":"";
+  $("senha-rotulo").textContent=criar?"Crie sua senha":recuperar?"Nova senha":"Senha";
+  $("senha").autocomplete=(criar||recuperar)?"new-password":"current-password";
+  $("login-btn").textContent=criar?"Criar senha e entrar":recuperar?"Redefinir senha":"Entrar no painel";
   $("login-modo").textContent=criar||recuperar?"Já tenho senha — entrar":"Primeiro acesso? Criar senha";
   $("login-esqueci").hidden=modoLogin!=="entrar";
 }
@@ -292,19 +289,19 @@ $("login-modo").addEventListener("click",function(){
   (modoLogin==="criar"?$("senha"):$("email")).focus();
 });
 $("login-esqueci").addEventListener("click",function(){
-  modoLogin="recuperar";erroLogin("");prepararLogin();$("email").focus();
+  modoLogin="recuperar";erroLogin("");prepararLogin();$("email").focus();$("email").select();
 });
 prepararLogin();
 function msgErroAuth(err,criando){
   var m=String((err&&err.message)||err||"").toLowerCase();
   if(m.indexOf("email not confirmed")>=0||m.indexOf("not confirmed")>=0)
-    return "Falta confirmar o e-mail: abre a caixa de entrada de "+LOGIN_EMAIL+", clica no link de confirmação do Supabase e depois entra aqui com a senha criada. Se o e-mail não chegar, a confirmação precisa ser desligada no Supabase (Authentication → Providers → Email → Confirm email).";
+    return "Conta criada, mas falta liberar a entrada no servidor. Avisa aqui no chat que eu ajusto.";
   if(m.indexOf("already registered")>=0||m.indexOf("already exists")>=0||m.indexOf("user already")>=0)
     return "Essa conta já foi criada. Volta pra “Já tenho senha — entrar” e entra com a senha que tu definiu.";
   if(m.indexOf("invalid login")>=0||m.indexOf("invalid credentials")>=0)
     return "E-mail ou senha não conferem. Se esqueceu a senha, toca em “Esqueci minha senha”.";
   if(m.indexOf("session")>=0&&(m.indexOf("missing")>=0||m.indexOf("expired")>=0||m.indexOf("invalid")>=0||m.indexOf("not found")>=0))
-    return "Esse link de recuperação venceu ou já foi usado. Volta pra tela de entrar, toca em “Esqueci minha senha” e pede um link novo.";
+    return "Sessão vencida. Entra de novo ou redefine a senha em “Esqueci minha senha”.";
   if(m.indexOf("password")>=0&&(m.indexOf("least")>=0||m.indexOf("short")>=0||m.indexOf("weak")>=0))
     return "A senha precisa ter pelo menos 6 caracteres.";
   if(m.indexOf("same password")>=0||m.indexOf("different from")>=0)
@@ -314,38 +311,34 @@ function msgErroAuth(err,criando){
   return criando?"Não consegui criar a senha agora. Confere a internet e tenta de novo."
                 :"Não consegui concluir agora. Confere a internet e tenta de novo.";
 }
-function mostrarRedefinirSenha(){
-  recuperandoSenha=true;entrou=false;modoLogin="redefinir";
-  $("painel").hidden=true;$("login").hidden=false;
-  erroLogin("");prepararLogin();
-  setTimeout(function(){$("senha").focus()},50);
-}
 $("login-form").addEventListener("submit",async function(e){
   e.preventDefault();erroLogin("");
-  if($("email").value.trim().toLowerCase()!==LOGIN_EMAIL){erroLogin("E-mail ou senha não conferem.");return}
+  if(modoLogin!=="recuperar"&&$("email").value.trim().toLowerCase()!==LOGIN_EMAIL){erroLogin("E-mail ou senha não conferem.");return}
   if(!sbAuth){erroLogin("Não consegui carregar o login no servidor. Confere a internet, atualiza a página e tenta de novo.");return}
   var senha=$("senha").value,btn=$("login-btn"),modo=modoLogin;
-  if(modo==="criar"||modo==="redefinir"){
+  if(modo==="criar"||modo==="recuperar"){
     if(senha.length<6){erroLogin("A senha precisa ter pelo menos 6 caracteres.");return}
     if(senha!==$("confirmar-senha").value){erroLogin("As senhas não são iguais. Confere e tenta de novo.");return}
   }
   btn.disabled=true;
-  btn.textContent=modo==="criar"?"Criando senha…":modo==="recuperar"?"Enviando link…":modo==="redefinir"?"Salvando senha…":"Entrando…";
+  btn.textContent=modo==="criar"?"Criando senha…":modo==="recuperar"?"Redefinindo senha…":"Entrando…";
   try{
     if(modo==="recuperar"){
-      var rr=await sbAuth.auth.resetPasswordForEmail(LOGIN_EMAIL,{redirectTo:"https://alissonlira.com.br/admin"});
-      if(rr.error){erroLogin(msgErroAuth(rr.error,false));return}
-      erroLogin("Link enviado pra "+LOGIN_EMAIL+". Abre o e-mail, clica no link e define a senha nova aqui. Se não chegar em alguns minutos, confere a caixa de spam.",true);
-      return;
-    }
-    if(modo==="redefinir"){
-      var ru=await sbAuth.auth.updateUser({password:senha});
-      if(ru.error){erroLogin(msgErroAuth(ru.error,false));return}
+      var resp=await fetch(SB_URL+"/functions/v1/central-redefinir-senha",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+        body:JSON.stringify({painel:"central",email:$("email").value.trim().toLowerCase(),novaSenha:senha})
+      });
+      var dados={};try{dados=await resp.json()}catch(e){}
+      if(!resp.ok){
+        erroLogin(dados.erro==="bloqueado"?"Muitas tentativas seguidas. Espera um pouquinho e tenta de novo."
+          :"E-mail ou dados não conferem. Confere o e-mail de login e tenta de novo.");
+        return;
+      }
       $("senha").value="";$("confirmar-senha").value="";
-      recuperandoSenha=false;modoLogin="entrar";prepararLogin();
-      try{history.replaceState(null,"",location.pathname+location.search)}catch(err){}
-      erroLogin("Senha redefinida. Entrando no painel…",true);
-      entrar();
+      modoLogin="entrar";prepararLogin();
+      erroLogin("Senha redefinida. Agora entra com a senha nova.",true);
+      $("senha").focus();
       return;
     }
     var criando=modo==="criar";
@@ -357,7 +350,7 @@ $("login-form").addEventListener("submit",async function(e){
       erroLogin("Essa conta já foi criada. Volta pra “Já tenho senha — entrar” e entra com a senha que tu definiu.");return;
     }
     if(!r.data||!r.data.session){
-      erroLogin("Senha criada. Agora confirma o e-mail: abre a caixa de entrada de "+LOGIN_EMAIL+", clica no link de confirmação do Supabase e depois entra aqui com a senha criada. Se o e-mail não chegar, a confirmação precisa ser desligada no Supabase (Authentication → Providers → Email → Confirm email).");
+      erroLogin("Senha criada. Agora entra aqui com ela.");
       modoLogin="entrar";prepararLogin();return;
     }
     $("senha").value="";$("confirmar-senha").value="";
@@ -566,7 +559,7 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
- {id:"nov-20261216-redefinir-senha",quando:"2026-12-16T16:52:00-03:00",titulo:"Redefinir senha da central",texto:"Na tela de login, “Esqueci minha senha” envia o link de recuperação pro e-mail e abre a tela pra definir uma nova."},
+ {id:"nov-20261216-redefinir-email",quando:"2026-12-16T17:00:00-03:00",titulo:"Esqueci minha senha no painel",texto:"Esqueceu a senha? Toca em “Esqueci minha senha”, confirma teu e-mail de login e, estando correto, tu troca a senha aqui no painel mesmo — sem PIN e sem link por e-mail. Vale para todos os painéis administrativos."},
  {id:"nov-20261216-login-servidor",quando:"2026-12-16T08:55:00-03:00",titulo:"Login da central no servidor",texto:"Senha criada uma vez só e válida em qualquer aparelho, com o e-mail alisson@lira.com.br."},
  {id:"nov-20261216-central",quando:"2026-12-16T07:50:00-03:00",titulo:"Central administrativa nova",texto:"Painel no padrão do portfólio: Jobs, SL Presents e portfólio em destaque, prospectos recolhidos."},
  {id:"nov-20261216-online",quando:"2026-12-16T07:30:00-03:00",titulo:"Online agora no Live Fotos",texto:"O AO VIVO do Jobs mostra quantas pessoas estão na página do evento ao mesmo tempo."},
@@ -700,28 +693,11 @@ window.addEventListener("resize",function(){clearTimeout(graficoTimer);graficoTi
 if(window.ResizeObserver)new ResizeObserver(function(){desenharGrafico()}).observe($("grafico"));
 /* Inicialização: sessão do Supabase Auth (persistida e renovada) entra
    direto — agora sim, com TODOS e demais estruturas já prontas. */
-/* Chegou pelo link de recuperação? O hash traz type=recovery (ou um
-   erro, se o link venceu). Detecta antes do supabase-js consumir a URL
-   e já mostra a tela de definir a nova senha. */
-(function(){
-  var hash=String(location.hash||"").replace(/^#/,"");
-  if(!hash)return;
-  var params;
-  try{params=new URLSearchParams(hash)}catch(e){return}
-  if(params.get("type")==="recovery"){mostrarRedefinirSenha();return}
-  if(params.get("error")||params.get("error_code")){
-    modoLogin="recuperar";prepararLogin();
-    erroLogin("Esse link de recuperação venceu ou já foi usado. Pede um link novo aqui embaixo.");
-  }
-})();
 if(sbAuth){
   sbAuth.auth.onAuthStateChange(function(evento,sessao){
-    if(evento==="PASSWORD_RECOVERY"){mostrarRedefinirSenha();return}
-    if(recuperandoSenha)return;
     if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
   });
   sbAuth.auth.getSession().then(function(r){
-    if(recuperandoSenha)return;
     var sessao=r&&r.data?r.data.session:null;
     if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
     else if(sessao)sbAuth.auth.signOut();
