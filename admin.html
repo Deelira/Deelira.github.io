@@ -123,10 +123,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <label>E-mail<input id="email" type="email" autocomplete="username" value="alisson@lira.com.br" required></label>
     <label id="senha-wrap"><span id="senha-rotulo">Senha</span><input id="senha" type="password" autocomplete="current-password" required></label>
     <label id="confirmar-wrap" hidden>Confirmar senha<input id="confirmar-senha" type="password" autocomplete="new-password"></label>
-    <p class="note" id="login-ajuda" hidden>Primeiro acesso: crie sua senha uma vez só (mínimo de 6 caracteres). Ela vale em qualquer aparelho.</p>
+    <p class="note" id="login-ajuda" hidden>Confirma teu e-mail de login e digita a senha nova. Se o e-mail estiver correto, a troca é feita aqui no painel.</p>
     <p class="note" id="login-erro" role="alert" hidden></p>
     <button class="btn gold" id="login-btn" style="width:100%;margin-top:16px">Entrar no painel</button>
-    <button class="btn" type="button" id="login-modo" style="margin-top:12px">Primeiro acesso? Criar senha</button>
     <button class="btn" type="button" id="login-esqueci" style="margin-top:12px">Esqueci minha senha</button>
     <p class="note" style="margin-top:12px">Login no servidor: a mesma senha em qualquer aparelho.</p>
   </form>
@@ -265,39 +264,33 @@ function entrar(){
   montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
-/* Modos da tela de login: entrar, criar (primeiro acesso) e
-   recuperar (regra de todos os painéis: pergunta o e-mail do login;
-   se estiver correto, libera trocar a senha aqui no painel, sem PIN
-   e sem link por e-mail). */
+/* Modos da tela de login: entrar e recuperar (regra de todos os
+   painéis: pergunta o e-mail do login; se estiver correto, libera
+   trocar a senha aqui no painel, sem PIN e sem link por e-mail).
+   Sem "primeiro acesso": redefinir também cria a conta se ela ainda
+   não existir no servidor. */
 var modoLogin="entrar";
 function prepararLogin(){
-  var criar=modoLogin==="criar",recuperar=modoLogin==="recuperar";
-  $("confirmar-wrap").hidden=!(criar||recuperar);
-  $("confirmar-senha").required=criar||recuperar;
+  var recuperar=modoLogin==="recuperar";
+  $("confirmar-wrap").hidden=!recuperar;
+  $("confirmar-senha").required=recuperar;
   var ajuda=$("login-ajuda");
-  ajuda.hidden=!(criar||recuperar);
-  ajuda.textContent=criar?"Primeiro acesso: crie sua senha uma vez só (mínimo de 6 caracteres). Ela vale em qualquer aparelho."
-    :recuperar?"Confirma teu e-mail de login e digita a senha nova. Se o e-mail estiver correto, a troca é feita aqui no painel.":"";
-  $("senha-rotulo").textContent=criar?"Crie sua senha":recuperar?"Nova senha":"Senha";
-  $("senha").autocomplete=(criar||recuperar)?"new-password":"current-password";
-  $("login-btn").textContent=criar?"Criar senha e entrar":recuperar?"Redefinir senha":"Entrar no painel";
-  $("login-modo").textContent=criar||recuperar?"Já tenho senha — entrar":"Primeiro acesso? Criar senha";
-  $("login-esqueci").hidden=modoLogin!=="entrar";
+  ajuda.hidden=!recuperar;
+  ajuda.textContent=recuperar?"Confirma teu e-mail de login e digita a senha nova. Se o e-mail estiver correto, a troca é feita aqui no painel.":"";
+  $("senha-rotulo").textContent=recuperar?"Nova senha":"Senha";
+  $("senha").autocomplete=recuperar?"new-password":"current-password";
+  $("login-btn").textContent=recuperar?"Redefinir senha":"Entrar no painel";
+  $("login-esqueci").textContent=recuperar?"Já tenho senha — entrar":"Esqueci minha senha";
 }
-$("login-modo").addEventListener("click",function(){
-  modoLogin=modoLogin==="entrar"?"criar":"entrar";erroLogin("");prepararLogin();
-  (modoLogin==="criar"?$("senha"):$("email")).focus();
-});
 $("login-esqueci").addEventListener("click",function(){
-  modoLogin="recuperar";erroLogin("");prepararLogin();$("email").focus();$("email").select();
+  modoLogin=modoLogin==="recuperar"?"entrar":"recuperar";erroLogin("");prepararLogin();
+  if(modoLogin==="recuperar"){$("email").focus();$("email").select()}
 });
 prepararLogin();
-function msgErroAuth(err,criando){
+function msgErroAuth(err){
   var m=String((err&&err.message)||err||"").toLowerCase();
   if(m.indexOf("email not confirmed")>=0||m.indexOf("not confirmed")>=0)
-    return "Conta criada, mas falta liberar a entrada no servidor. Avisa aqui no chat que eu ajusto.";
-  if(m.indexOf("already registered")>=0||m.indexOf("already exists")>=0||m.indexOf("user already")>=0)
-    return "Essa conta já foi criada. Volta pra “Já tenho senha — entrar” e entra com a senha que tu definiu.";
+    return "Falta liberar a entrada no servidor. Avisa aqui no chat que eu ajusto.";
   if(m.indexOf("invalid login")>=0||m.indexOf("invalid credentials")>=0)
     return "E-mail ou senha não conferem. Se esqueceu a senha, toca em “Esqueci minha senha”.";
   if(m.indexOf("session")>=0&&(m.indexOf("missing")>=0||m.indexOf("expired")>=0||m.indexOf("invalid")>=0||m.indexOf("not found")>=0))
@@ -308,20 +301,19 @@ function msgErroAuth(err,criando){
     return "A senha nova precisa ser diferente da atual.";
   if(m.indexOf("rate")>=0||m.indexOf("too many")>=0||m.indexOf("security purposes")>=0)
     return "Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.";
-  return criando?"Não consegui criar a senha agora. Confere a internet e tenta de novo."
-                :"Não consegui concluir agora. Confere a internet e tenta de novo.";
+  return "Não consegui concluir agora. Confere a internet e tenta de novo.";
 }
 $("login-form").addEventListener("submit",async function(e){
   e.preventDefault();erroLogin("");
   if(modoLogin!=="recuperar"&&$("email").value.trim().toLowerCase()!==LOGIN_EMAIL){erroLogin("E-mail ou senha não conferem.");return}
   if(!sbAuth){erroLogin("Não consegui carregar o login no servidor. Confere a internet, atualiza a página e tenta de novo.");return}
   var senha=$("senha").value,btn=$("login-btn"),modo=modoLogin;
-  if(modo==="criar"||modo==="recuperar"){
+  if(modo==="recuperar"){
     if(senha.length<6){erroLogin("A senha precisa ter pelo menos 6 caracteres.");return}
     if(senha!==$("confirmar-senha").value){erroLogin("As senhas não são iguais. Confere e tenta de novo.");return}
   }
   btn.disabled=true;
-  btn.textContent=modo==="criar"?"Criando senha…":modo==="recuperar"?"Redefinindo senha…":"Entrando…";
+  btn.textContent=modo==="recuperar"?"Redefinindo senha…":"Entrando…";
   try{
     if(modo==="recuperar"){
       var resp=await fetch(SB_URL+"/functions/v1/central-redefinir-senha",{
@@ -341,21 +333,14 @@ $("login-form").addEventListener("submit",async function(e){
       $("senha").focus();
       return;
     }
-    var criando=modo==="criar";
-    var r=criando
-      ?await sbAuth.auth.signUp({email:LOGIN_EMAIL,password:senha})
-      :await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha});
-    if(r.error){erroLogin(msgErroAuth(r.error,criando));return}
-    if(criando&&r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0){
-      erroLogin("Essa conta já foi criada. Volta pra “Já tenho senha — entrar” e entra com a senha que tu definiu.");return;
-    }
+    var r=await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha});
+    if(r.error){erroLogin(msgErroAuth(r.error));return}
     if(!r.data||!r.data.session){
-      erroLogin("Senha criada. Agora entra aqui com ela.");
-      modoLogin="entrar";prepararLogin();return;
+      erroLogin("Não consegui concluir a entrada. Tenta de novo.");return;
     }
     $("senha").value="";$("confirmar-senha").value="";
     entrar();
-  }catch(err){erroLogin(msgErroAuth(err,modo==="criar"))}
+  }catch(err){erroLogin(msgErroAuth(err))}
   finally{btn.disabled=false;prepararLogin()}
 });
 $("sair").addEventListener("click",async function(){
@@ -383,7 +368,7 @@ $("trocar-senha-form").addEventListener("submit",async function(e){
     var conf=await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:$("senha-atual").value});
     if(conf.error){msgTrocar("A senha atual não confere.");return}
     var r=await sbAuth.auth.updateUser({password:nova});
-    if(r.error){msgTrocar(msgErroAuth(r.error,false));return}
+    if(r.error){msgTrocar(msgErroAuth(r.error));return}
   }catch(err){msgTrocar("Não consegui trocar a senha agora. Confere a internet e tenta de novo.");return}
   this.reset();msgTrocar("Senha trocada. A nova vale em qualquer aparelho.");
 });
@@ -559,8 +544,9 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
+ {id:"nov-20261216-so-redefinir",quando:"2026-12-16T17:05:00-03:00",titulo:"Só login e redefinir senha",texto:"Saiu o “primeiro acesso”: na tela de entrada ficam só entrar e “Esqueci minha senha”. Redefinir com o e-mail de login correto já deixa a senha valendo, mesmo se a conta ainda não existia no servidor."},
  {id:"nov-20261216-redefinir-email",quando:"2026-12-16T17:00:00-03:00",titulo:"Esqueci minha senha no painel",texto:"Esqueceu a senha? Toca em “Esqueci minha senha”, confirma teu e-mail de login e, estando correto, tu troca a senha aqui no painel mesmo — sem PIN e sem link por e-mail. Vale para todos os painéis administrativos."},
- {id:"nov-20261216-login-servidor",quando:"2026-12-16T08:55:00-03:00",titulo:"Login da central no servidor",texto:"Senha criada uma vez só e válida em qualquer aparelho, com o e-mail alisson@lira.com.br."},
+ {id:"nov-20261216-login-servidor",quando:"2026-12-16T08:55:00-03:00",titulo:"Login da central no servidor",texto:"Login no servidor com o e-mail alisson@lira.com.br, válido em qualquer aparelho. Esqueceu? Redefine no próprio painel."},
  {id:"nov-20261216-central",quando:"2026-12-16T07:50:00-03:00",titulo:"Central administrativa nova",texto:"Painel no padrão do portfólio: Jobs, SL Presents e portfólio em destaque, prospectos recolhidos."},
  {id:"nov-20261216-online",quando:"2026-12-16T07:30:00-03:00",titulo:"Online agora no Live Fotos",texto:"O AO VIVO do Jobs mostra quantas pessoas estão na página do evento ao mesmo tempo."},
  {id:"nov-20261216-contadores",quando:"2026-12-16T07:10:00-03:00",titulo:"Contadores por nicho",texto:"Cada sistema mostra só os números que fazem sentido pra ele: pedidos nas lojas, visitas e logins nos agendamentos."}
