@@ -93,7 +93,7 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px}
       </div>
     </div>
   </section>
-  <section class="card" style="margin-top:16px">
+  <section class="card" id="detalhe-contadores" style="margin-top:16px">
       <h3>Contadores</h3>
       <p class="note" id="met-nota">Visitas, logins e movimento da página, sem dados pessoais.</p>
       <div class="kpis" id="met-kpis" style="margin-bottom:0"></div>
@@ -130,23 +130,23 @@ var SB_URL="https://xlwtwfnfkpsuktjhlraf.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
 
 var SISTEMAS=[
- {id:"jobs",nome:"Jobs Fotografias",desc:"Site, galerias de clientes e Live Fotos em evento.",url:"https://jobs-fotografias.alissonlira.com.br",admin:"https://jobs-fotografias.alissonlira.com.br/admin.html"},
- {id:"sl-presents",nome:"SL Presents",desc:"Vitrine da loja com pedido pelo WhatsApp.",url:"https://sl-presentes.alissonlira.com.br"},
- {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com"},
- {id:"luciano",nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html"},
- {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html"},
- {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas.",url:"https://alissonlira.com.br"}
+ {id:"jobs",nome:"Jobs Fotografias",desc:"Site, galerias de clientes e Live Fotos em evento.",url:"https://jobs-fotografias.alissonlira.com.br",admin:"https://jobs-fotografias.alissonlira.com.br/admin.html",contadores:[]},
+ {id:"sl-presents",nome:"SL Presents",desc:"Vitrine da loja com pedido pelo WhatsApp.",url:"https://sl-presentes.alissonlira.com.br",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
+ {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com",contadores:["visita","login"]},
+ {id:"luciano",nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
+ {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
+ {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas.",url:"https://alissonlira.com.br",contadores:["visita"]}
 ];
 var CLIENTES=[
- ["Graziela Nogueira","graziela","https://graziela-nogueira.alissonlira.com.br"],
- ["D'HOMEM","dhomem","https://dhomem.alissonlira.com.br"],
- ["Casa Belmont","casa-belmont","https://casa-belmont.alissonlira.com.br"],
- ["VFit Store","vfit","https://vfit-store.alissonlira.com.br"],
- ["Agência Eleva","eleva","https://agencia-elevaa.alissonlira.com.br"],
- ["Gustavo Massoterapia","gustavo","https://gustavo-massoterapia.alissonlira.com.br"],
- ["CH Import's","ch-imports","https://ch-imports.alissonlira.com.br"],
- ["Ana Clara Alves","ana-clara","https://ana-clara-alves.alissonlira.com.br"],
- ["Loft 777","loft777","https://loft777.alissonlira.com.br"]
+ ["Graziela Nogueira","graziela","https://graziela-nogueira.alissonlira.com.br",["visita","login"]],
+ ["D'HOMEM","dhomem","https://dhomem.alissonlira.com.br",["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]],
+ ["Casa Belmont","casa-belmont","https://casa-belmont.alissonlira.com.br",["visita","login"]],
+ ["VFit Store","vfit","https://vfit-store.alissonlira.com.br",["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]],
+ ["Agência Eleva","eleva","https://agencia-elevaa.alissonlira.com.br",["visita","login"]],
+ ["Gustavo Massoterapia","gustavo","https://gustavo-massoterapia.alissonlira.com.br",["visita","login"]],
+ ["CH Import's","ch-imports","https://ch-imports.alissonlira.com.br",["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]],
+ ["Ana Clara Alves","ana-clara","https://ana-clara-alves.alissonlira.com.br",["visita","login"]],
+ ["Loft 777","loft777","https://loft777.alissonlira.com.br",["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]]
 ];
 
 function $(id){return document.getElementById(id)}
@@ -168,8 +168,8 @@ if(sessionStorage.getItem("central-alisson")==="1")entrar();
 
 setInterval(function(){$("relogio").textContent=new Date().toLocaleTimeString("pt-BR")},1000);
 
-var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:"sistemas",jobs:s.nome==="Jobs Fotografias"}})
- .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"clientes"}}));
+var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:"sistemas",jobs:s.nome==="Jobs Fotografias",contadores:s.contadores||[]}})
+ .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"clientes",contadores:c[3]||["visita"]}}));
 var statusAtual={};
 function linha(s,i){
   return '<button class="item" data-abrir="'+i+'"><span><span class="nome">'+esc(s.nome)+'</span>'+
@@ -193,6 +193,7 @@ function abrirDetalhe(i){
   $("det-abrir").href=s.url;
   $("det-painel").hidden=!s.admin;if(s.admin)$("det-painel").href=s.admin;
   $("detalhe-live").hidden=!s.jobs;
+  $("detalhe-contadores").hidden=!(s.contadores&&s.contadores.length);
   aplicarStatus(i);
   window.scrollTo(0,0);
   carregarMetricas(s);
@@ -240,11 +241,13 @@ $("tela-cheia").addEventListener("click",function(){
 /* ---------- Contadores por sistema (metricas_sistemas) ---------- */
 var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"]];
 function carregarMetricas(s){
-  $("met-kpis").innerHTML=TIPOS.map(function(t){return '<div class="kpi"><b id="met-'+t[0]+'">—</b><span>'+t[1]+'</span></div>'}).join("");
+  var tipos=TIPOS.filter(function(t){return (s.contadores||[]).indexOf(t[0])>=0});
+  if(!tipos.length)return;
+  $("met-kpis").innerHTML=tipos.map(function(t){return '<div class="kpi"><b id="met-'+t[0]+'">—</b><span>'+t[1]+'</span></div>'}).join("");
   if(!s.id){$("met-nota").textContent="Este sistema ainda não tem contador ligado.";return}
   sb("metricas_sistemas?sistema=eq."+encodeURIComponent(s.id)+"&select=tipo,contagem").then(function(rows){
     var mapa={};(rows||[]).forEach(function(r){mapa[r.tipo]=r.contagem});
-    TIPOS.forEach(function(t){var el=$("met-"+t[0]);if(el)el.textContent=fmt(mapa[t[0]]||0)});
+    tipos.forEach(function(t){var el=$("met-"+t[0]);if(el)el.textContent=fmt(mapa[t[0]]||0)});
     $("met-nota").textContent="Contagem agregada desde que o contador foi ligado, sem dados pessoais.";
   }).catch(function(){$("met-nota").innerHTML='<span class="warn">Contador ainda não ligado no banco — rodar o SQL metricas-sistemas.sql para os números entrarem aqui.</span>'});
 }
