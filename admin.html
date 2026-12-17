@@ -44,8 +44,10 @@ section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-s
 .badge{display:inline-flex;gap:8px;align-items:center;background:#ff3b3022;border:1px solid #ff6b6b66;color:#ffb3ad;border-radius:999px;padding:7px 12px;font-weight:900;letter-spacing:.08em}
 .pulse{width:10px;height:10px;border-radius:50%;background:#ff4545;animation:p 1.2s infinite}@keyframes p{50%{box-shadow:0 0 0 8px #ff454500}0%{box-shadow:0 0 0 0 #ff454577}}
 select,input{background:#121110;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
-.kpi{background:#121110cc;border:1px solid var(--line);border-radius:18px;padding:18px}.kpi b{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1;display:block}.kpi span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px;margin:18px 0;min-width:0}
+.kpi{background:#121110cc;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;overflow:hidden;container-type:inline-size}
+.kpi b{font-size:clamp(22px,36cqi,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05;display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden}
+.kpi span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);overflow-wrap:break-word}
 /* AO VIVO: os 8 KPIs sempre proporcionais à tela, sem um sozinho
    embaixo — desktop largo 8 lado a lado, médio 4+4 da mesma largura,
    celular 4+4 e telas estreitas 3+3+2. */
@@ -63,13 +65,13 @@ select,input{background:#121110;color:var(--txt);border:1px solid var(--line);bo
 @media(max-width:767px){
   .live .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .live .kpi{padding:14px}
-  .live .kpi b{font-size:clamp(28px,8vw,38px)}
+  .live .kpi b{font-size:clamp(20px,36cqi,38px)}
   .live .kpi span{font-size:11px;letter-spacing:.07em}
 }
 @media(max-width:480px){
   .live .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .live .kpi{padding:12px}
-  .live .kpi b{font-size:clamp(24px,7.5vw,32px)}
+  .live .kpi b{font-size:clamp(18px,36cqi,32px)}
   .live .kpi span{font-size:10.5px;letter-spacing:.05em}
 }
 canvas{display:block;width:100%;height:240px;background:#121110cc;border:1px solid var(--line);border-radius:18px}
@@ -96,7 +98,7 @@ footer{color:var(--mut);text-align:center;padding:28px;font-size:13px;line-heigh
 footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 @media(max-width:640px){
   .wrap{padding:16px}
-  .kpi b{font-size:34px}
+  .kpi b{font-size:clamp(20px,36cqi,34px)}
   /* Cabeçalho empilhado no celular: marca em cima, botões embaixo,
      sem espremer o subtítulo nem sobrepor texto ao rolar. */
   header.top{flex-direction:column;align-items:stretch;gap:14px}
@@ -123,7 +125,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   .live h2{font-size:22px}
   .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0}
   .live .kpi{padding:12px 8px;border-radius:14px;min-width:0;grid-column:auto}
-  .live .kpi b{font-size:clamp(20px,3.6vw,30px);white-space:nowrap}
+  .live .kpi b{font-size:clamp(16px,36cqi,30px);white-space:nowrap}
   .live .kpi span{font-size:11px;line-height:1.25;display:block;margin-top:4px}
   .live canvas{height:160px}
   .live .thumbs{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
@@ -221,7 +223,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <div class="kpi"><b id="k-fotos">—</b><span>fotos publicadas</span></div>
     <div class="kpi"><b id="k-novas">0</b><span>fotos novas nesta sessão</span></div>
     <div class="kpi"><b id="k-taxa">—</b><span>taxa de download</span></div>
-    <div class="kpi"><b id="k-ultima" style="font-size:clamp(20px,3vw,30px)">—</b><span>última foto publicada</span></div>
+    <div class="kpi"><b id="k-ultima">—</b><span>última foto publicada</span></div>
   </div>
   <canvas id="grafico" width="1100" height="480"></canvas>
   <p class="note">Atualiza sozinho a cada poucos segundos. <span id="metrica-nota"></span></p>
@@ -277,7 +279,7 @@ var entrou=false;
 function entrar(){
   if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
+  montarLista();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
 /* Modos da tela de login: entrar e recuperar (regra de todos os
@@ -438,7 +440,7 @@ function abrirDetalhe(i){
   $("det-painel").hidden=!s.admin;if(s.admin)$("det-painel").href=s.admin;
   $("detalhe-live").hidden=!s.jobs;
   $("detalhe-contadores").hidden=!(s.contadores&&s.contadores.length);
-  aplicarStatus(i);
+  aplicarStatus(i);ajustarKpis();
   window.scrollTo(0,0);
   carregarMetricas(s);
   if(s.jobs)atualizarLive();
@@ -638,6 +640,7 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
+ {id:"nov-20261216-taxa-cabe",quando:"2026-12-16T23:25:00-03:00",titulo:"Taxa de download sem estourar o cartão",texto:"Número grande no KPI agora encolhe a fonte até caber no cartão, sem sobrepor o vizinho — vale pra todos os números do AO VIVO."},
  {id:"nov-20261216-pico-simultaneo",quando:"2026-12-16T23:15:00-03:00",titulo:"Máximo simultâneo no Live Fotos",texto:"O AO VIVO do Jobs agora mostra o pico de pessoas ao mesmo tempo no evento, guardado por evento. Métrica exclusiva do Live Fotos."},
  {id:"nov-20261216-central-mobile",quando:"2026-12-16T20:05:00-03:00",titulo:"Central no celular sem piscar",texto:"Cabeçalho empilhado no celular, textos sem sobrepor e fotos do AO VIVO sem recarregar a cada atualização — só entra foto nova."},
  {id:"nov-20261216-status-real",quando:"2026-12-16T17:15:00-03:00",titulo:"Status conferido de verdade",texto:"O “Conferir status” agora lê o código real da página: só mostra “no ar” se responder 200. Página desativada aparece como “fora do ar”."},
@@ -789,6 +792,23 @@ if(sbAuth){
     else if(sessao)sbAuth.auth.signOut();
   }).catch(function(){});
 }
+
+/* KPI nunca estoura o cartão: se o número (ex.: 104% ou valor grande)
+   não couber, a fonte encolhe até caber — vale pra todos os KPIs. */
+function ajustarKpis(){
+  document.querySelectorAll(".kpi b").forEach(function(b){
+    b.style.fontSize="";
+    var tam=parseFloat(getComputedStyle(b).fontSize)||46;
+    var guarda=0;
+    while(b.scrollWidth>b.clientWidth&&tam>13&&guarda++<40){
+      tam-=1;b.style.fontSize=tam+"px";
+    }
+  });
+}
+var kpiObs=new MutationObserver(function(){ajustarKpis()});
+document.querySelectorAll(".kpi b").forEach(function(b){kpiObs.observe(b,{childList:true,characterData:true,subtree:true})});
+window.addEventListener("resize",ajustarKpis);
+ajustarKpis();
 </script>
 </body>
 </html>
