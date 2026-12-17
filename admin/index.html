@@ -46,14 +46,14 @@ section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-s
 select,input{background:#121110;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
 .kpi{background:#121110cc;border:1px solid var(--line);border-radius:18px;padding:18px}.kpi b{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1;display:block}.kpi span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-/* AO VIVO: os 7 KPIs sempre proporcionais à tela, sem um sozinho
-   embaixo — desktop largo 7 lado a lado, médio 4+3 da mesma largura,
-   celular em fileiras equilibradas (3+2+2, telas estreitas 2+2+3). */
-.live .kpis{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+/* AO VIVO: os 8 KPIs sempre proporcionais à tela, sem um sozinho
+   embaixo — desktop largo 8 lado a lado, médio 4+4 da mesma largura,
+   celular 4+4 e telas estreitas 3+3+2. */
+.live .kpis{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
 /* Números nas cores do gráfico: acessos laranja, downloads verde,
    fotos creme; derivados seguem a mesma cor (taxa=downloads,
    novas/última=fotos) e online no vermelho do AO VIVO. */
-#k-online{color:#ff6b6b}#k-acessos{color:#ff6a26}#k-downloads,#k-taxa{color:#2ea44f}
+#k-online,#k-pico{color:#ff6b6b}#k-acessos{color:#ff6a26}#k-downloads,#k-taxa{color:#2ea44f}
 #k-fotos,#k-novas,#k-ultima{color:#f2efe7}
 .live .kpi{min-width:0;height:100%;padding:clamp(14px,1.6vw,18px)}
 .live .kpi span{display:block;margin-top:6px;line-height:1.35;overflow-wrap:break-word}
@@ -61,17 +61,14 @@ select,input{background:#121110;color:var(--txt);border:1px solid var(--line);bo
   .live .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:767px){
-  .live .kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .live .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .live .kpi{padding:14px}
-  .live .kpi:nth-child(-n+3){grid-column:span 2}
-  .live .kpi:nth-child(n+4){grid-column:span 3}
   .live .kpi b{font-size:clamp(28px,8vw,38px)}
   .live .kpi span{font-size:11px;letter-spacing:.07em}
 }
 @media(max-width:480px){
+  .live .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .live .kpi{padding:12px}
-  .live .kpi:nth-child(-n+4){grid-column:span 3}
-  .live .kpi:nth-child(n+5){grid-column:span 2}
   .live .kpi b{font-size:clamp(24px,7.5vw,32px)}
   .live .kpi span{font-size:10.5px;letter-spacing:.05em}
 }
@@ -124,7 +121,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   .live{padding:14px 16px}
   .livehead{flex-wrap:nowrap}
   .live h2{font-size:22px}
-  .live .kpis{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0}
+  .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0}
   .live .kpi{padding:12px 8px;border-radius:14px;min-width:0;grid-column:auto}
   .live .kpi b{font-size:clamp(20px,3.6vw,30px);white-space:nowrap}
   .live .kpi span{font-size:11px;line-height:1.25;display:block;margin-top:4px}
@@ -218,6 +215,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   </div>
   <div class="kpis">
     <div class="kpi"><b id="k-online">—</b><span>online agora</span></div>
+    <div class="kpi"><b id="k-pico">—</b><span>máximo simultâneo</span></div>
     <div class="kpi"><b id="k-acessos">—</b><span>acessos à página</span></div>
     <div class="kpi"><b id="k-downloads">—</b><span>downloads de fotos</span></div>
     <div class="kpi"><b id="k-fotos">—</b><span>fotos publicadas</span></div>
@@ -568,7 +566,8 @@ function atualizarLive(){
   Promise.allSettled([
     sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
     sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
-    sbRpc("contar_online_live",{p_codigo:codigo})
+    sbRpc("contar_online_live",{p_codigo:codigo}),
+    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=pico_simultaneo,pico_em")
   ]).then(function(res){
     if(codigo!==codigoAtual)return;
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
@@ -580,6 +579,25 @@ function atualizarLive(){
     if(fotosBase===null)fotosBase=fotos.length;
     var online=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
     $("k-online").textContent=fmt(online);
+    /* Máximo simultâneo (exclusivo do Live Fotos): pico de pessoas ao
+       mesmo tempo no evento. Fonte principal é o servidor
+       (live_metricas.pico_simultaneo, atualizado a cada heartbeat —
+       ver pico-simultaneo-live-fotos.sql). Enquanto o SQL não rodar,
+       guarda o maior online já visto neste aparelho, por evento. */
+    var picoSrv=null;
+    if(res[3]&&res[3].status==="fulfilled"){
+      var linhaPico=(res[3].value||[])[0];
+      if(linhaPico&&typeof linhaPico.pico_simultaneo==="number")picoSrv=linhaPico.pico_simultaneo;
+    }
+    var picosLocais={};
+    try{picosLocais=JSON.parse(localStorage.getItem("central-pico-live")||"{}")}catch(e){}
+    var picoLocal=typeof picosLocais[codigo]==="number"?picosLocais[codigo]:0;
+    var pico=Math.max(picoSrv||0,picoLocal,online||0);
+    if(pico>picoLocal){
+      picosLocais[codigo]=pico;
+      try{localStorage.setItem("central-pico-live",JSON.stringify(picosLocais))}catch(e){}
+    }
+    $("k-pico").textContent=(online==null&&picoSrv==null&&!picoLocal)?"—":fmt(pico);
     $("k-acessos").textContent=fmt(acessos);
     $("k-downloads").textContent=fmt(downloads);
     $("k-fotos").textContent=fmt(fotos.length);
@@ -601,7 +619,7 @@ function atualizarLive(){
       metricaNotaAssinatura=notaSig;
       $("metrica-nota").innerHTML=(acessos==null&&downloads==null)
         ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
-        :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora).');
+        :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora). Máximo simultâneo: maior número de pessoas ao mesmo tempo neste evento.');
     }
     var ponto={t:Date.now(),acessos:acessos||0,downloads:downloads||0,fotos:fotos.length};
     var ultPonto=historico[historico.length-1];
@@ -620,6 +638,7 @@ function atualizarLive(){
    gente edita a cada atualização feita nos sites. Primeira carga só
    semeia o que já existe, sem notificar tudo de uma vez. */
 var NOVIDADES=[
+ {id:"nov-20261216-pico-simultaneo",quando:"2026-12-16T23:15:00-03:00",titulo:"Máximo simultâneo no Live Fotos",texto:"O AO VIVO do Jobs agora mostra o pico de pessoas ao mesmo tempo no evento, guardado por evento. Métrica exclusiva do Live Fotos."},
  {id:"nov-20261216-central-mobile",quando:"2026-12-16T20:05:00-03:00",titulo:"Central no celular sem piscar",texto:"Cabeçalho empilhado no celular, textos sem sobrepor e fotos do AO VIVO sem recarregar a cada atualização — só entra foto nova."},
  {id:"nov-20261216-status-real",quando:"2026-12-16T17:15:00-03:00",titulo:"Status conferido de verdade",texto:"O “Conferir status” agora lê o código real da página: só mostra “no ar” se responder 200. Página desativada aparece como “fora do ar”."},
  {id:"nov-20261216-so-redefinir",quando:"2026-12-16T17:05:00-03:00",titulo:"Só login e redefinir senha",texto:"Saiu o “primeiro acesso”: na tela de entrada ficam só entrar e “Esqueci minha senha”. Redefinir com o e-mail de login correto já deixa a senha valendo, mesmo se a conta ainda não existia no servidor."},
