@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AL Nupcial | Site de Casamento — presentes sem taxa, Pix direto pra vocês</title>
+<title>Nosso Sim | Site de Casamento — presentes sem taxa, Pix direto pra vocês</title>
 <meta name="description" content="Site completo do casamento: história, contagem regressiva, confirmação de presença e lista de presentes virtuais com Pix direto na conta dos noivos, sem taxa sobre os presentes. R$ 500.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
@@ -59,11 +59,11 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 .previa .chip{background:var(--chip,#eef2e8);color:var(--titulo,#44513c)}
 .erro{color:#b3261e;font-weight:700;font-size:14px;min-height:20px}
 </style></head><body>
-<header class="topo"><div class="wrap topo-in"><a class="marca" href="https://alissonlira.com.br/casamento/" aria-label="AL Nupcial"><img src="al-nupcial-horizontal.png" alt="AL Nupcial"></a>
+<header class="topo"><div class="wrap topo-in"><a class="marca" href="https://alissonlira.com.br/casamento/" aria-label="Nosso Sim"><img src="nosso-sim-horizontal.png" alt="Nosso Sim"></a>
 <nav><a href="#como">Como funciona</a><a href="#preco">Preço</a><a href="https://anaepedro.alissonlira.com.br" target="_blank" rel="noopener">Ver exemplo</a><a class="cta" href="#comecar">Começar o nosso</a></nav></div></header>
 
 <section class="hero"><div class="wrap">
-<img class="logo-hero" src="al-nupcial-clara.png" alt="AL Nupcial"><div class="pre">Site de casamento completo</div>
+<img class="logo-hero" src="nosso-sim-clara.png" alt="Nosso Sim"><div class="pre">Site de casamento completo</div>
 <h1>O site do casamento de vocês, <em>sem taxa sobre os presentes</em></h1>
 <p>História do casal, contagem regressiva, confirmação de presença e lista de presentes virtuais — o Pix cai direto na conta de vocês, na hora, sem plataforma mordendo porcentagem.</p>
 <div class="selo-preco">R$ 500 · pagamento único</div>
@@ -160,7 +160,7 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 <details><summary>E o domínio com nosso nome?</summary><p>É opcional, cerca de R$ 40/ano, registrado no nome de vocês. Sem ele, o site fica num endereço meu, funcionando igual.</p></details>
 </div></div></section>
 
-<footer><div class="wrap"><img class="logo-rodape" src="al-nupcial-clara.png" alt="AL Nupcial">Um produto <b>Alisson Lira.</b> — design desde 2017 + Ciência da Computação<br>
+<footer><div class="wrap"><img class="logo-rodape" src="nosso-sim-clara.png" alt="Nosso Sim"><span style="font-size:13px;opacity:.85">Desenvolvido por Alisson Lira</span><br>
 <a href="https://alissonlira.com.br/">alissonlira.com.br</a> · <a href="https://wa.me/5583993323222" target="_blank" rel="noopener">WhatsApp (83) 9 9332-3222</a></div></footer>
 
 <script>
@@ -171,7 +171,7 @@ $('cadastro').addEventListener('submit',function(e){e.preventDefault();
  if(!n1||!n2||!data||whats.replace(/\D/g,'').length<10){$('erro').textContent='Confiram nomes, data e WhatsApp para continuar.';return}
  var dataFmt=new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
  var pedido='CAS-'+Date.now().toString(36).toUpperCase();
- var msg='Olá, Alisson! Somos '+n1+' e '+n2+' e queremos o site de casamento (R$ 500).\nCasamento: '+dataFmt+($('cidade').value.trim()?' em '+$('cidade').value.trim():'')+'\nQuero finalizar o cadastro e combinar o pagamento (Pix ou cartão) com você.'+'\nNosso WhatsApp: '+whats+($('email').value.trim()?'\nE-mail: '+$('email').value.trim():'')+'\nPedido: '+pedido;
+ var msg='Olá, Alisson! Somos '+n1+' e '+n2+' e queremos o Nosso Sim, o site de casamento (R$ 500).\nCasamento: '+dataFmt+($('cidade').value.trim()?' em '+$('cidade').value.trim():'')+'\nQuero finalizar o cadastro e combinar o pagamento (Pix ou cartão) com você.'+'\nNosso WhatsApp: '+whats+($('email').value.trim()?'\nE-mail: '+$('email').value.trim():'')+'\nPedido: '+pedido;
  localStorage.setItem('casamento-pedido',JSON.stringify({n1:n1,n2:n2,data:data,whats:whats,pedido:pedido}));
  $('cadastro').classList.add('oculto');$('sucesso').classList.remove('oculto');
  $('resumo').textContent=n1+' & '+n2+' · '+dataFmt+' · Pedido '+pedido;
