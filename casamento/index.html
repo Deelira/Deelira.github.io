@@ -7,7 +7,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#faf7f1;color:#2e2a24;font-family:Inter,system-ui,sans-serif;line-height:1.55;font-variant-numeric:lining-nums tabular-nums}
 img{max-width:100%;display:block}h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:600;line-height:1.05;margin:0}
 .wrap{width:min(1120px,92%);margin:auto}.topo{position:fixed;inset:0 0 auto;z-index:50;background:rgba(250,247,241,.9);backdrop-filter:blur(12px);border-bottom:1px solid #e7ddcb}
-.topo-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}.marca{display:flex;align-items:center;text-decoration:none}.marca img{height:46px;width:auto}@media(max-width:640px){.marca img{height:38px}}.logo-hero{width:min(400px,78vw);margin:0 auto 18px;filter:drop-shadow(0 4px 24px rgba(0,0,0,.35))}.logo-rodape{width:190px;margin:0 auto 14px}
+.topo-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}.marca{display:flex;align-items:center;text-decoration:none}.wordmark{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:.01em;line-height:1;white-space:nowrap;color:#44513c}.wordmark em{font-style:italic;color:#b08a3e}.wordmark-topo{font-size:34px}@media(max-width:640px){.wordmark-topo{font-size:29px}}.wordmark-hero{font-size:clamp(56px,10vw,88px);color:#faf7f1;margin-bottom:14px;text-shadow:0 4px 30px rgba(0,0,0,.35)}.wordmark-hero em{color:#e8cf9a}.wordmark-rodape{font-size:42px;color:#faf7f1;margin-bottom:10px}.wordmark-rodape em{color:#e8cf9a}
 nav{display:flex;gap:18px;font-size:14px;font-weight:600}nav a{color:#4a4438;text-decoration:none}@media(max-width:640px){nav a:not(.cta){display:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;background:#44513c;color:#fff;font:700 15px Inter;cursor:pointer;text-decoration:none;transition:.2s;text-align:center}
 .btn:hover{background:#37432f;transform:translateY(-1px)}.btn.ouro{background:#b08a3e}.btn.ouro:hover{background:#9a7733}.btn.linha{background:transparent;color:#44513c;border:1.5px solid #44513c}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -59,11 +59,11 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 .previa .chip{background:var(--chip,#eef2e8);color:var(--titulo,#44513c)}
 .erro{color:#b3261e;font-weight:700;font-size:14px;min-height:20px}
 </style></head><body>
-<header class="topo"><div class="wrap topo-in"><a class="marca" href="https://alissonlira.com.br/casamento/" aria-label="Nosso Sim"><img src="nosso-sim-horizontal.png" alt="Nosso Sim"></a>
+<header class="topo"><div class="wrap topo-in"><a class="marca" href="https://alissonlira.com.br/casamento/" aria-label="Nosso Sim"><span class="wordmark wordmark-topo">nosso <em>sim.</em></span></a>
 <nav><a href="#como">Como funciona</a><a href="#preco">Preço</a><a href="https://anaepedro.alissonlira.com.br" target="_blank" rel="noopener">Ver exemplo</a><a class="cta" href="#comecar">Começar o nosso</a></nav></div></header>
 
 <section class="hero"><div class="wrap">
-<img class="logo-hero" src="nosso-sim-clara.png" alt="Nosso Sim"><div class="pre">Site de casamento completo</div>
+<div class="wordmark wordmark-hero" aria-label="Nosso Sim">nosso <em>sim.</em></div><div class="pre">Site de casamento completo</div>
 <h1>O site do casamento de vocês, <em>sem taxa sobre os presentes</em></h1>
 <p>História do casal, contagem regressiva, confirmação de presença e lista de presentes virtuais — o Pix cai direto na conta de vocês, na hora, sem plataforma mordendo porcentagem.</p>
 <div class="selo-preco">R$ 500 · pagamento único</div>
@@ -160,7 +160,7 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 <details><summary>E o domínio com nosso nome?</summary><p>É opcional, cerca de R$ 40/ano, registrado no nome de vocês. Sem ele, o site fica num endereço meu, funcionando igual.</p></details>
 </div></div></section>
 
-<footer><div class="wrap"><img class="logo-rodape" src="nosso-sim-clara.png" alt="Nosso Sim"><span style="font-size:13px;opacity:.85">Desenvolvido por Alisson Lira</span><br>
+<footer><div class="wrap"><div class="wordmark wordmark-rodape" aria-label="Nosso Sim">nosso <em>sim.</em></div><span style="font-size:13px;opacity:.85">Desenvolvido por Alisson Lira</span><br>
 <a href="https://alissonlira.com.br/">alissonlira.com.br</a> · <a href="https://wa.me/5583993323222" target="_blank" rel="noopener">WhatsApp (83) 9 9332-3222</a></div></footer>
 
 <script>
