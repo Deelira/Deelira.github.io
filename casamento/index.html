@@ -93,13 +93,13 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 <section class="secao" id="como"><div class="wrap"><div class="kicker">Simples assim</div><h2>Como funciona</h2><div style="height:26px"></div>
 <div class="passos">
 <div class="passo"><b>1</b><h3>Vocês se cadastram</h3><p>Nomes, data do casamento e contato — leva um minuto, aqui embaixo.</p></div>
-<div class="passo"><b>2</b><h3>Fechamos no WhatsApp</h3><p>Vocês finalizam o cadastro e os dados chegam pra mim no WhatsApp. Lá combinamos o pagamento de R$ 500 — Pix ou cartão — e eu libero o acesso.</p></div>
+<div class="passo"><b>2</b><h3>Pagam aqui mesmo</h3><p>R$ 500 via Pix (QR Code) ou cartão, direto nesta página pela SumUp — sem precisar falar com ninguém. Confirmou, o acesso libera sozinho.</p></div>
 <div class="passo"><b>3</b><h3>Montam o site</h3><p>Fotos do pré-wedding, história, lista de convidados e presentes — tudo pelo painel de vocês.</p></div>
 <div class="passo"><b>4</b><h3>Compartilham</h3><p>Link próprio para mandar aos convidados e receber presentes sem taxa até o grande dia.</p></div>
 </div></div></section>
 
 <section class="secao alt" id="comecar"><div class="wrap"><div class="kicker">Começar agora</div><h2>Criem o site de vocês</h2>
-<p class="sub">Preencham os dados e finalizem o cadastro no WhatsApp: a mensagem já vai pronta com tudo que vocês preencheram. O pagamento a gente combina na conversa, do jeito que preferirem — Pix ou cartão.</p>
+<p class="sub">Preencham os dados e paguem aqui mesmo: Pix com QR Code ou cartão, pela SumUp. Sem fechar venda no WhatsApp — ele fica só para tirar dúvidas, se quiserem.</p>
 <div class="caixa">
 <form id="cadastro">
 <div class="duo"><div class="campo"><label>Nome da noiva / do noivo 1</label><input id="n1" required placeholder="Ex.: Ana"></div>
@@ -108,14 +108,15 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 <div class="campo"><label>Cidade do casamento</label><input id="cidade" placeholder="Ex.: Cajazeiras — PB"></div></div>
 <div class="duo"><div class="campo"><label>WhatsApp de vocês</label><input id="whats" required inputmode="tel" placeholder="(83) 9 9999-9999"></div>
 <div class="campo"><label>E-mail</label><input id="email" type="email" placeholder="voces@email.com"></div></div>
-<div class="aviso">Ao finalizar, o WhatsApp abre com os dados de vocês prontos para enviar. Nenhum pagamento é feito nesta página — combinamos Pix ou cartão na conversa e, depois da confirmação, vocês recebem o acesso ao painel para montar o site.</div>
+<div class="aviso">Pagamento seguro processado pela SumUp: Pix (QR Code) ou cartão. Os dados do cartão vão direto para a SumUp, não passam por aqui. Confirmado o pagamento, vocês já montam o site.</div>
 <p class="erro" id="erro"></p>
-<button class="btn ouro" style="width:100%" type="submit">Finalizar cadastro e falar no WhatsApp</button>
+<button class="btn ouro" style="width:100%" type="submit" id="btnPagar">Continuar para o pagamento — R$ 500</button>
+<p style="text-align:center;margin-top:14px"><a href="https://wa.me/5583993323222?text=Ol%C3%A1%2C%20Alisson!%20Quero%20uma%20informa%C3%A7%C3%A3o%20sobre%20o%20Nosso%20Sim%2C%20o%20site%20de%20casamento." target="_blank" rel="noopener" style="color:#44513c;font-weight:600">Só quero uma informação no WhatsApp</a></p>
 </form>
 <div id="sucesso" class="oculto" style="text-align:center">
-<h3 style="font-size:34px;color:#44513c">Cadastro recebido!</h3>
+<h3 style="font-size:34px;color:#44513c" id="sucessoTitulo">Quase lá — pagamento</h3>
 <p id="resumo" style="color:#5b5546"></p>
-<p style="color:#5b5546">Abrimos o WhatsApp com os dados de vocês — é só enviar a mensagem para concluir o cadastro, combinarmos o pagamento e eu liberar o painel.</p>
+<div id="sumup-card" style="text-align:left;margin:18px auto;max-width:460px"></div><p id="pagamentoStatus" style="color:#5b5546">Escolham Pix (QR Code) ou cartão aqui em cima. Confirmou, libera na hora.</p>
 <button class="btn" id="abrirMontagem" type="button">Conhecer a área de montagem</button>
 </div>
 </div></div></section>
@@ -156,28 +157,50 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 <div class="faq">
 <details><summary>O dinheiro dos presentes cai onde?</summary><p>Direto na chave Pix que vocês cadastrarem no painel. Eu não seguro nem desconto nada — taxa zero.</p></details>
 <details><summary>Como o convidado confirma presença?</summary><p>Ele escolhe um presente, paga via Pix e confirma presença na mesma tela — só entre os nomes que vocês colocaram na lista, com os acompanhantes definidos por vocês.</p></details>
-<details><summary>Como é o pagamento?</summary><p>A gente combina no WhatsApp, ao finalizar o cadastro: Pix ou cartão, do jeito que for melhor pra vocês.</p></details>
+<details><summary>Como é o pagamento?</summary><p>Aqui mesmo na página, pela SumUp: Pix com QR Code ou cartão, R$ 500 uma vez só. O WhatsApp fica só para informações, se precisarem.</p></details>
 <details><summary>E o domínio com nosso nome?</summary><p>É opcional, cerca de R$ 40/ano, registrado no nome de vocês. Sem ele, o site fica num endereço meu, funcionando igual.</p></details>
 </div></div></section>
 
 <footer><div class="wrap"><div class="wordmark wordmark-rodape" aria-label="Nosso Sim">nosso <em>sim.</em></div><span style="font-size:13px;opacity:.85">Desenvolvido por Alisson Lira</span><br>
 <a href="https://alissonlira.com.br/">alissonlira.com.br</a> · <a href="https://wa.me/5583993323222" target="_blank" rel="noopener">WhatsApp (83) 9 9332-3222</a></div></footer>
 
+<script src="https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js"></script>
 <script>
+var API_CASAMENTO='https://casamento-api.onrender.com';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-$('cadastro').addEventListener('submit',function(e){e.preventDefault();
+$('cadastro').addEventListener('submit',async function(e){e.preventDefault();
  var n1=$('n1').value.trim(),n2=$('n2').value.trim(),data=$('data').value,whats=$('whats').value.trim();
  if(!n1||!n2||!data||whats.replace(/\D/g,'').length<10){$('erro').textContent='Confiram nomes, data e WhatsApp para continuar.';return}
  var dataFmt=new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
- var pedido='CAS-'+Date.now().toString(36).toUpperCase();
- var msg='Olá, Alisson! Somos '+n1+' e '+n2+' e queremos o Nosso Sim, o site de casamento (R$ 500).\nCasamento: '+dataFmt+($('cidade').value.trim()?' em '+$('cidade').value.trim():'')+'\nQuero finalizar o cadastro e combinar o pagamento (Pix ou cartão) com você.'+'\nNosso WhatsApp: '+whats+($('email').value.trim()?'\nE-mail: '+$('email').value.trim():'')+'\nPedido: '+pedido;
- localStorage.setItem('casamento-pedido',JSON.stringify({n1:n1,n2:n2,data:data,whats:whats,pedido:pedido}));
- $('cadastro').classList.add('oculto');$('sucesso').classList.remove('oculto');
- $('resumo').textContent=n1+' & '+n2+' · '+dataFmt+' · Pedido '+pedido;
- $('m-n1').value=n1;$('m-n2').value=n2;$('m-local').value=dataFmt;atualizarPrevia();
- window.open('https://wa.me/5583993323222?text='+encodeURIComponent(msg),'_blank');
+ $('erro').textContent='';$('btnPagar').disabled=true;$('btnPagar').textContent='Preparando pagamento seguro…';
+ try{
+  var r=await fetch(API_CASAMENTO+'/casais',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({noiva:n1,noivo:n2,data:data,cidade:$('cidade').value.trim(),whats:whats,email:$('email').value.trim()})});
+  var casal=await r.json(); if(!r.ok) throw new Error(casal.erro||'cadastro');
+  localStorage.setItem('casamento-pedido',JSON.stringify({n1:n1,n2:n2,data:data,whats:whats,slug:casal.slug,token:casal.token}));
+  var r2=await fetch(API_CASAMENTO+'/casais/'+casal.slug+'/pagamento-site/sumup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  var chk=await r2.json();
+  $('cadastro').classList.add('oculto');$('sucesso').classList.remove('oculto');
+  $('resumo').textContent=n1+' & '+n2+' · '+dataFmt+' · R$ 500';
+  $('m-n1').value=n1;$('m-n2').value=n2;$('m-local').value=dataFmt;atualizarPrevia();
+  if(!r2.ok||!chk.checkoutId){$('pagamentoStatus').innerHTML='O pagamento online está em ativação final. O cadastro de vocês ficou guardado — para qualquer informação, chamem no <a href="https://wa.me/5583993323222" target="_blank" rel="noopener">WhatsApp</a>.';return}
+  SumUpCard.mount({id:'sumup-card',checkoutId:chk.checkoutId,locale:'pt-BR',country:'BR',currency:'BRL',amount:'500.00',
+   showInstallments:true,email:$('email').value.trim()||undefined,
+   onResponse:function(type){ if(type==='success'||type==='auth-screen') conferirPagamento(casal.slug); }});
+  conferirPagamento(casal.slug);
+ }catch(err){$('erro').textContent='Não consegui abrir o pagamento agora. Tentem de novo em instantes — ou tirem dúvida no WhatsApp.'}
+ $('btnPagar').disabled=false;$('btnPagar').textContent='Continuar para o pagamento — R$ 500';
 });
+async function conferirPagamento(slug){
+ for(var i=0;i<40;i++){
+  try{var r=await fetch(API_CASAMENTO+'/casais/'+slug+'/pagamento-site/status');var d=await r.json();
+   if(d.status==='ativo'){$('sucessoTitulo').textContent='Pagamento confirmado!';
+    $('pagamentoStatus').textContent='Pronto! O site de vocês está liberado — é só montar.';
+    $('sumup-card').innerHTML='';$('montagem').classList.remove('oculto');return}}catch(e){}
+  await new Promise(function(res){setTimeout(res,4000)});
+ }
+}
 $('abrirMontagem').addEventListener('click',function(){$('montagem').classList.remove('oculto');$('montagem').scrollIntoView({behavior:'smooth'})});
 
 var modeloAtual='classico',fonteAtual="'Cormorant Garamond',serif";
