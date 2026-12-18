@@ -95,15 +95,15 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 
 const CARTAS={
   vaqueiro:{nome:'Vaqueiro',ico:'🤠',custo:3,tipo:'tropa',qtd:1,hp:720,dano:150,alc:16,vel:62,ritmo:1.1,raio:15,cor:'#c96a2b'},
-  cangaceiro:{nome:'Cangaceiro',ico:'🌵',custo:4,tipo:'tropa',qtd:1,hp:340,dano:120,alc:105,vel:46,ritmo:1.4,raio:14,cor:'#8a6d3b',tiro:true},
-  rendeira:{nome:'Rendeira',ico:'renda',custo:3,tipo:'tropa',qtd:1,hp:420,dano:45,alc:92,vel:46,ritmo:1.6,raio:14,cor:'#e8dcc3',tiro:true,prende:1.4},
+  cangaceiro:{nome:'Cangaceiro',ico:'🌵',custo:4,tipo:'tropa',qtd:1,hp:340,dano:120,alc:105,vel:46,ritmo:1.4,raio:14,cor:'#8a6d3b',tiro:true,atacaAereo:true},
+  rendeira:{nome:'Rendeira',ico:'renda',custo:3,tipo:'tropa',qtd:1,hp:420,dano:45,alc:92,vel:46,ritmo:1.6,raio:14,cor:'#e8dcc3',tiro:true,prende:1.4,atacaAereo:true},
   zabumba:{nome:'Zabumba',ico:'🥁',custo:4,tipo:'tropa',qtd:1,hp:1250,dano:110,alc:24,vel:34,ritmo:1.5,raio:19,cor:'#7a3b2e',area:46},
   bode:{nome:'Bode',ico:'🐐',custo:2,tipo:'tropa',qtd:1,hp:300,dano:95,alc:15,vel:78,ritmo:.9,raio:13,cor:'#b8a88f',pulaRio:true},
   frevo:{nome:'Frevo',ico:'☂️',custo:4,tipo:'tropa',qtd:4,hp:230,dano:70,alc:15,vel:70,ritmo:.8,raio:12,cor:'#d63c5a'},
   fogueira:{nome:'Fogueira de São João',ico:'🔥',custo:4,tipo:'construcao',hp:800,dano:55,alc:78,raio:20,cor:'#e8641b',vida:30},
   fogos:{nome:'Fogos de São João',ico:'🎆',custo:5,tipo:'feitico',dano:340,raio:74,cor:'#ffb03a',atraso:1},
-  carcara:{nome:'Carcará',custo:4,tipo:'tropa',qtd:1,hp:560,dano:140,alc:18,vel:68,ritmo:1.3,raio:15,cor:'#3a2c20',voa:true,area:40,areaVoa:true},
-  asabranca:{nome:'Asa-Branca',custo:3,tipo:'tropa',qtd:3,hp:175,dano:58,alc:15,vel:86,ritmo:.9,raio:12,cor:'#f3ead8',voa:true}
+  carcara:{nome:'Carcará',custo:4,tipo:'tropa',qtd:1,hp:560,dano:140,alc:18,vel:68,ritmo:1.3,raio:15,cor:'#3a2c20',voa:true,atacaTerrestre:true,atacaAereo:true,area:40,areaVoa:true},
+  asabranca:{nome:'Asa-Branca',custo:3,tipo:'tropa',qtd:3,hp:175,dano:58,alc:15,vel:86,ritmo:.9,raio:12,cor:'#f3ead8',voa:true,atacaTerrestre:true,atacaAereo:true}
 };
 const BARALHO=Object.keys(CARTAS);
 
@@ -358,11 +358,17 @@ function jogarCarta(jogador,idx,x,y){
 }
 
 const voaDe=e=>!!(e&&e.carta&&CARTAS[e.carta].voa);
-// Quem bate no chão não alcança quem voa: só tiro, outro voador ou poder em área que sobe.
+// REGRA TERRA × AR (pedido do Alisson):
+// - Personagem que ataca à distância (tiro ou alcance longo, ex.:
+//   Cangaceiro e Rendeira) PODE atacar personagem aéreo.
+// - Personagem aéreo (Carcará, Asa-Branca) PODE atacar qualquer
+//   personagem terrestre — e também outro aéreo.
+// - Quem bate corpo a corpo no chão é o único que NÃO alcança quem voa.
 function podeAcertar(u,e){
-  if(!voaDe(e))return true;
   const c=CARTAS[u.carta];
-  return !!(c.voa||c.tiro||c.areaVoa);
+  if(c.voa)return true; // aéreo: terrestre ou aéreo, qualquer um
+  if(!voaDe(e))return true;               // alvo no chão: todo mundo acerta
+  return !!(c.atacaAereo||c.tiro||c.alc>=60||c.areaVoa); // distância acerta aéreo
 }
 // Dano em área de verdade: todo mundo do outro time dentro do raio apanha junto.
 function danoEmArea(lado,x,y,raio,dano,op={}){
@@ -410,7 +416,9 @@ function alvoDe(u){
 }
 // Só entra no foco quem está de verdade no alcance do dano (não é "viu de
 // longe e saiu correndo atrás"): corpo a corpo precisa encostar, tiro
-// precisa estar dentro do alcance do tiro, e quem bate no chão não foca voador.
+// precisa estar dentro do alcance do tiro. Na escolha do alvo vale a regra
+// terra × ar: distância foca aéreo, aéreo foca qualquer terrestre, e só
+// corpo a corpo no chão não foca voador.
 function personagemNoAlcance(u,c){
   let melhor=null,md=1e9;
   for(const e of S.unidades){
@@ -507,7 +515,7 @@ function passo(dt){
   for(const u of S.unidades){
     if(u.construcao&&u.hp>0){
       const c=CARTAS[u.carta];
-      for(const e of S.unidades)if(e.lado!==u.lado&&dist(u,e)<=c.alc+e.raio)ferir(e,c.dano*dt);
+      for(const e of S.unidades)if(e.lado!==u.lado&&podeAcertar(u,e)&&dist(u,e)<=c.alc+e.raio)ferir(e,c.dano*dt);
       if(S.t>u.morreEm)u.hp=0;
     }
   }
