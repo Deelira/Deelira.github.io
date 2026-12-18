@@ -70,7 +70,7 @@
 <body>
 <header>
   <div><h1>Arena do <span>Nordeste</span></h1><div class="slogan">Defenda sua cidade</div></div>
-  <div class="slogan">Treino × Máquina</div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="slogan">Treino × Máquina</div><button id="btn-som" aria-label="Ligar ou desligar o som" style="padding:5px 11px;font-size:14px">🔊</button></div>
 </header>
 <div id="hud">
   <div class="crowns" id="coroas-inimigo">♛♛♛</div>
@@ -101,13 +101,142 @@ const CARTAS={
   bode:{nome:'Bode',ico:'🐐',custo:2,tipo:'tropa',qtd:1,hp:300,dano:95,alc:15,vel:78,ritmo:.9,raio:13,cor:'#b8a88f',pulaRio:true},
   frevo:{nome:'Frevo',ico:'☂️',custo:4,tipo:'tropa',qtd:4,hp:230,dano:70,alc:15,vel:70,ritmo:.8,raio:12,cor:'#d63c5a'},
   fogueira:{nome:'Fogueira de São João',ico:'🔥',custo:4,tipo:'construcao',hp:800,dano:55,alc:78,raio:20,cor:'#e8641b',vida:30},
-  fogos:{nome:'Fogos de São João',ico:'🎆',custo:5,tipo:'feitico',dano:340,raio:74,cor:'#ffb03a',atraso:1}
+  fogos:{nome:'Fogos de São João',ico:'🎆',custo:5,tipo:'feitico',dano:340,raio:74,cor:'#ffb03a',atraso:1},
+  carcara:{nome:'Carcará',custo:4,tipo:'tropa',qtd:1,hp:560,dano:140,alc:18,vel:68,ritmo:1.3,raio:15,cor:'#3a2c20',voa:true,area:40,areaVoa:true},
+  asabranca:{nome:'Asa-Branca',custo:3,tipo:'tropa',qtd:3,hp:175,dano:58,alc:15,vel:86,ritmo:.9,raio:12,cor:'#f3ead8',voa:true}
 };
 const BARALHO=Object.keys(CARTAS);
 
+// ===== Som profissional sintetizado: cada personagem e poder tem o seu =====
+let AC=null,master=null,somLigado=true,ruidoBuf=null;
+const ultimoSom={},janelaSom=[];
+function audio(){
+  if(!AC){
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return null;
+    AC=new Ctx();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+    ruidoBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+    const d=ruidoBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+document.addEventListener('pointerdown',()=>audio(),{passive:true});
+function envelope(g,t0,vol,dur,ataque=.008){
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+ataque);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+}
+function tom(freq,dur,{tipo='sine',vol=.2,slide=null,atraso=0,filtro=null}={}){
+  if(!AC)return;const t0=AC.currentTime+atraso;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=tipo;o.frequency.setValueAtTime(freq,t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t0+dur);
+  envelope(g,t0,vol,dur);
+  if(filtro){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=filtro;
+    o.connect(f);f.connect(g);}else o.connect(g);
+  g.connect(master);o.start(t0);o.stop(t0+dur+.05);
+}
+function ruido(dur,{vol=.2,freq=1200,tipo='bandpass',slide=null,atraso=0,q=.9}={}){
+  if(!AC)return;const t0=AC.currentTime+atraso;
+  const src=AC.createBufferSource();src.buffer=ruidoBuf;src.loop=true;
+  const f=AC.createBiquadFilter();f.type=tipo;f.Q.value=q;
+  f.frequency.setValueAtTime(freq,t0);
+  if(slide)f.frequency.exponentialRampToValueAtTime(Math.max(40,slide),t0+dur);
+  const g=AC.createGain();envelope(g,t0,vol,dur,.005);
+  src.connect(f);f.connect(g);g.connect(master);
+  src.start(t0,Math.random());src.stop(t0+dur+.05);
+}
+// sanfona: palheta dupla desafinada + fole (envelope lento) + vibrato
+function sanfona(freq,atraso=0,dur=.34,vol=.16){
+  if(!AC)return;const t0=AC.currentTime+atraso;
+  const g=AC.createGain(),f=AC.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=2100;f.Q.value=.6;
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+.045);
+  g.gain.setValueAtTime(vol*.92,t0+dur*.62);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  for(const det of[-5,4]){
+    const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=freq;o.detune.value=det;
+    const lfo=AC.createOscillator(),lg=AC.createGain();
+    lfo.frequency.value=5.6;lg.gain.value=3.2;lfo.connect(lg);lg.connect(o.detune);
+    o.connect(f);o.start(t0);o.stop(t0+dur+.05);lfo.start(t0+.08);lfo.stop(t0+dur+.05);
+  }
+  const sub=AC.createOscillator(),sg=AC.createGain();
+  sub.type='triangle';sub.frequency.value=freq/2;sg.gain.value=.35;
+  sub.connect(sg);sg.connect(f);sub.start(t0);sub.stop(t0+dur+.05);
+  f.connect(g);g.connect(master);
+}
+const triangulo=(atraso=0,vol=.05)=>{tom(6300,.16,{vol,atraso});tom(9450,.1,{vol:vol*.5,atraso});};
+const zabumbaSom=(atraso=0,vol=.3)=>{tom(96,.26,{vol,slide:46,atraso});ruido(.07,{vol:vol*.4,freq:900,tipo:'lowpass',atraso});};
+// Toque de sanfona PRÓPRIO, inspirado no baião — melodia original do jogo,
+// feita pra Asa-Branca pousar na arena (não é a música conhecida).
+function toqueAsaBranca(){
+  const N={D4:293.66,E4:329.63,Fs4:369.99,A4:440,B4:493.88,D5:587.33,Fs5:739.99,A5:880};
+  const frase=[[N.D5,0,.22],[N.B4,.16,.18],[N.A4,.3,.18],[N.Fs4,.44,.3],
+               [N.A4,.68,.18],[N.B4,.82,.18],[N.D5,.96,.42],[N.Fs5,1.24,.5]];
+  for(const[f,a,d]of frase)sanfona(f,a,d,.15);
+  zabumbaSom(0,.2);zabumbaSom(.44,.16);zabumbaSom(.96,.22);
+  for(let i=0;i<6;i++)triangulo(i*.22,.035);
+}
+function som(nome,vol=1){
+  if(!somLigado||!AC||AC.state!=='running')return;
+  const agora=performance.now();
+  const espera={tiro:150,renda:220,batida:180,laço:200,cabecada:200,frevo:200,garra:220,asa:260,gota:240,estalo:120}[nome]??70;
+  if(agora-(ultimoSom[nome]||0)<espera)return;
+  while(janelaSom.length&&agora-janelaSom[0]>160)janelaSom.shift();
+  if(janelaSom.length>=7)return;
+  ultimoSom[nome]=agora;janelaSom.push(agora);
+  const v=vol;
+  switch(nome){
+    case 'clique':tom(880,.07,{tipo:'triangle',vol:.1*v});break;
+    case 'erro':tom(196,.16,{tipo:'square',vol:.07*v,slide:147,filtro:900});break;
+    case 'colocar':tom(392,.12,{tipo:'triangle',vol:.14*v,slide:587});ruido(.08,{vol:.05*v,freq:700,tipo:'lowpass'});break;
+    case 'laço':ruido(.24,{vol:.13*v,freq:500,slide:2400,q:2.2});tom(1175,.1,{tipo:'triangle',vol:.05*v,atraso:.16});break;
+    case 'tiro':ruido(.16,{vol:.3*v,freq:2600,tipo:'highpass'});tom(150,.18,{vol:.26*v,slide:52});break;
+    case 'renda':ruido(.3,{vol:.1*v,freq:3200,slide:1400,q:1.6});break;
+    case 'prende':tom(659,.14,{tipo:'triangle',vol:.13*v});tom(494,.2,{tipo:'triangle',vol:.11*v,atraso:.09});break;
+    case 'batida':zabumbaSom(0,.34*v);ruido(.14,{vol:.1*v,freq:300,tipo:'lowpass'});break;
+    case 'cabecada':tom(180,.13,{vol:.2*v,slide:80});ruido(.06,{vol:.08*v,freq:600,tipo:'lowpass'});break;
+    case 'be':{ // béé do bode
+      const t0=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+      o.type='sawtooth';o.frequency.setValueAtTime(620,t0);
+      o.frequency.linearRampToValueAtTime(470,t0+.34);
+      const lfo=AC.createOscillator(),lg=AC.createGain();
+      lfo.frequency.value=26;lg.gain.value=55;lfo.connect(lg);lg.connect(o.frequency);
+      f.type='bandpass';f.frequency.value=1100;f.Q.value=1.4;
+      envelope(g,t0,.11*v,.36,.03);
+      o.connect(f);f.connect(g);g.connect(master);
+      o.start(t0);o.stop(t0+.42);lfo.start(t0);lfo.stop(t0+.42);break;}
+    case 'frevo':tom(1568,.2,{vol:.07*v,slide:2093});ruido(.18,{vol:.07*v,freq:6500,tipo:'highpass'});break;
+    case 'fogueira':ruido(.7,{vol:.16*v,freq:420,slide:1500,q:.7});break;
+    case 'estalo':ruido(.045,{vol:.06*v,freq:2400+Math.random()*2200,q:3});break;
+    case 'fogosSobe':tom(740,.85,{vol:.08*v,slide:2217});ruido(.8,{vol:.04*v,freq:3600,tipo:'highpass'});break;
+    case 'explosao':tom(120,.55,{vol:.4*v,slide:38});ruido(.5,{vol:.3*v,freq:900,tipo:'lowpass',slide:160});
+      for(let i=0;i<7;i++)ruido(.05,{vol:.07*v,freq:3000+Math.random()*3000,q:3,atraso:.12+Math.random()*.5});break;
+    case 'carcara':tom(2350,.42,{tipo:'sawtooth',vol:.09*v,slide:980,filtro:3400});
+      tom(1760,.3,{tipo:'sawtooth',vol:.05*v,slide:740,filtro:2600,atraso:.07});break;
+    case 'garra':ruido(.2,{vol:.15*v,freq:2800,slide:700,q:1.8});tom(140,.16,{vol:.18*v,slide:64});break;
+    case 'asa':ruido(.14,{vol:.06*v,freq:1800,slide:900,q:1.2});tom(1319,.12,{tipo:'triangle',vol:.05*v,slide:1047});break;
+    case 'gota':tom(1047,.12,{vol:.09*v,slide:587});break;
+    case 'torreCai':tom(90,.8,{vol:.42*v,slide:34});ruido(.75,{vol:.32*v,freq:650,tipo:'lowpass',slide:110});
+      for(let i=0;i<9;i++)ruido(.06,{vol:.09*v,freq:500+Math.random()*900,tipo:'lowpass',atraso:Math.random()*.55});break;
+    case 'arrasta':sanfona(587.33,0,.3,.15);sanfona(739.99,.14,.3,.15);sanfona(880,.28,.55,.16);
+      zabumbaSom(0,.24);zabumbaSom(.28,.26);triangulo(0,.05);triangulo(.28,.05);break;
+    case 'vitoria':[587.33,739.99,880,1174.66].forEach((f,i)=>sanfona(f,i*.17,.5,.16));
+      zabumbaSom(0,.22);zabumbaSom(.34,.22);zabumbaSom(.68,.28);
+      for(let i=0;i<5;i++)triangulo(i*.17,.045);break;
+    case 'derrota':[440,369.99,293.66,220].forEach((f,i)=>sanfona(f,i*.24,.55,.13));
+      zabumbaSom(.72,.2);break;
+  }
+}
+const SOM_ATAQUE={vaqueiro:'laço',cangaceiro:'tiro',rendeira:'renda',zabumba:'batida',
+  bode:'cabecada',frevo:'frevo',carcara:'garra',asabranca:'asa'};
+
 let S;
 function novaPartida(){
-  S={t:0,restam:180,prorrogacao:false,fim:false,unidades:[],tiros:[],efeitos:[],sel:null,
+  S={t:0,restam:180,prorrogacao:false,fim:false,unidades:[],tiros:[],efeitos:[],particulas:[],tremor:0,arrastaAvisado:false,proximoEstalo:0,sel:null,
      voce:{forro:5,mao:[],fila:embaralha(BARALHO.slice())},
      ia:{forro:5,mao:[],fila:embaralha(BARALHO.slice()),pensar:2},
      torres:[]};
@@ -141,32 +270,63 @@ function jogarCarta(jogador,idx,x,y){
     }
     S.efeitos.push({tipo:'anel',x,y,r:8,max:36,em:S.t,cor:lado==='voce'?'#ffb03a':'#ff6a5e'});
   }
+  const volSom=lado==='voce'?1:.5;
+  if(id==='asabranca'&&lado==='voce'&&somLigado&&AC&&AC.state==='running')toqueAsaBranca();
+  else if(id==='carcara')som('carcara',volSom);
+  else if(id==='fogos')som('fogosSobe',volSom);
+  else if(id==='fogueira')som('fogueira',volSom);
+  else if(id==='bode')som('be',volSom);
+  else som('colocar',volSom);
+  poeira(x,y,lado==='voce'?'#ffd9a0':'#ffb0a0',c.tipo==='feitico'?0:12);
   if(lado==='voce'){S.sel=null;desenhaMao();}
   return true;
 }
 
-function alvoDe(u){
+const voaDe=e=>!!(e&&e.carta&&CARTAS[e.carta].voa);
+// Quem bate no chão não alcança quem voa: só tiro, outro voador ou poder em área que sobe.
+function podeAcertar(u,e){
+  if(!voaDe(e))return true;
   const c=CARTAS[u.carta];
+  return !!(c.voa||c.tiro||c.areaVoa);
+}
+// Dano em área de verdade: todo mundo do outro time dentro do raio apanha junto.
+function danoEmArea(lado,x,y,raio,dano,op={}){
+  for(const e of S.unidades){
+    if(e.lado===lado||e.hp<=0)continue;
+    if(op.somenteChao&&voaDe(e))continue;
+    if(Math.hypot(e.x-x,e.y-y)<=raio+e.raio)ferir(e,dano);
+  }
+  if(op.torres)for(const t of S.torres){
+    if(t.lado===lado||t.morta)continue;
+    if(Math.hypot(t.x-x,t.y-y)<=raio+t.raio)ferir(t,dano*(op.fatorTorre??1));
+  }
+}
+function alvoDe(u){
+  // FOCO: travou num alvo, fica nele até o alvo morrer — torre ou personagem,
+  // mesmo que chegue outro personagem no caminho. Só um poder de troca de
+  // alvo (quando existir) ou a morte do alvo faz ele escolher outro.
+  if(u.alvoFoco&&u.alvoFoco.hp>0&&!u.alvoFoco.morta)return u.alvoFoco;
+  u.alvoFoco=null;
   let melhor=null,md=1e9;
   for(const e of S.unidades){
-    if(e.lado===u.lado||e.hp<=0)continue;
+    if(e.lado===u.lado||e.hp<=0||!podeAcertar(u,e))continue;
     const d=dist(u,e)-e.raio;
     if(d<118&&d<md){md=d;melhor=e;}
   }
-  if(melhor)return melhor;
+  if(melhor){u.alvoFoco=melhor;return melhor;}
   const ladoT=u.x<210?'esq':'dir';
   const caixas=S.torres.filter(t=>t.lado!==u.lado&&!t.morta&&t.tipo==='caixa');
   const daLado=caixas.find(t=>(t.x<210?'esq':'dir')===ladoT);
-  if(daLado)return daLado;
-  if(caixas.length)return caixas.sort((a,b)=>dist(u,a)-dist(u,b))[0];
-  return S.torres.find(t=>t.lado!==u.lado&&t.tipo==='igreja');
+  u.alvoFoco=daLado||(caixas.length?caixas.sort((a,b)=>dist(u,a)-dist(u,b))[0]
+    :S.torres.find(t=>t.lado!==u.lado&&t.tipo==='igreja'));
+  return u.alvoFoco;
 }
 
 function mover(u,alvo,dt){
   const c=CARTAS[u.carta];
   let tx=alvo.x,ty=alvo.y;
   const cruzando=(u.y<RIO_Y&&alvo.y>RIO_Y+RIO_H)||(u.y>RIO_Y+RIO_H&&alvo.y<RIO_Y);
-  if(cruzando&&!c.pulaRio){
+  if(cruzando&&!c.pulaRio&&!c.voa){
     const px=PONTES.reduce((a,b)=>Math.abs(b-u.x)<Math.abs(a-u.x)?b:a);
     if(Math.abs(u.x-px)>6||u.y<RIO_Y-4&&alvo.y>RIO_Y||u.y>RIO_Y+RIO_H+4&&alvo.y<RIO_Y){
       if(!(u.y>=RIO_Y-6&&u.y<=RIO_Y+RIO_H+6&&Math.abs(u.x-px)<=8)){tx=px;ty=RIO_Y+RIO_H/2;}
@@ -174,20 +334,34 @@ function mover(u,alvo,dt){
   }
   const d=Math.hypot(tx-u.x,ty-u.y);if(d<1)return;
   let vel=c.vel;
-  if(u.y>=RIO_Y&&u.y<=RIO_Y+RIO_H&&!c.pulaRio&&S.rioCheioAte>S.t)vel*=.55;
+  if(u.y>=RIO_Y&&u.y<=RIO_Y+RIO_H&&!c.pulaRio&&!c.voa&&S.rioCheioAte>S.t)vel*=.55;
   u.andando=true;if(Math.abs(tx-u.x)>4)u.dir=tx>u.x?1:-1;u.fase+=dt*(c.vel/7);u.x+=(tx-u.x)/d*vel*dt;u.y+=(ty-u.y)/d*vel*dt;
   u.x=Math.max(u.raio,Math.min(W-u.raio,u.x));u.y=Math.max(u.raio,Math.min(H-u.raio,u.y));
 }
 
+function poeira(x,y,cor,n=10,forca=1){
+  for(let i=0;i<n&&S.particulas.length<240;i++){
+    const a=Math.random()*Math.PI*2,vel=(22+Math.random()*66)*forca;
+    S.particulas.push({x,y:y+8,vx:Math.cos(a)*vel,vy:Math.sin(a)*vel*.5-26,
+      nasce:S.t,vida:.45+Math.random()*.4,cor,tam:2+Math.random()*3.4});
+  }
+}
 function ferir(alvo,dano,origem){
   if(!alvo||alvo.hp<=0)return;
   alvo.hp-=dano;if(alvo.carta)alvo.flashAte=S.t+.12;
+  if(alvo.hp<=0&&alvo.carta&&!alvo.construcao){
+    S.efeitos.push({tipo:'morte',carta:alvo.carta,lado:alvo.lado,x:alvo.x,y:alvo.y,em:S.t});
+    poeira(alvo.x,alvo.y,'#e8dcc3',14,1.1);
+  }
   if(S.efeitos.length<90)S.efeitos.push({tipo:'faisca',x:alvo.x+(Math.random()*16-8),y:alvo.y-8,em:S.t,cor:'#ffe9a8'});
   if(alvo.tipo==='igreja'&&!alvo.ativa)alvo.ativa=true;
   if(alvo.hp<=0){
     alvo.hp=0;
     if(alvo.tipo==='igreja'||alvo.tipo==='caixa'){
       alvo.morta=true;
+      S.tremor=Math.max(S.tremor,alvo.tipo==='igreja'?11:7);
+      som('torreCai');
+      poeira(alvo.x,alvo.y,'#c9a06a',42,1.9);
       S.efeitos.push({tipo:'explosao',x:alvo.x,y:alvo.y,r:10,max:90,em:S.t,cor:'#ffb03a'});
       const rei=S.torres.find(t=>t.lado===alvo.lado&&t.tipo==='igreja');
       if(rei)rei.ativa=true;
@@ -201,6 +375,12 @@ function passo(dt){
   if(S.fim)return;
   S.t+=dt;S.restam-=dt;
   const ritmo=S.restam<=60&&!S.prorrogacao?2:1;
+  if(ritmo===2&&!S.arrastaAvisado){S.arrastaAvisado=true;som('arrasta');dica('Arrasta-pé ×2: forró dobrado no último minuto!');}
+  if(S.t>S.proximoEstalo&&S.unidades.some(u=>u.construcao&&u.hp>0)){
+    S.proximoEstalo=S.t+.14+Math.random()*.3;som('estalo',.8);}
+  S.tremor*=Math.pow(.0018,dt);if(S.tremor<.05)S.tremor=0;
+  S.particulas=S.particulas.filter(pt=>S.t-pt.nasce<pt.vida);
+  for(const pt of S.particulas){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=190*dt;pt.vx*=.92;}
   for(const j of[S.voce,S.ia])j.forro=Math.min(10,j.forro+dt/2.8*ritmo);
   if(S.restam<=0){
     const cv=coroas('voce'),ci=coroas('ia');
@@ -219,11 +399,11 @@ function passo(dt){
   for(const e of S.efeitos){
     if(e.tipo==='fogos'&&!e.feito&&S.t>=e.em){
       e.feito=true;e.tipo='explosao';e.r=10;e.max=74;e.cor='#ffb03a';e.em=S.t;
-      for(const u of S.unidades)if(u.lado!==e.lado&&Math.hypot(u.x-e.x,u.y-e.y)<=74+u.raio)ferir(u,e.dano);
-      for(const t of S.torres)if(t.lado!==e.lado&&Math.hypot(t.x-e.x,t.y-e.y)<=74+t.raio)ferir(t,e.dano*.45);
+      som('explosao');S.tremor=Math.max(S.tremor,5);poeira(e.x,e.y,'#ffb03a',30,1.7);
+      danoEmArea(e.lado,e.x,e.y,74,e.dano,{torres:true,fatorTorre:.45});
     }
   }
-  S.efeitos=S.efeitos.filter(e=>e.tipo==='fogos'?!e.feito:S.t-e.em<(e.tipo==='faisca'?.28:.55));
+  S.efeitos=S.efeitos.filter(e=>e.tipo==='fogos'?!e.feito:S.t-e.em<(e.tipo==='faisca'?.28:e.tipo==='morte'?.5:.55));
   // construções: fogueira queima ao redor
   for(const u of S.unidades){
     if(u.construcao&&u.hp>0){
@@ -244,18 +424,19 @@ function passo(dt){
     if(dist(u,alvo)<=alcance){
       if(u.cd<=0){
         u.cd=c.ritmo;u.ataqueEm=S.t;if(Math.abs(alvo.x-u.x)>4)u.dir=alvo.x>u.x?1:-1;
+        if(SOM_ATAQUE[u.carta])som(SOM_ATAQUE[u.carta],u.lado==='voce'?1:.5);
         if(c.tiro)S.tiros.push({x:u.x,y:u.y-14,alvo,lado:u.lado,dano:c.dano,prende:c.prende||0,vel:u.carta==='rendeira'?250:420,cor:c.cor,forma:u.carta==='rendeira'?'renda':'bala',giro:0});
         else if(c.area){
-          S.efeitos.push({tipo:'anel',x:u.x,y:u.y,r:8,max:c.area,em:S.t,cor:'#ffb03a'});
-          for(const e of S.unidades)if(e.lado!==u.lado&&dist(u,e)<=c.area+e.raio)ferir(e,c.dano);
-          if(alvo.tipo)ferir(alvo,c.dano);
+          // poder em área: a batida/o mergulho acerta todo mundo ao redor do alvo
+          S.efeitos.push({tipo:'anel',x:alvo.x,y:alvo.y,r:8,max:c.area,em:S.t,cor:'#ffb03a'});
+          danoEmArea(u.lado,alvo.x,alvo.y,c.area,c.dano,{somenteChao:!c.areaVoa,torres:true});
         }else ferir(alvo,c.dano);
       }
     }else mover(u,alvo,dt);
   }
   // separação leve
   for(let i=0;i<S.unidades.length;i++)for(let j=i+1;j<S.unidades.length;j++){
-    const a=S.unidades[i],b=S.unidades[j];if(a.hp<=0||b.hp<=0)continue;
+    const a=S.unidades[i],b=S.unidades[j];if(a.hp<=0||b.hp<=0||voaDe(a)!==voaDe(b))continue;
     const d=dist(a,b),min=a.raio+b.raio-4;
     if(d>0&&d<min){const p=(min-d)/2/d;a.x-=(b.x-a.x)*p;a.y-=(b.y-a.y)*p;b.x+=(b.x-a.x)*p;b.y+=(b.y-a.y)*p;}
   }
@@ -264,8 +445,10 @@ function passo(dt){
   for(const t of S.torres){
     if(t.morta||!t.ativa)continue;
     t.cd-=dt;
-    const alvo=S.unidades.filter(u=>u.lado!==t.lado&&dist(t,u)<=t.alc+u.raio).sort((a,b)=>dist(t,a)-dist(t,b))[0];
-    if(alvo&&t.cd<=0){t.cd=t.ritmo;S.tiros.push({x:t.x,y:t.y-30,alvo,lado:t.lado,dano:t.dano,vel:380,cor:'#ffe2a8',forma:'gota',giro:0});}
+    if(t.alvoFoco&&(t.alvoFoco.hp<=0||dist(t,t.alvoFoco)>t.alc+t.alvoFoco.raio))t.alvoFoco=null;
+    if(!t.alvoFoco)t.alvoFoco=S.unidades.filter(u=>u.lado!==t.lado&&dist(t,u)<=t.alc+u.raio).sort((a,b)=>dist(t,a)-dist(t,b))[0]||null;
+    const alvo=t.alvoFoco;
+    if(alvo&&t.cd<=0){t.cd=t.ritmo;som('gota',t.lado==='voce'?.9:.45);S.tiros.push({x:t.x,y:t.y-30,alvo,lado:t.lado,dano:t.dano,vel:380,cor:'#ffe2a8',forma:'gota',giro:0});}
   }
   // projéteis
   for(const p of S.tiros){
@@ -273,7 +456,7 @@ function passo(dt){
     p.giro+=dt*9;const tx=p.alvo.x,ty=p.alvo.y-10,d=Math.hypot(tx-p.x,ty-p.y),passoP=p.vel*dt;
     if(d<=passoP+4){
       p.morto=true;ferir(p.alvo,p.dano);
-      if(p.prende&&p.alvo.carta&&S.t>p.alvo.imuneAte){p.alvo.presoAte=S.t+p.prende;p.alvo.imuneAte=S.t+4;}
+      if(p.prende&&p.alvo.carta&&S.t>p.alvo.imuneAte){p.alvo.presoAte=S.t+p.prende;p.alvo.imuneAte=S.t+4;som('prende',p.lado==='voce'?1:.5);}
     }else{p.x+=(tx-p.x)/d*passoP;p.y+=(ty-p.y)/d*passoP;}
   }
   S.tiros=S.tiros.filter(p=>!p.morto);
@@ -293,7 +476,9 @@ function pensarIA(){
   }
   if(ameacas.length){
     const a=ameacas.sort((x,y)=>x.y-y.y)[0];
-    const tropa=jogaveis.filter(o=>o.c.tipo==='tropa').sort((x,y)=>y.c.hp-x.c.hp)[0];
+    const ameacaVoadora=ameacas.find(voaDe);
+    const tropa=jogaveis.filter(o=>o.c.tipo==='tropa'&&(!ameacaVoadora||podeAcertar({carta:o.id},ameacaVoadora)))
+      .sort((x,y)=>y.c.hp-x.c.hp)[0];
     if(tropa&&j.forro>=4)return jogarCarta(j,tropa.i,Math.max(40,Math.min(W-40,a.x+(Math.random()*40-20))),Math.max(60,a.y-64));
     if(j.forro<9)return; // guarda forró
   }
@@ -318,12 +503,16 @@ function encerrar(vencedor){
   else if(vencedor==='voce'){t.textContent='🏆 Sua cidade venceu!';p.textContent=`${coroas('voce')} × ${coroas('ia')} em torres. O forró tocou mais alto do seu lado.`;}
   else{t.textContent='A máquina levou essa';p.textContent=`${coroas('voce')} × ${coroas('ia')} em torres. Ajusta o baralho e tenta de novo.`;}
   document.getElementById('msg').style.display='flex';
+  som(vencedor==='voce'?'vitoria':vencedor==='ia'?'derrota':'arrasta');
+  if(vencedor==='voce')for(let i=0;i<5;i++)poeira(60+i*75,180+((i*53)%160),['#ffb03a','#e84e9b','#57c84d','#57a8cf','#ffd23c'][i],26,1.6);
   atualizarHUD();
 }
 
 // ---------- desenho ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function desenhar(){
+  ctx.save();
+  if(S.tremor>0)ctx.translate((Math.random()-.5)*S.tremor,(Math.random()-.5)*S.tremor);
   // chão moderno 2.5D: metade terra do sertão, metade verde, quadriculado suave
   for(let gy=0;gy<H;gy+=32)for(let gx=0;gx<W;gx+=32){
     const cima=gy<RIO_Y;
@@ -398,6 +587,20 @@ function desenhar(){
         ctx.beginPath();ctx.arc(e.x,e.y,r*.75,0,7);ctx.fill();}
     }
   }
+  for(const e of S.efeitos)if(e.tipo==='morte'){
+    const k=(S.t-e.em)/.5;
+    ctx.save();ctx.translate(e.x,e.y-k*16);ctx.globalAlpha=1-k;
+    const esc=1-k*.45;ctx.scale(esc,esc);
+    desenhaSprite(ctx,e.carta,{t:S.t,fase:0,andando:false,ataque:0,vista:e.lado==='voce'?'costas':'frente'});
+    ctx.restore();
+  }
+  for(const pt of S.particulas){
+    const k=(S.t-pt.nasce)/pt.vida;
+    ctx.globalAlpha=.75*(1-k);ctx.fillStyle=pt.cor;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,pt.tam*(1-k*.5),0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.restore();
 }
 function desenhaTiro(p){
   ctx.save();ctx.translate(p.x,p.y);
@@ -676,12 +879,67 @@ function desenhaSprite(g,id,opt){
     for(let i=0;i<10;i++){const a=i*Math.PI/5+opt.t*.7;g.fillStyle=cores[i%4];
       g.beginPath();g.arc(Math.cos(a)*20,-24+Math.sin(a)*13,2.2,0,7);g.fill();}
   }
+  else if(id==='carcara'||id==='asabranca'){
+    const car=id==='carcara';
+    const batida=Math.sin(opt.t*(car?9:13)+(opt.fase||0));
+    const asa=car?30:21;
+    // asas grandes batendo (frente ou costas, nunca de lado)
+    for(const ladoA of[-1,1]){
+      g.save();g.translate(ladoA*6,-14);g.rotate(ladoA*(.25+batida*.55));
+      g.fillStyle=car?'#2e2118':'#e9e2d2';
+      g.beginPath();g.ellipse(ladoA*asa*.55,0,asa*.62,car?9:7,ladoA*.18,0,7);g.fill();
+      g.fillStyle=car?'#4a3626':'#cfc4ae';
+      for(let f=0;f<4;f++){g.beginPath();
+        g.ellipse(ladoA*(asa*.35+f*asa*.2),3+f*1.6,asa*.3,3.4,ladoA*.35,0,7);g.fill();}
+      g.restore();
+    }
+    // rabo em leque
+    g.fillStyle=car?'#241a12':'#ded3bd';
+    g.beginPath();g.moveTo(-7,8);g.lineTo(7,8);g.lineTo(10,20);g.lineTo(-10,20);g.closePath();g.fill();
+    if(car){g.strokeStyle='#c9b797';g.lineWidth=2;
+      for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*3.4,10);g.lineTo(i*4.4,19);g.stroke();}}
+    // corpo
+    g.fillStyle=car?'#3a2c20':'#f7f1e2';
+    g.beginPath();g.ellipse(0,-4,car?11:9,car?15:12,0,0,7);g.fill();
+    if(vista==='frente'){
+      if(car){ // peito creme, cara laranja e bico curvo de rapina
+        g.fillStyle='#e8d9b8';g.beginPath();g.ellipse(0,-6,7.5,10.5,0,0,7);g.fill();
+        g.strokeStyle='rgba(90,60,30,.55)';g.lineWidth=1.6;
+        for(let i=0;i<3;i++){g.beginPath();g.arc(0,-11+i*6,5,.4,Math.PI-.4);g.stroke();}
+        g.fillStyle='#f0e2c4';g.beginPath();g.arc(0,-21,8,0,7);g.fill();
+        g.fillStyle='#e8641b';g.beginPath();g.ellipse(0,-24,7.6,4.6,0,0,7);g.fill();
+        g.fillStyle='#2b1a0e';g.beginPath();g.moveTo(-3,-29);g.lineTo(0,-36);g.lineTo(3,-29);g.closePath();g.fill();
+        g.fillStyle='#1c120a';
+        g.beginPath();g.arc(-3.4,-22,1.7,0,7);g.arc(3.4,-22,1.7,0,7);g.fill();
+        g.fillStyle='#8d9299';g.beginPath();g.moveTo(-3.4,-19);g.lineTo(3.4,-19);
+        g.quadraticCurveTo(2.6,-12,0,-11);g.quadraticCurveTo(-2.6,-12,-3.4,-19);g.fill();
+        g.fillStyle='#3c4046';g.beginPath();g.moveTo(-1.6,-13.4);g.lineTo(1.6,-13.4);g.lineTo(0,-9.6);g.closePath();g.fill();
+      }else{ // asa-branca de frente: branquinha, olho vivo, bico fino
+        g.fillStyle='#fffaf0';g.beginPath();g.arc(0,-18,6.6,0,7);g.fill();
+        g.fillStyle='#2b1a0e';
+        g.beginPath();g.arc(-2.6,-19,1.4,0,7);g.arc(2.6,-19,1.4,0,7);g.fill();
+        g.fillStyle='#d98a7a';g.beginPath();g.moveTo(-2,-16.4);g.lineTo(2,-16.4);g.lineTo(0,-12.6);g.closePath();g.fill();
+        g.fillStyle='rgba(210,190,160,.8)';g.beginPath();g.ellipse(0,-4,6,8.6,0,0,7);g.fill();
+      }
+      // garras / pezinhos
+      g.strokeStyle=car?'#e8a33c':'#d98a7a';g.lineWidth=2.6;g.lineCap='round';
+      for(const px of[-5,5]){g.beginPath();g.moveTo(px,9);g.lineTo(px,14);
+        g.moveTo(px,14);g.lineTo(px-3,17);g.moveTo(px,14);g.lineTo(px+3,17);g.stroke();}
+    }else{ // de costas: dorso e nuca, sem rosto
+      g.fillStyle=car?'#241a12':'#e3d8c2';
+      g.beginPath();g.ellipse(0,-7,8.6,11.5,0,0,7);g.fill();
+      g.beginPath();g.arc(0,car?-21:-18,car?7.6:6.2,0,7);g.fill();
+      if(car){g.fillStyle='#e8641b';g.beginPath();g.ellipse(0,-25,6.4,3.4,0,0,7);g.fill();}
+    }
+  }
   g.restore();
 }
 function desenhaUnidade(u){
   const c=CARTAS[u.carta],sua=u.lado==='voce';
   const idade=S.t-(u.nasceu||0),esc=u.construcao?1:Math.min(1,.35+idade*2.4);
   const atkK=Math.max(0,1-(S.t-(u.ataqueEm??-9))/.32);
+  const voando=!!c.voa;
+  const alturaVoo=voando?30+Math.sin(S.t*5+(u.fase||0))*4-atkK*12:0;
   const pulando=c.pulaRio&&u.y>=RIO_Y-6&&u.y<=RIO_Y+RIO_H+6;
   const alturaPulo=pulando?Math.sin(Math.min(1,Math.max(0,(u.y-RIO_Y+6)/(RIO_H+12)))*Math.PI)*22:0;
   ctx.save();ctx.translate(u.x,u.y);
@@ -690,7 +948,7 @@ function desenhaUnidade(u){
   // anel do time no chão
   ctx.strokeStyle=sua?'rgba(47,143,232,.95)':'rgba(232,74,60,.95)';ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(0,12,u.raio+3,(u.raio+3)*.38,0,0,7);ctx.stroke();
-  ctx.translate(0,-alturaPulo);ctx.scale(esc,esc);
+  ctx.translate(0,-alturaPulo-alturaVoo+(sua?-1:1)*atkK*6);ctx.scale(esc*(1+atkK*.07),esc*(1+atkK*.07));
   if(S.t<u.flashAte){ctx.globalAlpha=.55;}
   desenhaSprite(ctx,u.carta,{t:S.t,fase:u.fase||0,andando:!!u.andando,ataque:atkK,vista:sua?'costas':'frente'});
   ctx.globalAlpha=1;
@@ -705,7 +963,7 @@ function desenhaUnidade(u){
     ctx.fillStyle='#e84e9b';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();
     ctx.restore();
   }
-  barra(u.x,u.y-u.raio-34,36,u.hp/u.hpMax,sua?'#57c84d':'#ff6a5e');
+  barra(u.x,u.y-u.raio-34-alturaVoo,36,u.hp/u.hpMax,sua?'#57c84d':'#ff6a5e');
 }
 
 function desenhaCartaCanvas(cv2,id){
@@ -729,7 +987,9 @@ function desenhaMao(){
     d.innerHTML=`<span class="custo"><b>${c.custo}</b></span><canvas class="ico" width="116" height="100"></canvas><span class="nome">${c.nome}</span>`;
     desenhaCartaCanvas(d.querySelector('canvas'),id);
     d.onclick=()=>{
-      if(S.voce.forro<c.custo){dica(`Falta forró: ${c.nome} custa ${c.custo}.`);return;}
+      audio();
+      if(S.voce.forro<c.custo){som('erro');dica(`Falta forró: ${c.nome} custa ${c.custo}.`);return;}
+      som('clique');
       S.sel=S.sel===i?null:i;desenhaMao();
       dica(S.sel===null?'Toque numa carta e depois na sua metade da arena.':
         c.tipo==='feitico'?`${c.nome}: toque onde quer soltar os fogos.`:`${c.nome}: toque na sua metade da arena para colocar.`);
@@ -768,7 +1028,12 @@ cv.addEventListener('pointerdown',ev=>{
   if(jogarCarta(S.voce,S.sel,Math.max(24,Math.min(W-24,x)),Math.max(24,Math.min(H-24,y))))
     dica('Boa! Defenda sua cidade.');
 });
-document.getElementById('btn-denovo').onclick=()=>novaPartida();
+document.getElementById('btn-denovo').onclick=()=>{audio();som('clique');novaPartida();};
+document.getElementById('btn-som').onclick=ev=>{
+  somLigado=!somLigado;ev.currentTarget.textContent=somLigado?'🔊':'🔇';
+  if(somLigado){audio();som('clique');}
+  dica(somLigado?'Som ligado.':'Som desligado.');
+};
 
 function ajustarTamanho(){
   // iPhone Safari: a barra do navegador entra/sai e 100dvh sozinho não basta.
