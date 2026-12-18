@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Arena do Nordeste — Protótipo</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
-  body{height:100dvh;background:#17100b;color:#fff7ea;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden;background-image:radial-gradient(900px 500px at 50% -10%,#5a2c12 0%,transparent 60%)}
+  html,body{height:100%;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+  body{height:100vh;height:100svh;height:100dvh;background:#17100b;color:#fff7ea;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;overflow:hidden;background-image:radial-gradient(900px 500px at 50% -10%,#5a2c12 0%,transparent 60%)}
   header{width:min(460px,100%);padding:8px 16px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
   h1{font-size:19px;letter-spacing:.02em}h1 span{color:#ffb03a}
   .slogan{font-size:11px;color:#d8b98f;letter-spacing:.14em;text-transform:uppercase}
@@ -15,13 +15,13 @@
   .crowns{font-size:15px;letter-spacing:2px}.crowns b{color:#ffb03a}
   #timer{font-size:20px;font-weight:800;background:#2a1a0e;border:1px solid #6b4423;border-radius:999px;padding:3px 14px}
   #timer.urgente{color:#ff7a59;border-color:#ff7a59}
-  #wrap{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;justify-content:center;align-items:stretch}
-  #cv{display:block;height:100%;width:auto;max-width:100vw;aspect-ratio:420/640;touch-action:none;cursor:pointer;border-radius:6px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+  #wrap{position:relative;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;overflow:hidden}
+  #cv{display:block;width:min(100vw,460px);height:auto;max-height:100%;aspect-ratio:420/640;flex:none;touch-action:none;cursor:pointer;border-radius:6px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
   #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(18,10,5,.72);backdrop-filter:blur(3px);text-align:center;padding:20px;z-index:5}
   #msg h2{font-size:34px}#msg p{color:#ecd9b8}
   button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 26px;background:linear-gradient(180deg,#ffb03a,#f07d16);color:#2a1400;cursor:pointer;box-shadow:0 6px 18px rgba(240,125,22,.35)}
   button:active{transform:translateY(1px)}
-  #baixo{width:min(460px,100%);padding:7px 12px 10px;flex:none;background:linear-gradient(180deg,rgba(23,16,11,0),#17100b 22%)}
+  #baixo{width:min(460px,100%);padding:7px 12px calc(10px + env(safe-area-inset-bottom));z-index:6;flex:none;background:linear-gradient(180deg,rgba(23,16,11,0),#17100b 22%)}
   #forro-linha{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   #forro-num{font-weight:900;color:#ff8ac2;width:22px;text-align:center}
   #forro{flex:1;height:16px;background:#2a1a0e;border:1px solid #6b4423;border-radius:999px;overflow:hidden;display:flex}
@@ -40,7 +40,18 @@
   #proxima{width:52px;border-radius:14px;border:2px dashed rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#d8b98f}
   #proxima canvas.ico{width:38px;height:34px}#proxima small{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase}
   #dica{text-align:center;font-size:12px;color:#d8b98f;margin-top:9px;min-height:16px}
-  footer{padding:0 16px 8px;font-size:11px;color:#9c7c55;text-align:center;flex:none}
+  footer{display:none;padding:0 16px 8px;font-size:11px;color:#9c7c55;text-align:center;flex:none}
+
+  @media (max-width:600px){
+    header{padding:4px 14px 0}h1{font-size:16px}.slogan{display:none}
+    #hud{padding:0 14px 4px}#timer{font-size:16px;padding:1px 12px}.crowns{font-size:13px}
+    #baixo{padding-top:5px}
+    #forro{height:13px}#forro-linha{margin-bottom:6px}
+    .carta{padding:6px 3px 5px}.carta canvas.ico{width:44px;height:38px}
+    .carta .nome{min-height:19px;font-size:9.5px}
+    #proxima{width:46px}#proxima canvas.ico{width:32px;height:29px}
+    #dica{display:none}
+  }
   @media (max-height:760px){
     header{padding-top:5px}h1{font-size:16px}.slogan{display:none}
     #timer{font-size:16px;padding:1px 12px}
@@ -494,9 +505,16 @@ function pessoa(g,o){
   g.beginPath();g.moveTo(7,-20);g.lineTo(12+atk*7,-12-atk*5);g.stroke();
   // cabeça
   g.fillStyle=o.pele;g.beginPath();g.arc(0,-31,8,0,7);g.fill();
-  g.fillStyle='#2b1a0e';g.beginPath();g.arc(3.4,-31,1.15,0,7);g.fill();
-  g.strokeStyle='rgba(90,40,10,.8)';g.lineWidth=1.4;
-  g.beginPath();g.arc(3,-27.6,2.6,.2,2.4);g.stroke();
+  if(o.vista==='costas'){ // de costas: cabelo cobre a cabeça, nada de rosto
+    g.fillStyle=o.cabeloCor||'#2b1a0e';g.beginPath();g.arc(0,-32,8.2,0,7);g.fill();
+    g.fillRect(-8,-32,16,7);
+  }else{ // de frente: dois olhos e sorriso
+    g.fillStyle='#2b1a0e';
+    g.beginPath();g.arc(-3,-31.5,1.15,0,7);g.arc(3,-31.5,1.15,0,7);g.fill();
+    g.strokeStyle='rgba(90,40,10,.8)';g.lineWidth=1.4;
+    g.beginPath();g.arc(0,-28.4,3,.35,Math.PI-.35);g.stroke();
+    g.fillStyle=o.cabeloCor||'#2b1a0e';g.beginPath();g.arc(0,-34.5,8,Math.PI*1.05,Math.PI*1.95);g.fill();
+  }
   if(o.cabelo==='coque'){g.fillStyle='#2b1a0e';g.beginPath();g.arc(-4,-38,4.6,0,7);g.fill();
     g.beginPath();g.arc(0,-35,8,Math.PI,0);g.fill();}
   if(o.chapeu==='vaqueiro'||o.chapeu==='cangaceiro'){
@@ -516,32 +534,43 @@ function estrela(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2
 function desenhaSprite(g,id,opt){
   // opt: t, fase, andando, ataque(0..1), dir, time('voce'|'ia')
   const atk=opt.ataque||0, fase=opt.fase||0;
-  g.save();g.scale(opt.dir||1,1);g.lineJoin='round';
+  g.save();g.lineJoin='round';const vista=opt.vista||'frente';
   if(id==='vaqueiro'){
-    // cavalo galopando + vaqueiro com laço girando (poder: laço)
-    const gal=opt.andando?Math.sin(fase)*1:0;
-    g.save();g.translate(0,gal*1.6);
+    // cavalo visto de frente (inimigo descendo) ou de costas (você subindo), nunca de lado
+    const gal=opt.andando?Math.sin(fase)*1.6:0;
+    g.save();g.translate(0,gal*.6);
     g.strokeStyle='#7a4a22';g.lineWidth=4.6;g.lineCap='round';
-    const p1=opt.andando?Math.sin(fase)*7:2,p2=opt.andando?Math.sin(fase+3.1)*7:-2;
-    g.beginPath();g.moveTo(-11,2);g.lineTo(-13+p1,14);g.moveTo(-7,3);g.lineTo(-8+p2,14);
-    g.moveTo(11,2);g.lineTo(13+p2,14);g.moveTo(7,3);g.lineTo(8+p1,14);g.stroke();
-    g.fillStyle='#96602e';g.beginPath();g.ellipse(0,-2,17,8.5,0,0,7);g.fill();
-    g.fillStyle='#7a4a22';g.beginPath();g.moveTo(-16,-6);g.quadraticCurveTo(-23,2,-19,10);g.quadraticCurveTo(-14,4,-13,-3);g.fill();
-    g.save();g.translate(15,-9);g.rotate(-.5);
-    g.fillStyle='#96602e';rr2(g,-4,-4,15,8,4);g.fill();
-    g.fillStyle='#5f3a1c';g.fillRect(-5,-7,10,4);
-    g.fillStyle='#2b1a0e';g.beginPath();g.arc(7,-1,1.3,0,7);g.fill();g.restore();
-    g.fillStyle='#c23b2e';rr2(g,-7,-11,14,6,2);g.fill();
+    const p1=opt.andando?Math.sin(fase)*4:1,p2=opt.andando?Math.sin(fase+3.1)*4:-1;
+    g.beginPath();g.moveTo(-8,4);g.lineTo(-9+p1,15);g.moveTo(8,4);g.lineTo(9+p2,15);g.stroke();
+    g.fillStyle='#96602e';g.beginPath();g.ellipse(0,-1,13.5,15,0,0,7);g.fill();
+    g.fillStyle='#7a4a22';g.beginPath();g.ellipse(0,3,10,11,0,0,7);g.fill();
+    if(vista==='costas'){
+      // traseira do cavalo + rabo balançando
+      g.strokeStyle='#4a2c14';g.lineWidth=4.4;
+      g.beginPath();g.moveTo(0,-8);g.quadraticCurveTo(Math.sin(opt.t*6)*5,2,Math.sin(opt.t*6+1)*4,13);g.stroke();
+      g.fillStyle='#c23b2e';rr2(g,-9,-15,18,7,2);g.fill();
+    }else{
+      // cabeça do cavalo de frente, orelhas e focinho
+      g.fillStyle='#96602e';rr2(g,-6.5,-24,13,19,6);g.fill();
+      g.fillStyle='#7a4a22';
+      g.beginPath();g.moveTo(-7,-22);g.lineTo(-9,-31);g.lineTo(-3,-25);g.fill();
+      g.beginPath();g.moveTo(7,-22);g.lineTo(9,-31);g.lineTo(3,-25);g.fill();
+      g.fillStyle='#5f3a1c';g.fillRect(-3,-27,6,13);
+      g.fillStyle='#2b1a0e';
+      g.beginPath();g.arc(-4,-19,1.5,0,7);g.arc(4,-19,1.5,0,7);g.fill();
+      g.fillStyle='#c9a06a';g.beginPath();g.ellipse(0,-8,5,3.6,0,0,7);g.fill();
+      g.fillStyle='#4a2c14';g.beginPath();g.arc(-2,-8,1.1,0,7);g.arc(2,-8,1.1,0,7);g.fill();
+    }
     g.restore();
-    g.save();g.translate(-1,-12);g.scale(.82,.82);
-    pessoa(g,{pele:'#c98a5a',camisa:'#c96a2b',calca:'#5a3a6e',chapeu:'vaqueiro',fase,andando:false,ataque:atk});
+    g.save();g.translate(0,-13);g.scale(.8,.8);
+    pessoa(g,{vista,pele:'#c98a5a',camisa:'#c96a2b',calca:'#5a3a6e',chapeu:'vaqueiro',fase,andando:false,ataque:atk});
     g.restore();
-    // laço girando na mão
+    // laço girando acima da cabeça (poder identificável)
     g.strokeStyle='#e8dcc3';g.lineWidth=2.2;
-    g.beginPath();g.ellipse(16,-34,8+atk*5,5+atk*3,Math.sin(opt.t*7)*.5,0,7);g.stroke();
+    g.beginPath();g.ellipse(13,-42,8+atk*5,5+atk*3,Math.sin(opt.t*7)*.5,0,7);g.stroke();
   }
   else if(id==='cangaceiro'){
-    pessoa(g,{pele:'#a86a42',camisa:'#8a6d3b',calca:'#5c4632',chapeu:'cangaceiro',fase,andando:opt.andando,ataque:atk});
+    pessoa(g,{vista,pele:'#a86a42',camisa:'#8a6d3b',calca:'#5c4632',chapeu:'cangaceiro',fase,andando:opt.andando,ataque:atk});
     // bandoleira de balas cruzada
     g.strokeStyle='#4a2c14';g.lineWidth=4;g.beginPath();g.moveTo(-7,-23);g.lineTo(7,-10);g.stroke();
     g.fillStyle='#ffd23c';for(let i=0;i<4;i++){g.beginPath();g.arc(-4.5+i*3,-20.5+i*3.2,1.5,0,7);g.fill();}
@@ -554,7 +583,7 @@ function desenhaSprite(g,id,opt){
   }
   else if(id==='rendeira'){
     // vestido, coque, almofada de bilro no colo; poder: joga a toalhinha de renda
-    pessoa(g,{pele:'#d99a68',vestido:'#e8dcc3',cabelo:'coque',fase,andando:opt.andando,ataque:atk});
+    pessoa(g,{vista,pele:'#d99a68',vestido:'#e8dcc3',cabelo:'coque',fase,andando:opt.andando,ataque:atk});
     g.fillStyle='#e84e9b';g.fillRect(-6,-17,12,3.4);
     g.save();g.translate(8,-12);g.rotate(-.25);
     g.fillStyle='#b3541e';g.beginPath();g.ellipse(0,0,9,6,0,0,7);g.fill();
@@ -575,7 +604,7 @@ function desenhaSprite(g,id,opt){
     }
   }
   else if(id==='zabumba'){
-    pessoa(g,{pele:'#8a5636',camisa:'#7a3b2e',calca:'#3e4a5a',fase,andando:opt.andando,ataque:atk});
+    pessoa(g,{vista,pele:'#8a5636',camisa:'#7a3b2e',calca:'#3e4a5a',fase,andando:opt.andando,ataque:atk});
     // zabumba grande na frente (poder: batida em área)
     g.save();g.translate(7,-13);
     g.fillStyle='#a64a2e';g.beginPath();g.ellipse(0,0,13,13,0,0,7);g.fill();
@@ -590,24 +619,30 @@ function desenhaSprite(g,id,opt){
       g.beginPath();g.arc(10,-13,20+batida*8,-.9,.9);g.stroke();}
   }
   else if(id==='bode'){
-    const trote=opt.andando?Math.sin(fase)*6:0;
+    // bode de frente (descendo) ou de costas (subindo), nunca de lado
+    const trote=opt.andando?Math.sin(fase)*3.4:0;
     g.strokeStyle='#8d7a63';g.lineWidth=4;g.lineCap='round';
-    g.beginPath();g.moveTo(-9,2);g.lineTo(-10+trote,13);g.moveTo(-5,3);g.lineTo(-5-trote,13);
-    g.moveTo(8,2);g.lineTo(9-trote,13);g.moveTo(12,2);g.lineTo(13+trote,13);g.stroke();
-    g.fillStyle='#c9b797';g.beginPath();g.ellipse(0,-3,16,9,0,0,7);g.fill();
-    g.fillStyle='#b8a88f';g.beginPath();g.arc(-13,-7,6,0,7);g.arc(-6,-10,6.5,0,7);g.arc(3,-11,6,0,7);g.fill();
-    g.save();g.translate(15,-10);
-    g.fillStyle='#c9b797';rr2(g,-4,-5,14,9,4);g.fill();
-    g.strokeStyle='#8d7a63';g.lineWidth=3;
-    g.beginPath();g.arc(-1,-8,6,2.6,5.6);g.stroke(); // chifre enrolado
-    g.fillStyle='#b8a88f';g.beginPath();g.ellipse(-4,-3,4.4,2.4,-.6,0,7);g.fill();
-    g.fillStyle='#2b1a0e';g.beginPath();g.arc(5,-2,1.4,0,7);g.fill();
-    g.fillStyle='#e8dcc3';g.beginPath();g.moveTo(6,3);g.lineTo(10,3);g.lineTo(8,11);g.closePath();g.fill(); // barba
-    g.restore();
-    g.strokeStyle='#b8a88f';g.lineWidth=3.4;g.beginPath();g.moveTo(-15,-7);g.quadraticCurveTo(-20,-13,-17,-16);g.stroke();
+    g.beginPath();g.moveTo(-7,4);g.lineTo(-8+trote,14);g.moveTo(7,4);g.lineTo(8-trote,14);g.stroke();
+    g.fillStyle='#c9b797';g.beginPath();g.ellipse(0,-2,13,14,0,0,7);g.fill();
+    g.fillStyle='#b8a88f';g.beginPath();g.arc(-7,-8,6,0,7);g.arc(0,-11,6.5,0,7);g.arc(7,-8,6,0,7);g.fill();
+    if(vista==='costas'){
+      g.strokeStyle='#b8a88f';g.lineWidth=3.6;
+      g.beginPath();g.moveTo(0,-13);g.quadraticCurveTo(Math.sin(opt.t*8)*4,-20,Math.sin(opt.t*8+1)*3,-24);g.stroke();
+      g.fillStyle='#e8dcc3';g.beginPath();g.ellipse(0,-6,6,5,0,0,7);g.fill();
+    }else{
+      g.fillStyle='#c9b797';rr2(g,-6,-27,12,16,6);g.fill();
+      g.strokeStyle='#8d7a63';g.lineWidth=3.2;
+      g.beginPath();g.arc(-8,-25,5.4,2.4,5.8);g.stroke();
+      g.beginPath();g.arc(8,-25,5.4,3.6,6.9);g.stroke();
+      g.fillStyle='#b8a88f';
+      g.beginPath();g.ellipse(-9,-20,4.6,2.4,-.7,0,7);g.ellipse(9,-20,4.6,2.4,.7,0,7);g.fill();
+      g.fillStyle='#2b1a0e';
+      g.beginPath();g.arc(-3,-21,1.4,0,7);g.arc(3,-21,1.4,0,7);g.fill();
+      g.fillStyle='#e8dcc3';g.beginPath();g.moveTo(-3.4,-13);g.lineTo(3.4,-13);g.lineTo(0,-4);g.closePath();g.fill();
+    }
   }
   else if(id==='frevo'){
-    pessoa(g,{pele:'#d99a68',camisa:'#d63c5a',calca:'#2f8fe8',fase:fase*1.7,andando:true,ataque:atk});
+    pessoa(g,{vista,pele:'#d99a68',camisa:'#d63c5a',calca:'#2f8fe8',fase:fase*1.7,andando:true,ataque:atk});
     // sombrinha de frevo girando (poder: enxame dançando)
     g.save();g.translate(10,-34);g.rotate(Math.sin(opt.t*6)*.35);
     const cores=['#e63c3c','#ffd23c','#2fbf71','#2f8fe8'];
@@ -657,7 +692,7 @@ function desenhaUnidade(u){
   ctx.beginPath();ctx.ellipse(0,12,u.raio+3,(u.raio+3)*.38,0,0,7);ctx.stroke();
   ctx.translate(0,-alturaPulo);ctx.scale(esc,esc);
   if(S.t<u.flashAte){ctx.globalAlpha=.55;}
-  desenhaSprite(ctx,u.carta,{t:S.t,fase:u.fase||0,andando:!!u.andando,ataque:atkK,dir:u.dir||1});
+  desenhaSprite(ctx,u.carta,{t:S.t,fase:u.fase||0,andando:!!u.andando,ataque:atkK,vista:sua?'costas':'frente'});
   ctx.globalAlpha=1;
   ctx.restore();
   if(S.t<u.presoAte){ // preso na renda: toalhinha por cima, não teia
@@ -680,7 +715,7 @@ function desenhaCartaCanvas(cv2,id){
   g.fillStyle=grd;g.fillRect(0,0,cv2.width,cv2.height);
   g.save();g.translate(cv2.width/2,cv2.height*.66);
   const esc=cv2.width>90?1.18:.92;g.scale(esc,esc);
-  desenhaSprite(g,id,{t:1.3,fase:1.2,andando:true,ataque:.55,dir:1});
+  desenhaSprite(g,id,{t:1.3,fase:1.2,andando:true,ataque:.55,vista:'frente'});
   g.restore();
 }
 // ---------- interface ----------
@@ -736,14 +771,21 @@ cv.addEventListener('pointerdown',ev=>{
 document.getElementById('btn-denovo').onclick=()=>novaPartida();
 
 function ajustarTamanho(){
-  const wrap=document.getElementById('wrap');
-  const larguraDisp=Math.min(wrap.clientWidth,460),alturaDisp=wrap.clientHeight;
+  // iPhone Safari: a barra do navegador entra/sai e 100dvh sozinho não basta.
+  // Medimos a altura VISÍVEL real e reservamos header+hud+cartas antes da arena.
+  const alturaVisivel=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+  document.body.style.height=alturaVisivel+'px';
+  const header=document.querySelector('header'),hud=document.getElementById('hud'),baixo=document.getElementById('baixo');
+  const reservado=(header?header.offsetHeight:0)+(hud?hud.offsetHeight:0)+(baixo?baixo.offsetHeight:0);
+  const larguraDisp=Math.min(window.innerWidth,460);
+  const alturaDisp=Math.max(240,alturaVisivel-reservado);
   const escala=Math.min(larguraDisp/W,alturaDisp/H);
   cv.style.width=Math.floor(W*escala)+'px';
   cv.style.height=Math.floor(H*escala)+'px';
 }
 window.addEventListener('resize',ajustarTamanho);
-window.addEventListener('orientationchange',()=>setTimeout(ajustarTamanho,60));
+window.addEventListener('orientationchange',()=>{setTimeout(ajustarTamanho,60);setTimeout(ajustarTamanho,350);});
+if(window.visualViewport){visualViewport.addEventListener('resize',ajustarTamanho);visualViewport.addEventListener('scroll',ajustarTamanho);}
 
 let ultimo=performance.now();
 function loop(agora){
@@ -751,7 +793,7 @@ function loop(agora){
   passo(dt);desenhar();
   requestAnimationFrame(loop);
 }
-novaPartida();atualizarHUD();ajustarTamanho();requestAnimationFrame(loop);
+novaPartida();atualizarHUD();ajustarTamanho();requestAnimationFrame(()=>{ajustarTamanho();loop(performance.now());});setTimeout(ajustarTamanho,300);
 </script>
 </body>
 </html>
