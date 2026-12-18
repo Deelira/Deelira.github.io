@@ -97,12 +97,14 @@ const CARTAS={
   vaqueiro:{nome:'Vaqueiro',ico:'🤠',custo:3,tipo:'tropa',qtd:1,hp:720,dano:150,alc:16,vel:62,ritmo:1.1,raio:15,cor:'#c96a2b'},
   cangaceiro:{nome:'Cangaceiro',ico:'🌵',custo:4,tipo:'tropa',qtd:1,hp:340,dano:120,alc:105,vel:46,ritmo:1.4,raio:14,cor:'#8a6d3b',tiro:true,atacaAereo:true},
   rendeira:{nome:'Rendeira',ico:'renda',custo:3,tipo:'tropa',qtd:1,hp:420,dano:45,alc:92,vel:46,ritmo:1.6,raio:14,cor:'#e8dcc3',tiro:true,prende:1.4,atacaAereo:true},
-  zabumba:{nome:'Zabumba',ico:'🥁',custo:4,tipo:'tropa',qtd:1,hp:1250,dano:110,alc:24,vel:34,ritmo:1.5,raio:19,cor:'#7a3b2e',area:46},
+  zabumba:{nome:'Zabumba',ico:'🥁',custo:4,tipo:'tropa',qtd:1,hp:1250,dano:110,alc:24,vel:34,ritmo:1.5,raio:19,cor:'#7a3b2e',area:46,poderArea:true},
   bode:{nome:'Bode',ico:'🐐',custo:2,tipo:'tropa',qtd:1,hp:300,dano:95,alc:15,vel:78,ritmo:.9,raio:13,cor:'#b8a88f',pulaRio:true},
   frevo:{nome:'Frevo',ico:'☂️',custo:4,tipo:'tropa',qtd:4,hp:230,dano:70,alc:15,vel:70,ritmo:.8,raio:12,cor:'#d63c5a'},
   fogueira:{nome:'Fogueira de São João',ico:'🔥',custo:4,tipo:'construcao',hp:800,dano:55,alc:78,raio:20,cor:'#e8641b',vida:30},
   fogos:{nome:'Fogos de São João',ico:'🎆',custo:5,tipo:'feitico',dano:340,raio:74,cor:'#ffb03a',atraso:1},
-  carcara:{nome:'Carcará',custo:4,tipo:'tropa',qtd:1,hp:560,dano:140,alc:18,vel:68,ritmo:1.3,raio:15,cor:'#3a2c20',voa:true,atacaTerrestre:true,atacaAereo:true,area:40,areaVoa:true},
+  // Carcará e Asa-Branca: ataque comum, UM alvo por vez — sem dano em área.
+  // Dano em área só quem tem poder pra isso (Zabumba, Fogueira e Fogos).
+  carcara:{nome:'Carcará',custo:4,tipo:'tropa',qtd:1,hp:560,dano:140,alc:18,vel:68,ritmo:1.3,raio:15,cor:'#3a2c20',voa:true,atacaTerrestre:true,atacaAereo:true},
   asabranca:{nome:'Asa-Branca',custo:3,tipo:'tropa',qtd:3,hp:175,dano:58,alc:15,vel:86,ritmo:.9,raio:12,cor:'#f3ead8',voa:true,atacaTerrestre:true,atacaAereo:true}
 };
 const BARALHO=Object.keys(CARTAS);
@@ -368,7 +370,7 @@ function podeAcertar(u,e){
   const c=CARTAS[u.carta];
   if(c.voa)return true; // aéreo: terrestre ou aéreo, qualquer um
   if(!voaDe(e))return true;               // alvo no chão: todo mundo acerta
-  return !!(c.atacaAereo||c.tiro||c.alc>=60||c.areaVoa); // distância acerta aéreo
+  return !!(c.atacaAereo||c.tiro||c.alc>=60); // distância acerta aéreo
 }
 // Dano em área de verdade: todo mundo do outro time dentro do raio apanha junto.
 function danoEmArea(lado,x,y,raio,dano,op={}){
@@ -533,10 +535,11 @@ function passo(dt){
         u.cd=c.ritmo;u.ataqueEm=S.t;if(Math.abs(alvo.x-u.x)>4)u.dir=alvo.x>u.x?1:-1;
         if(SOM_ATAQUE[u.carta])som(SOM_ATAQUE[u.carta],u.lado==='voce'?1:.5);
         if(c.tiro)S.tiros.push({x:u.x,y:u.y-14,alvo,lado:u.lado,dano:c.dano,prende:c.prende||0,vel:u.carta==='rendeira'?250:420,cor:c.cor,forma:u.carta==='rendeira'?'renda':'bala',giro:0});
-        else if(c.area){
-          // poder em área: a batida/o mergulho acerta todo mundo ao redor do alvo
+        else if(c.area&&c.poderArea){
+          // só poder em área (batida do Zabumba) acerta todo mundo ao redor;
+          // Carcará, Asa-Branca e demais ataques comuns ferem UM alvo por vez
           S.efeitos.push({tipo:'anel',x:alvo.x,y:alvo.y,r:8,max:c.area,em:S.t,cor:'#ffb03a'});
-          danoEmArea(u.lado,alvo.x,alvo.y,c.area,c.dano,{somenteChao:!c.areaVoa,torres:true});
+          danoEmArea(u.lado,alvo.x,alvo.y,c.area,c.dano,{somenteChao:true,torres:true});
         }else ferir(alvo,c.dano);
       }
     }else mover(u,alvo,dt);
