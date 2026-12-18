@@ -70,7 +70,7 @@
 <body>
 <header>
   <div><h1>Arena do <span>Nordeste</span></h1><div class="slogan">Defenda sua cidade</div></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="slogan">Treino × Máquina</div><button id="btn-som" aria-label="Ligar ou desligar o som" style="padding:5px 11px;font-size:14px">🔊</button></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="slogan">Treino × Máquina</div><button id="btn-som" aria-label="Ligar ou desligar o som" title="Toque na tela para ligar o som" style="padding:5px 11px;font-size:14px">🔈</button></div>
 </header>
 <div id="hud">
   <div class="crowns" id="coroas-inimigo">♛♛♛</div>
@@ -108,21 +108,81 @@ const CARTAS={
 const BARALHO=Object.keys(CARTAS);
 
 // ===== Som profissional sintetizado: cada personagem e poder tem o seu =====
-let AC=null,master=null,somLigado=true,ruidoBuf=null;
-const ultimoSom={},janelaSom=[];
+let AC=null,master=null,somLigado=true,ruidoBuf=null,ultimaTentativaAudio=0,elSilencioso=null;
+const ultimoSom={},janelaSom=[],sonsPendentes=[];
+// iPhone Safari: além de destravar o WebAudio no toque, um <audio> silencioso
+// em loop coloca a sessão em modo reprodução — sem isso a chavinha de
+// silencioso do aparelho cala o jogo mesmo com o volume alto.
+function audioSilencioso(){
+  if(elSilencioso)return elSilencioso;
+  try{
+    const sr=8000,n=sr/2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    const txt=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+    txt(0,'RIFF');v.setUint32(4,36+n*2,true);txt(8,'WAVEfmt ');
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+    txt(36,'data');v.setUint32(40,n*2,true);
+    elSilencioso=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));
+    elSilencioso.loop=true;elSilencioso.volume=0.01;elSilencioso.setAttribute('playsinline','');
+  }catch(e){elSilencioso=null;}
+  return elSilencioso;
+}
+function atualizarBtnSom(){
+  const b=document.getElementById('btn-som');if(!b)return;
+  b.textContent=!somLigado?'🔇':(AC&&AC.state==='running'?'🔊':'🔈');
+  b.title=somLigado?'Som ligado':'Som desligado';
+}
+function tocaSonsPendentes(){
+  if(!AC||AC.state!=='running')return;
+  atualizarBtnSom();
+  const agora=performance.now();
+  while(sonsPendentes.length){
+    const s=sonsPendentes.shift();
+    if(agora-s.quando>1800)continue; // som velho não toca atrasado
+    if(s.nome==='__asaBranca'){if(somLigado)toqueAsaBranca();}
+    else som(s.nome,s.vol,true);
+  }
+}
+function destravaAudio(forcar=false){
+  if(!AC)return;
+  if(somLigado){const el=audioSilencioso();if(el&&el.paused)el.play().catch(()=>{});}
+  if(AC.state==='running'){tocaSonsPendentes();return;}
+  const agora=performance.now();
+  if(!forcar&&agora-ultimaTentativaAudio<300)return;
+  ultimaTentativaAudio=agora;
+  // resume() precisa ser chamado dentro do gesto; o buffer silencioso
+  // tocado no mesmo toque é o que destrava de vez no Safari do iPhone.
+  try{const p=AC.resume();if(p&&p.then)p.then(tocaSonsPendentes).catch(()=>{});}catch(e){}
+  try{
+    const src=AC.createBufferSource();
+    src.buffer=AC.createBuffer(1,1,AC.sampleRate);
+    src.connect(AC.destination);src.start(0);
+  }catch(e){}
+}
 function audio(){
   if(!AC){
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return null;
-    AC=new Ctx();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+    AC=new Ctx();
+    master=AC.createGain();master.gain.value=.85;
+    // compressor: som mais alto e presente no alto-falante do celular, sem estourar
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=6;
+    comp.attack.value=.004;comp.release.value=.18;
+    master.connect(comp);comp.connect(AC.destination);
     ruidoBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
     const d=ruidoBuf.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    AC.onstatechange=()=>{atualizarBtnSom();tocaSonsPendentes();};
   }
-  if(AC.state==='suspended')AC.resume();
+  destravaAudio(true);
+  atualizarBtnSom();
   return AC;
 }
-document.addEventListener('pointerdown',()=>audio(),{passive:true});
+// Qualquer toque/clique/tecla destrava (touchend é o gesto que o Safari aceita)
+for(const ev of['pointerdown','touchstart','touchend','click','keydown'])
+  document.addEventListener(ev,()=>{audio();},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)destravaAudio(true);});
 function envelope(g,t0,vol,dur,ataque=.008){
   g.gain.setValueAtTime(0,t0);
   g.gain.linearRampToValueAtTime(vol,t0+ataque);
@@ -173,6 +233,13 @@ const zabumbaSom=(atraso=0,vol=.3)=>{tom(96,.26,{vol,slide:46,atraso});ruido(.07
 // Toque de sanfona PRÓPRIO, inspirado no baião — melodia original do jogo,
 // feita pra Asa-Branca pousar na arena (não é a música conhecida).
 function toqueAsaBranca(){
+  if(!somLigado)return;
+  if(!AC)audio();
+  if(!AC)return;
+  if(AC.state!=='running'){ // não perde o toque: entra na fila e toca ao destravar
+    if(sonsPendentes.length<14)sonsPendentes.push({nome:'__asaBranca',vol:1,quando:performance.now()});
+    destravaAudio();return;
+  }
   const N={D4:293.66,E4:329.63,Fs4:369.99,A4:440,B4:493.88,D5:587.33,Fs5:739.99,A5:880};
   const frase=[[N.D5,0,.22],[N.B4,.16,.18],[N.A4,.3,.18],[N.Fs4,.44,.3],
                [N.A4,.68,.18],[N.B4,.82,.18],[N.D5,.96,.42],[N.Fs5,1.24,.5]];
@@ -180,11 +247,19 @@ function toqueAsaBranca(){
   zabumbaSom(0,.2);zabumbaSom(.44,.16);zabumbaSom(.96,.22);
   for(let i=0;i<6;i++)triangulo(i*.22,.035);
 }
-function som(nome,vol=1){
-  if(!somLigado||!AC||AC.state!=='running')return;
+function som(nome,vol=1,daFila=false){
+  if(!somLigado)return;
+  if(!AC)audio();
+  if(!AC)return;
+  if(AC.state!=='running'){
+    // iPhone: o resume() é assíncrono — antes o som era descartado aqui e
+    // nunca saía. Agora entra na fila e toca assim que o áudio destrava.
+    if(!daFila&&sonsPendentes.length<14)sonsPendentes.push({nome,vol,quando:performance.now()});
+    destravaAudio();return;
+  }
   const agora=performance.now();
   const espera={tiro:150,renda:220,batida:180,laço:200,cabecada:200,frevo:200,garra:220,asa:260,gota:240,estalo:120}[nome]??70;
-  if(agora-(ultimoSom[nome]||0)<espera)return;
+  if(ultimoSom[nome]!==undefined&&agora-ultimoSom[nome]<espera)return;
   while(janelaSom.length&&agora-janelaSom[0]>160)janelaSom.shift();
   if(janelaSom.length>=7)return;
   ultimoSom[nome]=agora;janelaSom.push(agora);
@@ -271,7 +346,7 @@ function jogarCarta(jogador,idx,x,y){
     S.efeitos.push({tipo:'anel',x,y,r:8,max:36,em:S.t,cor:lado==='voce'?'#ffb03a':'#ff6a5e'});
   }
   const volSom=lado==='voce'?1:.5;
-  if(id==='asabranca'&&lado==='voce'&&somLigado&&AC&&AC.state==='running')toqueAsaBranca();
+  if(id==='asabranca'&&lado==='voce')toqueAsaBranca();
   else if(id==='carcara')som('carcara',volSom);
   else if(id==='fogos')som('fogosSobe',volSom);
   else if(id==='fogueira')som('fogueira',volSom);
@@ -301,25 +376,49 @@ function danoEmArea(lado,x,y,raio,dano,op={}){
     if(Math.hypot(t.x-x,t.y-y)<=raio+t.raio)ferir(t,dano*(op.fatorTorre??1));
   }
 }
+const ehTorre=e=>!!e&&(e.tipo==='caixa'||e.tipo==='igreja');
 function alvoDe(u){
-  // FOCO: travou num alvo, fica nele até o alvo morrer — torre ou personagem,
-  // mesmo que chegue outro personagem no caminho. Só um poder de troca de
-  // alvo (quando existir) ou a morte do alvo faz ele escolher outro.
-  if(u.alvoFoco&&u.alvoFoco.hp>0&&!u.alvoFoco.morta)return u.alvoFoco;
-  u.alvoFoco=null;
-  let melhor=null,md=1e9;
-  for(const e of S.unidades){
-    if(e.lado===u.lado||e.hp<=0||!podeAcertar(u,e))continue;
-    const d=dist(u,e)-e.raio;
-    if(d<118&&d<md){md=d;melhor=e;}
+  // FOCO (regra do Alisson):
+  // - A caminho da torre: se um personagem inimigo entrar no ALCANCE do
+  //   dano dele, ele para e ataca esse personagem (e fica nele até morrer).
+  // - Chegou na torre (entrou no alcance dela): trava na torre e não ataca
+  //   mais nenhum personagem que chegue — só apanha quem pegar dano em área.
+  // - Focado num personagem: só troca quando ele morre ou um poder futuro
+  //   de troca de alvo mandar.
+  const c=CARTAS[u.carta];
+  const foco=u.alvoFoco;
+  if(foco&&foco.hp>0&&!foco.morta){
+    if(ehTorre(foco)){
+      if(dist(u,foco)<=c.alc+foco.raio)u.chegouNaTorre=true;
+      if(u.chegouNaTorre)return foco;
+      // ainda a caminho: personagem no alcance do dano interrompe a marcha
+      const noAlcance=personagemNoAlcance(u,c);
+      if(noAlcance){u.alvoFoco=noAlcance;return noAlcance;}
+      return foco;
+    }
+    return foco; // personagem focado: até ele morrer
   }
-  if(melhor){u.alvoFoco=melhor;return melhor;}
+  u.alvoFoco=null;u.chegouNaTorre=false;
+  const noAlcance=personagemNoAlcance(u,c);
+  if(noAlcance){u.alvoFoco=noAlcance;return noAlcance;}
   const ladoT=u.x<210?'esq':'dir';
   const caixas=S.torres.filter(t=>t.lado!==u.lado&&!t.morta&&t.tipo==='caixa');
   const daLado=caixas.find(t=>(t.x<210?'esq':'dir')===ladoT);
   u.alvoFoco=daLado||(caixas.length?caixas.sort((a,b)=>dist(u,a)-dist(u,b))[0]
     :S.torres.find(t=>t.lado!==u.lado&&t.tipo==='igreja'));
   return u.alvoFoco;
+}
+// Só entra no foco quem está de verdade no alcance do dano (não é "viu de
+// longe e saiu correndo atrás"): corpo a corpo precisa encostar, tiro
+// precisa estar dentro do alcance do tiro, e quem bate no chão não foca voador.
+function personagemNoAlcance(u,c){
+  let melhor=null,md=1e9;
+  for(const e of S.unidades){
+    if(e.lado===u.lado||e.hp<=0||!podeAcertar(u,e))continue;
+    const d=dist(u,e);
+    if(d<=c.alc+e.raio&&d<md){md=d;melhor=e;}
+  }
+  return melhor;
 }
 
 function mover(u,alvo,dt){
@@ -1029,11 +1128,14 @@ cv.addEventListener('pointerdown',ev=>{
     dica('Boa! Defenda sua cidade.');
 });
 document.getElementById('btn-denovo').onclick=()=>{audio();som('clique');novaPartida();};
-document.getElementById('btn-som').onclick=ev=>{
-  somLigado=!somLigado;ev.currentTarget.textContent=somLigado?'🔊':'🔇';
+document.getElementById('btn-som').onclick=()=>{
+  somLigado=!somLigado;
   if(somLigado){audio();som('clique');}
+  else if(elSilencioso)elSilencioso.pause();
+  atualizarBtnSom();
   dica(somLigado?'Som ligado.':'Som desligado.');
 };
+atualizarBtnSom();
 
 function ajustarTamanho(){
   // iPhone Safari: a barra do navegador entra/sai e 100dvh sozinho não basta.
