@@ -706,7 +706,8 @@ function carregarEventos(){
     sel.innerHTML=(evs||[]).map(function(e){
       return '<option value="'+esc(e.codigo)+'">'+esc(e.nome||e.codigo)+(e.ativo?" · ativo":" · encerrado")+'</option>';
     }).join("");
-    var ativo=(evs||[]).filter(function(e){return e.ativo&&e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
+    var atual=(evs||[]).filter(function(e){return e.codigo===codigoAtual})[0];
+    var ativo=atual||(evs||[]).filter(function(e){return e.ativo&&e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
     if(ativo){sel.value=ativo.codigo;codigoAtual=ativo.codigo}
     atualizarLive();
     return eventosDisponiveis;
@@ -742,7 +743,7 @@ function renderThumbs(fotos){
   });
 }
 function atualizarLive(){
-  if(!codigoAtual)return;
+  if(!codigoAtual)return Promise.resolve({ok:false,codigo:"",erro:"nenhum evento selecionado"});
   var codigo=codigoAtual;
   var leituraInicio=performance.now();
   $("abrir-evento").href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigo);
@@ -753,9 +754,9 @@ function atualizarLive(){
     sbRpc("contar_online_live",{p_codigo:codigo}),
     sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=pico_simultaneo,pico_em")
   ]).then(function(res){
-    if(codigo!==codigoAtual)return;
+    if(codigo!==codigoAtual)return{ok:false,codigo:codigo,obsoleto:true,erro:"leitura de outro evento descartada"};
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
-    if(!ev){$("live-status").innerHTML='<span class="warn">Evento não encontrado no banco.</span>';atualizarStatusContextualCorujeta(true);return}
+    if(!ev){$("live-status").innerHTML='<span class="warn">Evento não encontrado no banco.</span>';atualizarStatusContextualCorujeta(true);return{ok:false,codigo:codigo,erro:"evento não encontrado no banco"}}
     var m=ev.manifesto||{},fotos=m.fotos||[];
     var met=res[1].status==="fulfilled"?(res[1].value||[])[0]:null;
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
@@ -814,9 +815,11 @@ function atualizarLive(){
     }
     renderThumbs(fotos);
     alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
+    return{ok:true,codigo:codigo,evento:ev};
   }).catch(function(e){
     registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
     if(jobsAbertoCorujeta())statusCorujeta("Leitura do evento falhou","erro","Vou tentar de novo na próxima atualização automática.");
+    return{ok:false,codigo:codigo,erro:String(e&&e.message||e)};
   });
 }
 
@@ -1325,17 +1328,32 @@ async function selecionarEventoCorujeta(termo){
       ordenados.slice(0,4).map(function(x){return x.ev.nome||x.ev.codigo}).join(" · ")+". Qual deles?"};
   }
   var escolhido=ordenados[0].ev,selEvento=$("evento");
+  var eraMesmoEvento=codigoAtual===escolhido.codigo&&comando.evento&&comando.evento.codigo===escolhido.codigo;
   if(codigoAtual!==escolhido.codigo){
     if(selEvento)selEvento.value=escolhido.codigo;
     codigoAtual=escolhido.codigo;historico=[];fotosBase=null;
     thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";
+    /* Nunca responder com número do evento anterior enquanto o novo
+       carrega: limpa as métricas até a leitura do escolhido voltar. */
+    comando.evento=null;comando.manifesto={};comando.fotos=[];
+    comando.acessos=null;comando.downloads=null;comando.online=null;comando.pico=null;
+    comando.comentariosPendentes=null;comando.ultimaLeitura=null;comando.alertas=[];
     if($("thumbs"))$("thumbs").innerHTML="";
     atualizarStatusContextualCorujeta(true);
   }
-  await atualizarLive();
+  statusCorujeta("Trocando de evento…","trabalhando","Selecionando "+(escolhido.nome||escolhido.codigo)+" e carregando as métricas dele antes de responder.");
+  var leitura=await atualizarLive();
+  var carregou=!!(leitura&&leitura.ok&&codigoAtual===escolhido.codigo&&
+    comando.evento&&comando.evento.codigo===escolhido.codigo&&comando.ultimaLeitura);
+  if(!carregou&&!(eraMesmoEvento&&comando.evento&&comando.evento.codigo===escolhido.codigo&&comando.ultimaLeitura)){
+    atualizarStatusContextualCorujeta(true);
+    registrar("erro","Corujeta não conseguiu trocar para o evento "+(escolhido.nome||escolhido.codigo)+".");
+    return{ok:false,erro:true,evento:escolhido,texto:"não consegui trocar para o evento "+
+      (escolhido.nome||escolhido.codigo)+" e carregar as métricas dele, então não vou responder com números de outro evento. Tenta de novo em alguns segundos, chefe."};
+  }
   atualizarStatusContextualCorujeta(false);
   registrar("acao","Evento selecionado pela Corujeta: "+(escolhido.nome||escolhido.codigo)+" ("+escolhido.codigo+").");
-  return{ok:true,evento:escolhido,texto:"selecionei o evento "+(escolhido.nome||escolhido.codigo)};
+  return{ok:true,evento:comando.evento||escolhido,texto:"selecionei o evento "+(escolhido.nome||escolhido.codigo)};
 }
 var ALIASES_SISTEMAS_CORUJETA={
   "jobs":["jobs fotografias","jobs fotografia","live fotos","jobs","job"],
@@ -1354,6 +1372,97 @@ var ALIASES_SISTEMAS_CORUJETA={
   "ana-clara":["ana clara alves","ana clara"],
   "loft777":["loft 777","loft777","loft"]
 };
+
+/* Evento citado no comando manda na resposta: se o chefe pergunta das
+   estatísticas de Pedro e Eunice com Maria Antônia aberto, primeiro
+   troca para Pedro e Eunice, aguarda as métricas dele e só então
+   responde — nomeando o evento. Não achou/ambíguo/falhou a troca:
+   pergunta ou avisa, sem entregar número do evento atual. */
+function intencaoEventoCorujeta(t){
+  return /\b(downloads?|baixad\w*|baixou|baixaram|fotos?|acessos?|online|pico|maximo simultaneo|favorit\w*|alertas?|comentarios?|fotografos?|pastas?|ultima foto|ritmo|latencia|tudo certo|status|resumo|situacao)\b/.test(t)||
+    /\b(copia|copiar|mostra|mostrar|gera|gerar|sincroniza|sincronizar|testa|testar|exporta|exportar|atualiza|atualizar|abre|abrir|entra|entrar)\b[^]{0,45}\b(link|qr|sincronizacao|relatorio|evento|metricas|ao vivo)\b/.test(t);
+}
+function termoEventoCitadoCorujeta(t){
+  var m=t.match(/\bevento\s+(?:de|do|da|dos|das)\s+(.+)$/)||t.match(/\bevento\s+(.+)$/);
+  if(!m)return "";
+  var termo=m[1].trim();
+  termo=termo.split(/\s+e\s+(?:me\s+)?(?:diz|diga|fala|mostra|conta|quantas?|quantos?|qual|quais|acessos?|downloads?|fotos?|online|favorit\w*|alertas?)\b/)[0];
+  termo=termo.split(/\b(?:quantas?|quantos?|qual|quais|como|tem|teve|foram|esta|estao|baixou|baixaram|acessaram|me diz|me fala)\b/)[0].trim();
+  termo=termo.replace(/^(para|pro|pra)\s+/,"").trim();
+  if(!termo||/^(selecionado|atual|ao vivo|live fotos?|esse|este|isso|jobs|hoje)$/.test(termo))return "";
+  return termo;
+}
+function citacaoEventoConhecidoCorujeta(t){
+  var tokensTexto={};t.split(" ").forEach(function(x){tokensTexto[x]=true});
+  var genericos={evento:1,casamento:1,aniversario:1,formatura:1,festa:1,live:1,fotos:1,foto:1,ano:1,anos:1,de:1,do:1,da:1,dos:1,das:1,e:1};
+  var candidatos=eventosDisponiveis.map(function(ev){
+    var codigo=normalizarCorujeta(ev.codigo||"");
+    if(codigo.length>=4&&(tokensTexto[codigo]||t.indexOf(codigo)>=0))
+      return{ev:ev,acertos:99,razao:1};
+    var tokens=normalizarCorujeta(ev.nome||"").split(" ").filter(function(x){
+      return x.length>1&&!genericos[x];
+    });
+    var acertados=tokens.filter(function(x){return tokensTexto[x]});
+    var maior=acertados.reduce(function(m,x){return Math.max(m,x.length)},0);
+    var elegivel=acertados.length>=2||(acertados.length===1&&maior>=5);
+    return{ev:ev,acertos:elegivel?acertados.length:0,
+      razao:tokens.length?acertados.length/tokens.length:0};
+  }).filter(function(x){return x.acertos>0})
+    .sort(function(a,b){return b.acertos-a.acertos||b.razao-a.razao});
+  if(!candidatos.length)return null;
+  if(candidatos.length>1&&candidatos[0].acertos===candidatos[1].acertos&&
+     candidatos[0].razao===candidatos[1].razao)
+    return{ambiguos:candidatos.filter(function(x){
+      return x.acertos===candidatos[0].acertos&&x.razao===candidatos[0].razao;
+    }).map(function(x){return x.ev})};
+  return{ev:candidatos[0].ev};
+}
+async function prepararEventoCitadoCorujeta(textoOriginal){
+  var t=normalizarCorujeta(textoOriginal);
+  if(!t)return null;
+  if(/^(sim|nao|confirmo|autorizo|pode|cancela|cancelar)( por favor)?$/.test(t))return null;
+  if(/\bnao\s+(abre|abrir|entra|entrar|mostra|mostrar|copia|copiar|atualiza|atualizar|testa|testar|sincroniza|sincronizar|exporta|exportar|seleciona|selecionar|troca|trocar)\b/.test(t))return null;
+  if(/^(como|de que forma)\b/.test(t))return null;
+  var termo=termoEventoCitadoCorujeta(t);
+  var intencao=intencaoEventoCorujeta(t);
+  if(!termo&&!intencao)return null;
+  if(!eventosDisponiveis.length)await carregarEventos();
+  if(!eventosDisponiveis.length){
+    if(termo||intencao)return{bloqueia:true,retorno:{texto:"Não consegui carregar a lista de eventos agora, chefe, então não vou responder com números do evento que está aberto. Tenta de novo em alguns segundos.",estado:"erro"}};
+    return null;
+  }
+  var escolhido=null;
+  if(termo){
+    var ordenados=eventosDisponiveis.map(function(e){return{ev:e,pontos:pontuarEventoCorujeta(e,termo)}})
+      .filter(function(x){return x.pontos>0}).sort(function(a,b){return b.pontos-a.pontos});
+    if(!ordenados.length){
+      return{bloqueia:true,retorno:{texto:"Não achei evento parecido com “"+termo+"”, chefe, então não respondi com os números do evento que está aberto. Os que tenho aqui: "+
+        eventosDisponiveis.slice(0,8).map(function(e){return e.nome||e.codigo}).join(" · ")+". Qual deles?",estado:"ambiguo"}};
+    }
+    if(ordenados.length>1&&ordenados[0].pontos===ordenados[1].pontos){
+      return{bloqueia:true,retorno:{texto:"Achei mais de um evento parecido com “"+termo+"”: "+
+        ordenados.slice(0,4).map(function(x){return x.ev.nome||x.ev.codigo}).join(" · ")+
+        ". Qual deles, chefe? Não vou responder com números de outro evento.",estado:"ambiguo"}};
+    }
+    escolhido=ordenados[0].ev;
+  }else{
+    var citacao=citacaoEventoConhecidoCorujeta(t);
+    if(!citacao)return null;
+    if(citacao.ambiguos){
+      return{bloqueia:true,retorno:{texto:"Esse nome aparece em mais de um evento: "+
+        citacao.ambiguos.slice(0,4).map(function(e){return e.nome||e.codigo}).join(" · ")+
+        ". Qual deles, chefe? Não vou responder com números de outro evento.",estado:"ambiguo"}};
+    }
+    escolhido=citacao.ev;
+  }
+  var codigoAnterior=codigoAtual;
+  var sel=await selecionarEventoCorujeta(escolhido.codigo);
+  if(!sel.ok){
+    return{bloqueia:true,retorno:{texto:sel.texto.charAt(0).toUpperCase()+sel.texto.slice(1),
+      estado:sel.ambiguo?"ambiguo":"erro"}};
+  }
+  return{evento:sel.evento,trocou:codigoAnterior!==escolhido.codigo};
+}
 function analisarComandosCorujeta(textoOriginal){
   var t=normalizarCorujeta(textoOriginal);
   if(!t)return null;
@@ -1590,10 +1699,11 @@ async function executarAcoesCorujeta(acoes,confirmacaoExplicita,prefixo){
         var resultado=await executarUmaAcaoCorujeta(acao);
         if(resultado&&typeof resultado==="object"){
           if(resultado.fecharPainel)fecharPainel=true;
-          if(resultado.ambiguo){
-            var textoAmbiguo=(feitas.length?"Pronto, chefe: "+feitas.join("; ")+". ":"")+resultado.texto;
-            statusCorujeta(tituloContextoCorujeta(),"pronta",textoAmbiguo);
-            return{texto:textoAmbiguo,estado:"ambiguo",fecharPainel:fecharPainel};
+          if(resultado.ambiguo||resultado.ok===false){
+            var textoAmbiguo=(feitas.length?"Pronto, chefe: "+feitas.join("; ")+". ":"")+
+              resultado.texto.charAt(0).toUpperCase()+resultado.texto.slice(1);
+            statusCorujeta(tituloContextoCorujeta(),resultado.ambiguo?"pronta":"erro",textoAmbiguo);
+            return{texto:textoAmbiguo,estado:resultado.ambiguo?"ambiguo":"erro",fecharPainel:fecharPainel};
           }
           feitas.push(resultado.texto);
         }else feitas.push(String(resultado));
@@ -1631,8 +1741,22 @@ async function executarComandosCorujeta(textoOriginal){
     comando.confirmacaoPendente=null;
     /* Comando novo cancela a confirmação anterior e segue o texto novo. */
   }
+  var preparo=await prepararEventoCitadoCorujeta(textoOriginal);
+  if(preparo&&preparo.bloqueia){
+    statusCorujeta(tituloContextoCorujeta(),
+      preparo.retorno.estado==="erro"?"erro":"pronta",preparo.retorno.texto);
+    return preparo.retorno;
+  }
   var analise=analisarComandosCorujeta(textoOriginal);
-  if(!analise)return null;
+  if(!analise){
+    if(preparo&&preparo.trocou&&respostaLocalCorujeta(textoOriginal)){
+      var textoTroca="Pronto, chefe: selecionei o evento "+
+        (preparo.evento.nome||preparo.evento.codigo)+".";
+      statusCorujeta(tituloContextoCorujeta(),"pronta",textoTroca);
+      return{texto:textoTroca,estado:"pronto"};
+    }
+    return null;
+  }
   if(analise.tipo==="capacidade"){
     var resposta="Tenho sim, chefe. Você manda em texto ou voz e eu executo aqui na central: "+
       "“entra no Jobs”, “abre SL Presents”, “volta pra lista”, “abre a Sala de controle”, "+
@@ -1647,7 +1771,24 @@ async function executarComandosCorujeta(textoOriginal){
     statusCorujeta(tituloContextoCorujeta(),"pronta",negado);
     return{texto:negado,estado:"cancelado"};
   }
-  return executarAcoesCorujeta(analise.acoes,analise.confirmacaoExplicita,"");
+  var acoesFinais=analise.acoes;
+  if(preparo&&preparo.evento){
+    acoesFinais=acoesFinais.filter(function(a){
+      return !(a.tipo==="selecionarEvento"&&
+        pontuarEventoCorujeta(preparo.evento,a.termo||"")>=65);
+    });
+    if(!acoesFinais.length){
+      if(respostaLocalCorujeta(textoOriginal)){
+        var textoSoTroca="Pronto, chefe: selecionei o evento "+
+          (preparo.evento.nome||preparo.evento.codigo)+".";
+        statusCorujeta(tituloContextoCorujeta(),"pronta",textoSoTroca);
+        return{texto:textoSoTroca,estado:"pronto"};
+      }
+      return null;
+    }
+  }
+  return executarAcoesCorujeta(acoesFinais,analise.confirmacaoExplicita,
+    preparo&&preparo.trocou?"Selecionei o evento "+(preparo.evento.nome||preparo.evento.codigo)+".":"");
 }
 function resumoSistemasCorujeta(){
   var principais=TODOS.filter(function(s){return s.grupo==="principais"});
@@ -1706,7 +1847,7 @@ function respostaLocalCorujeta(pergunta){
   add("acessos",/\bacessos?\b/,function(){
     return fmt(comando.acessos)+" acessos à página do evento até agora";
   });
-  add("downloads",/\bdownloads?\b|\bbaixaram\b/,function(){
+  add("downloads",/\bdownloads?\b|\bbaixad\w*\b|\bbaixou\b|\bbaixaram\b/,function(){
     return fmt(comando.downloads)+" downloads"+(taxa==null?"":" ("+taxa+"% sobre os acessos)");
   });
   add("comentarios",/\bcomentarios?\b/,function(){
@@ -1731,18 +1872,21 @@ function respostaLocalCorujeta(pergunta){
   var chaves={};intencoes.forEach(function(i){chaves[i.chave]=true});
   intencoes=intencoes.filter(function(i){
     if(i.chave==="pico"&&chaves.online)return false;
+    if(i.chave==="fotos"&&chaves.downloads&&/\bfotos?\b[^]{0,35}\bbaixad\w*\b/.test(t)&&
+       !/\b(fotos publicadas|total de fotos)\b/.test(t))return false;
     if(i.chave==="fotos"&&(chaves.ultimaFoto||chaves.fotografos)&&
        !/\b(quantas fotos|total de fotos|fotos publicadas|numero de fotos)\b/.test(t))return false;
     return true;
   }).sort(function(a,b){return a.pos-b.pos});
 
   if(intencoes.length){
+    if(!ev||ev.codigo!==codigoAtual)
+      return "Ainda estou carregando as métricas do evento selecionado, chefe. Me pergunta de novo em alguns segundos que eu não respondo com número de outro evento.";
     var corpo=intencoes.map(function(i){return i.parte()}).join("; ")+".";
-    if(paraSeguidores){
-      var nomeEvento=ev?(ev.nome||ev.codigo):"evento";
+    var nomeEvento=ev.nome||ev.codigo;
+    if(paraSeguidores)
       return "Fala, seguidores do chefe! Atualização ao vivo do "+nomeEvento+": "+corpo;
-    }
-    return corpo.charAt(0).toUpperCase()+corpo.slice(1);
+    return "No evento "+nomeEvento+": "+corpo;
   }
   if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t)){
     var resumo=eventoSelecionadoCorujeta()?resumoEventoCorujeta():resumoSistemasCorujeta();
