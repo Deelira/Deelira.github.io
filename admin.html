@@ -157,8 +157,6 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .msg.assistente-msg{background:#26241f;border:1px solid var(--line)}
 .chat-form{display:flex;gap:9px;margin-top:12px}
 .chat-form input{flex:1;min-width:0}
-.sugestoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.sugestoes button{border:1px solid var(--line);background:#121110;color:var(--txt);border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:700}
 .qr-box{display:none;margin-top:14px;text-align:center}
 .qr-box.aberto{display:block}
 .qr-box img,.qr-box canvas{background:#fff;padding:12px;border-radius:16px;max-width:min(280px,80vw);height:auto}
@@ -324,14 +322,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
       <button class="btn" id="corujeta-voz-toggle" aria-pressed="false" title="Gerar áudio somente da próxima resposta">Áudio desligado</button>
       <button class="btn" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
     <p class="corujeta-status" id="corujeta-status">Estou de olho no evento.</p>
-    <p class="corujeta-detalhes" id="corujeta-detalhes">Toque numa sugestão ou me peça um diagnóstico. Você pode falar pelo microfone; eu respondo em texto e só gero áudio quando você pedir explicitamente.</p>
+    <p class="corujeta-detalhes" id="corujeta-detalhes">Digite ou fale pelo microfone. Eu respondo em texto e só gero áudio quando você pedir explicitamente.</p>
     <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações da Corujeta"></div>
     <div class="chat" id="corujeta-chat" style="margin-top:14px"></div>
-    <div class="sugestoes">
-      <button type="button" data-pergunta="Como está o evento agora? Resume os números e qualquer risco.">Como está o evento?</button>
-      <button type="button" data-pergunta="Confere a sincronização pelas estatísticas: as fotos estão entrando no ritmo certo?">Conferir sincronização</button>
-      <button type="button" data-pergunta="Se a foto nova parar de entrar, qual é o passo a passo seguro para corrigir ao vivo?">Se travar, o que faço?</button>
-    </div>
     <form class="chat-form" id="corujeta-form">
       <button class="btn mic-btn" type="button" id="corujeta-mic" aria-label="Falar com a Corujeta">🎙</button>
       <input id="corujeta-input" autocomplete="off" placeholder="Pergunta pra Corujeta…" aria-label="Mensagem para a Corujeta">
@@ -1065,9 +1058,6 @@ function ligarComando(){
     comando.vozProximaResposta=!comando.vozProximaResposta;
     atualizarBotaoVozCorujeta();
     if(!comando.vozProximaResposta&&"speechSynthesis" in window)speechSynthesis.cancel();
-  });
-  document.querySelectorAll("[data-pergunta]").forEach(function(b){
-    b.addEventListener("click",function(){perguntarCorujeta(b.dataset.pergunta)});
   });
   $("corujeta-form").addEventListener("submit",function(e){
     e.preventDefault();var input=$("corujeta-input"),v=input.value;input.value="";perguntarCorujeta(v);
