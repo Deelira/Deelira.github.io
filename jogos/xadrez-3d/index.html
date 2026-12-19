@@ -945,10 +945,19 @@ function mergePieceMeshes(group){
     return group;
   }
 }
+// Convenção única de orientação: todos os modelos são construídos com a
+// frente em -Z (rosto/focinho/escudo/mitra/porta) e as costas em +Z
+// (cabelo/crina/manto). Brancas ficam em z positivo e encaram -Z; pretas
+// ficam em z negativo e, giradas 180°, encaram +Z. Assim, cada jogador vê
+// as próprias peças de costas e as do adversário de frente.
+function pieceRotationY(color){return color==='w'?0:Math.PI}
+function pieceFacingZ(color){return color==='w'?-1:1}
+function cameraAzimuthForOrientation(color){return color==='w'?0:Math.PI}
 function buildPiece(type,color){
   const builders={p:buildPawn,r:buildRook,n:buildKnight,b:buildBishop,q:buildQueen,k:buildKing};
   const group=mergePieceMeshes(builders[type](color));
-  group.rotation.y=color==='w'?0:Math.PI;
+  group.rotation.y=pieceRotationY(color);
+  group.userData.facingZ=pieceFacingZ(color);
   group.traverse(obj=>{obj.userData.pieceRoot=group});
   return group;
 }
@@ -1065,7 +1074,7 @@ function animate(){
 }
 function setCameraForOrientation(color,animateCam=true){
   orientation=color;
-  const rect=els.canvasWrap.getBoundingClientRect(),aspect=rect.height?rect.width/rect.height:1.4;const toAz=color==='w'?0:Math.PI,toDist=aspect<.75?17.2:aspect<1.05?15.2:13.2,toPolar=.92;
+  const rect=els.canvasWrap.getBoundingClientRect(),aspect=rect.height?rect.width/rect.height:1.4;const toAz=cameraAzimuthForOrientation(color),toDist=aspect<.75?17.2:aspect<1.05?15.2:13.2,toPolar=.92;
   if(!animateCam||!camera){
     if(camera){camera.position.set(Math.sin(toAz)*toDist*Math.sin(toPolar),.35+toDist*Math.cos(toPolar),Math.cos(toAz)*toDist*Math.sin(toPolar));controls.target.set(0,.35,0)}
     return;
@@ -1568,10 +1577,11 @@ function setupGuestConnection(guestName){
   conn.on('data',msg=>{
     if(!validatePeerMessage(msg))return;
     if(msg.type==='welcome'||msg.type==='state'){
-      const first=!connected;connected=true;pendingMove=false;
+      const first=!connected,previousOwnColor=ownColor;connected=true;pendingMove=false;
       els.createRoomBtn.disabled=false;els.joinRoomBtn.disabled=false;els.reconnectBtn.classList.add('hidden');
       applySnapshot(msg.snapshot,!first);
       if(first){setCameraForOrientation(ownColor,true);SoundFX.play('join');toast(`Você entrou. Joga de ${colorName(ownColor)}.`)}
+      else if(previousOwnColor!==ownColor){setCameraForOrientation(ownColor,true);toast('Revanche aceita. Cores trocadas.')}
       setConnection('ok',`Online · sala ${roomCode}`);
       els.roomHint.textContent='Conectado. Se cair, entre de novo pelo mesmo link para sincronizar.';
     }else if(msg.type==='error'){
