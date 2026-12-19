@@ -363,8 +363,8 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div>
       <button class="btn" type="button" id="corujeta-voz-toggle" aria-pressed="false" title="Gerar áudio somente da próxima resposta">Áudio desligado</button>
       <button class="btn" type="button" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
-    <p class="corujeta-status" id="corujeta-status">Estou de olho no evento.</p>
-    <p class="corujeta-detalhes" id="corujeta-detalhes">Digite ou fale pelo microfone. Eu respondo em texto e só gero áudio quando você pedir explicitamente.</p>
+    <p class="corujeta-status" id="corujeta-status">De olho nos sistemas</p>
+    <p class="corujeta-detalhes" id="corujeta-detalhes">Acompanhando o status geral dos seus sistemas.</p>
     <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações da Corujeta"></div>
     <div class="chat" id="corujeta-chat" style="margin-top:14px"></div>
     <div class="corujeta-composer">
@@ -406,7 +406,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   </div>
   <button class="corujeta-pill" type="button" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel" aria-label="Corujeta, assistente pessoal do painel">
     <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
-    <span><b>Corujeta</b><small id="corujeta-pill-status">De olho no evento</small></span>
+    <span><b>Corujeta</b><small id="corujeta-pill-status">De olho nos sistemas</small></span>
     <span class="corujeta-dot pronta" id="corujeta-dot"></span>
   </button>
 </div>
@@ -616,13 +616,14 @@ function abrirDetalhe(i){
   $("det-abrir").href=s.url;
   $("det-painel").hidden=!s.admin;if(s.admin)$("det-painel").href=s.admin;
   $("detalhe-live").hidden=!s.jobs;
+  atualizarStatusContextualCorujeta(true);
   $("detalhe-contadores").hidden=!(s.contadores&&s.contadores.length);
   aplicarStatus(i);ajustarKpis();
   window.scrollTo(0,0);
   carregarMetricas(s);
   if(s.jobs)atualizarLive();
 }
-$("voltar").addEventListener("click",function(){$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1});
+$("voltar").addEventListener("click",function(){$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;atualizarStatusContextualCorujeta(true)});
 $("det-copiar").addEventListener("click",function(){
   var b=this;if(detalheAtual<0)return;
   navigator.clipboard&&navigator.clipboard.writeText(TODOS[detalheAtual].url);
@@ -689,7 +690,7 @@ function carregarMetricas(s){
 }
 
 /* ---------- Live Fotos ao vivo (somente leitura, chave anon) ---------- */
-var historico=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="";
+var historico=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="",eventosDisponiveis=[];
 function sb(caminho){
   return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
@@ -699,7 +700,8 @@ function sbRpc(nome,corpo){
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
 function carregarEventos(){
-  sb("eventos_live?select=codigo,nome,ativo&order=ativo.desc,codigo.asc").then(function(evs){
+  return sb("eventos_live?select=codigo,nome,ativo&order=ativo.desc,codigo.asc").then(function(evs){
+    eventosDisponiveis=Array.isArray(evs)?evs:[];
     var sel=$("evento");
     sel.innerHTML=(evs||[]).map(function(e){
       return '<option value="'+esc(e.codigo)+'">'+esc(e.nome||e.codigo)+(e.ativo?" · ativo":" · encerrado")+'</option>';
@@ -707,9 +709,10 @@ function carregarEventos(){
     var ativo=(evs||[]).filter(function(e){return e.ativo&&e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
     if(ativo){sel.value=ativo.codigo;codigoAtual=ativo.codigo}
     atualizarLive();
-  }).catch(function(){$("live-status").innerHTML='<span class="warn">Não consegui ler os eventos agora.</span>'});
+    return eventosDisponiveis;
+  }).catch(function(){$("live-status").innerHTML='<span class="warn">Não consegui ler os eventos agora.</span>';return eventosDisponiveis});
 }
-$("evento").addEventListener("change",function(){codigoAtual=this.value;historico=[];fotosBase=null;thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";$("thumbs").innerHTML="";atualizarLive()});
+$("evento").addEventListener("change",function(){codigoAtual=this.value;historico=[];fotosBase=null;thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";$("thumbs").innerHTML="";atualizarStatusContextualCorujeta(true);atualizarLive()});
 
 /* Grade de fotos sem piscar: reaproveita os <img> que já estão na tela
    (mesma foto = mesmo nó, sem recarregar). Só entra foto nova e sai a
@@ -744,7 +747,7 @@ function atualizarLive(){
   var leituraInicio=performance.now();
   $("abrir-evento").href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigo);
   if($("cmd-abrir-evento"))$("cmd-abrir-evento").href=$("abrir-evento").href;
-  Promise.allSettled([
+  return Promise.allSettled([
     sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
     sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
     sbRpc("contar_online_live",{p_codigo:codigo}),
@@ -752,7 +755,7 @@ function atualizarLive(){
   ]).then(function(res){
     if(codigo!==codigoAtual)return;
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
-    if(!ev){$("live-status").innerHTML='<span class="warn">Evento não encontrado no banco.</span>';return}
+    if(!ev){$("live-status").innerHTML='<span class="warn">Evento não encontrado no banco.</span>';atualizarStatusContextualCorujeta(true);return}
     var m=ev.manifesto||{},fotos=m.fotos||[];
     var met=res[1].status==="fulfilled"?(res[1].value||[])[0]:null;
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
@@ -813,7 +816,7 @@ function atualizarLive(){
     alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
   }).catch(function(e){
     registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
-    statusCorujeta("Leitura do evento falhou","erro","Vou tentar de novo na próxima atualização automática.");
+    if(jobsAbertoCorujeta())statusCorujeta("Leitura do evento falhou","erro","Vou tentar de novo na próxima atualização automática.");
   });
 }
 
@@ -826,7 +829,7 @@ var comando={
   inicio:Date.now(),ultimaLeitura:null,latencia:null,evento:null,manifesto:{},
   fotos:[],acessos:null,downloads:null,online:null,pico:null,
   comentariosPendentes:null,comentariosErro:"",alertas:[],
-  registro:[],acoesCorujeta:[],vozProximaResposta:false,assistenteConfig:null,aquecimentoEm:0,assistenteAquecido:false
+  registro:[],acoesCorujeta:[],vozProximaResposta:false,assistenteConfig:null,aquecimentoEm:0,assistenteAquecido:false,confirmacaoPendente:null
 };
 function horaCurta(t){return new Date(t||Date.now()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 function registrar(tipo,texto){
@@ -904,12 +907,43 @@ function statusCorujeta(texto,estado,detalhe){
   if(status)status.textContent=texto;
   if(dot)dot.className="corujeta-dot "+(estado||"pronta");
   if(detalhe&&$("corujeta-detalhes"))$("corujeta-detalhes").textContent=detalhe;
-  comando.acoesCorujeta.unshift({quando:Date.now(),texto:texto,detalhe:detalhe||""});
+  var ultimaAcao=comando.acoesCorujeta[0];
+  if(!ultimaAcao||ultimaAcao.texto!==texto||ultimaAcao.detalhe!==(detalhe||""))
+    comando.acoesCorujeta.unshift({quando:Date.now(),texto:texto,detalhe:detalhe||""});
   comando.acoesCorujeta=comando.acoesCorujeta.slice(0,40);
   var el=$("corujeta-acoes");
   if(el){el.innerHTML=comando.acoesCorujeta.map(function(a){
     return '<div class="corujeta-acao"><time>'+horaCurta(a.quando)+'</time><span><b>'+esc(a.texto)+'</b>'+(a.detalhe?' — '+esc(a.detalhe):"")+'</span></div>';
   }).join("");el.scrollTop=0;}
+}
+/* Status base contextual e honesto: na lista principal (e em qualquer
+   outro sistema) a Corujeta acompanha os sistemas em geral. Ela só diz
+   que está de olho no evento com o Jobs aberto e um evento já
+   selecionado/carregado na Sala/AO VIVO. Voltar para a lista principal
+   restaura o status geral. A assinatura evita que a leitura periódica
+   do evento sobrescreva status transitórios ou duplique o log. */
+var contextoStatusCorujetaAtual="",salaControleRegistrada=false;
+function jobsAbertoCorujeta(){
+  var detalhe=$("detalhe"),live=$("detalhe-live");
+  return detalheAtual>=0&&!!(TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)&&
+    !!detalhe&&!detalhe.hidden&&!!live&&!live.hidden;
+}
+function eventoSelecionadoCorujeta(){
+  if(!jobsAbertoCorujeta()||!comando.evento||!codigoAtual)return null;
+  return comando.evento.codigo===codigoAtual?comando.evento:null;
+}
+function atualizarStatusContextualCorujeta(forcar){
+  var ev=eventoSelecionadoCorujeta(),jobs=jobsAbertoCorujeta();
+  var assinatura=ev?"evento:"+ev.codigo:(jobs?"jobs-sem-evento":"geral");
+  if(!forcar&&assinatura===contextoStatusCorujetaAtual)return;
+  contextoStatusCorujetaAtual=assinatura;
+  if(jobs&&!salaControleRegistrada){
+    salaControleRegistrada=true;
+    registrar("sessao","Sala de controle do Jobs aberta nesta sessão.");
+  }
+  if(ev)statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
+  else if(jobs)statusCorujeta("Abrindo o Jobs…","trabalhando","Carregando o evento selecionado na Sala de controle.");
+  else statusCorujeta("De olho nos sistemas","pronta","Acompanhando o status geral dos seus sistemas.");
 }
 window.addEventListener("error",function(e){registrar("erro","Erro na página: "+(e.message||"desconhecido"))});
 window.addEventListener("unhandledrejection",function(e){registrar("erro","Falha assíncrona: "+String(e.reason&&e.reason.message||e.reason||"desconhecida"))});
@@ -1016,12 +1050,15 @@ function alimentarComando(ev,manifesto,fotos,acessos,downloads,online,pico,laten
   if(antes&&comando.fotos.length<antes)registrar("foto",(antes-comando.fotos.length)+" foto(s) saíram da página, seguindo o Drive. Total: "+fmt(comando.fotos.length)+".");
   conferirComentarios(ev.codigo).then(renderComando);
   renderComando();
+  atualizarStatusContextualCorujeta(false);
 }
 function feedbackComando(texto){var el=$("cmd-feedback");if(el)el.textContent=texto}
 function linkEventoAtual(){return codigoAtual?"https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigoAtual):""}
-async function chamarSincronizacao(dryRun){
-  if(!codigoAtual){feedbackComando("Escolhe um evento primeiro.");return}
-  if(!dryRun&&!confirm("Sincronizar agora o evento "+codigoAtual+"? Isso lê a pasta do Drive e atualiza a página, incluindo remover foto excluída do Drive."))return;
+async function chamarSincronizacao(dryRun,opcoes){
+  opcoes=opcoes||{};
+  if(!codigoAtual){feedbackComando("Escolhe um evento primeiro.");return{ok:false,detalhe:"nenhum evento selecionado"}}
+  if(!dryRun&&!opcoes.confirmado&&!confirm("Sincronizar agora o evento "+codigoAtual+"? Isso lê a pasta do Drive e atualiza a página, incluindo remover foto excluída do Drive."))
+    return{ok:false,cancelado:true,detalhe:"sincronização cancelada"};
   statusCorujeta(dryRun?"Conferindo a sincronização…":"Vou corrigir isso agora","trabalhando",dryRun?"Teste sem gravar: lendo a pasta e comparando com a página.":"Sincronização forçada deste evento, com confirmação sua.");
   feedbackComando(dryRun?"Testando sincronização sem gravar…":"Sincronizando agora…");
   var t0=performance.now();
@@ -1039,16 +1076,21 @@ async function chamarSincronizacao(dryRun){
     registrar("sync",(dryRun?"Teste de sincronização":"Sincronização forçada")+": "+detalhe);
     statusCorujeta("Pronto","pronta",detalhe);
     atualizarLive();
+    return{ok:true,detalhe:detalhe};
   }catch(e){
     feedbackComando("Não consegui sincronizar: "+String(e.message||e));
     registrar("erro","Falha na sincronização: "+String(e.message||e));
     statusCorujeta("Preciso da sua ajuda aqui","erro","A Edge Function não respondeu como esperado: "+String(e.message||e));
+    return{ok:false,detalhe:String(e.message||e)};
   }
 }
 function contextoCorujeta(){
   var info=ultimaFotoInfo();
+  var sistemaAtual=detalheAtual>=0&&TODOS[detalheAtual]?TODOS[detalheAtual]:null;
   return {
     agora:new Date().toISOString(),
+    telaAtual:!sistemaAtual?"lista principal de sistemas":(sistemaAtual.jobs?"Jobs / Live Fotos":"detalhe do sistema"),
+    sistemaAtual:sistemaAtual?{id:sistemaAtual.id,nome:sistemaAtual.nome}:null,
     evento:comando.evento?{codigo:comando.evento.codigo,nome:comando.evento.nome,ativo:comando.evento.ativo}:null,
     metricas:{online:comando.online,pico:comando.pico,acessos:comando.acessos,downloads:comando.downloads,
       fotos:comando.fotos.length,fotosPorMinuto:ritmo("fotos"),acessosPorMinuto:ritmo("acessos"),
@@ -1132,16 +1174,499 @@ function resumoEventoCorujeta(){
     txt+=" (leitura atrasada há "+idadeTexto(Date.now()-comando.ultimaLeitura)+" — confere a conexão)";
   return txt;
 }
+/* ---------- Autonomia da Corujeta na central ----------
+   O chefe pode mandar em texto ou voz e ela executa de verdade na
+   interface: entra nos sistemas, volta para a lista, abre a Sala,
+   seleciona evento e usa as ações seguras da Sala. O texto inteiro é
+   analisado, então um comando pode trazer várias ações e perguntas.
+   Sincronizar gravando e limpar cache pedem confirmação clara no chat
+   antes. Excluir, pagar, mandar mensagem externa ou alterar dados não
+   são executados por aqui. */
+function sistemaAtualCorujeta(){
+  return detalheAtual>=0&&TODOS[detalheAtual]?TODOS[detalheAtual]:null;
+}
+function indiceSistemaCorujeta(id){
+  for(var i=0;i<TODOS.length;i++)if(TODOS[i].id===id)return i;
+  return -1;
+}
+function tituloContextoCorujeta(){
+  if(eventoSelecionadoCorujeta())return "De olho no evento";
+  if(jobsAbertoCorujeta())return "Abrindo o Jobs…";
+  return "De olho nos sistemas";
+}
+function rolarParaCorujeta(el){
+  if(el&&el.scrollIntoView)setTimeout(function(){
+    try{el.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){el.scrollIntoView()}
+  },60);
+}
+function abrirSistemaCorujeta(id){
+  var i=indiceSistemaCorujeta(id);
+  if(i<0)return null;
+  if(detalheAtual!==i||$("detalhe").hidden)abrirDetalhe(i);
+  else rolarParaCorujeta($("detalhe"));
+  return TODOS[i];
+}
+function garantirJobsCorujeta(){
+  var s=abrirSistemaCorujeta("jobs");
+  atualizarStatusContextualCorujeta(false);
+  return s;
+}
+function voltarPrincipalCorujeta(){
+  $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
+  atualizarStatusContextualCorujeta(true);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function atualizarStatusGeralCorujeta(forcarLive){
+  conferirStatus();
+  if(forcarLive||jobsAbertoCorujeta())await atualizarLive();
+}
+function abrirExternoCorujeta(url){
+  if(!url)return false;
+  var a=document.createElement("a");
+  a.href=url;a.target="_blank";a.rel="noopener";
+  document.body.appendChild(a);
+  var antes=Date.now();
+  a.click();a.remove();
+  /* Clique programático em link é a forma mais aceita no celular; se o
+     navegador bloquear, quem chamou mostra o link no chat. */
+  return Date.now()-antes>=0;
+}
+async function copiarTextoCorujeta(texto){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(texto);return true}catch(e){}
+  }
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=texto;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=document.execCommand&&document.execCommand("copy");
+    ta.remove();return !!ok;
+  }catch(e){return false}
+}
+async function copiarLinkEventoCorujeta(){
+  garantirJobsCorujeta();
+  var link=linkEventoAtual();
+  if(!link)return{ok:false,texto:"ainda não há evento selecionado para copiar o link"};
+  var ok=await copiarTextoCorujeta(link);
+  feedbackComando(ok?"Link do evento copiado: "+link:link);
+  registrar("acao",ok?"Link do evento copiado pela Corujeta.":"Link do evento exibido para cópia manual.");
+  return{ok:ok,link:link,texto:ok?"copiei o link do evento":"não consegui copiar automaticamente; o link é "+link};
+}
+function mostrarQrEventoCorujeta(forcarAbrir){
+  garantirJobsCorujeta();
+  var link=linkEventoAtual(),box=$("qr-box"),alvo=$("qr-code");
+  if(!link||!box||!alvo)return{ok:false,texto:"ainda não há evento selecionado para mostrar o QR"};
+  if(forcarAbrir)box.classList.add("aberto");else box.classList.toggle("aberto");
+  $("qr-link").textContent=link;
+  if(box.classList.contains("aberto")){
+    alvo.innerHTML="";
+    if(window.QRCode)new QRCode(alvo,{text:link,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+    else alvo.innerHTML='<p class="note">QR não carregou neste aparelho. Usa o link abaixo.</p>';
+    rolarParaCorujeta(box);
+  }
+  registrar("acao","QR do evento "+(box.classList.contains("aberto")?"mostrado":"ocultado")+" pela Corujeta.");
+  return{ok:true,texto:box.classList.contains("aberto")?"mostrei o QR do evento":"ocultei o QR do evento"};
+}
+function exportarRelatorioCorujeta(){
+  garantirJobsCorujeta();
+  var relatorio={geradoEm:new Date().toISOString(),contexto:contextoCorujeta(),historico:historico,registro:comando.registro};
+  var blob=new Blob([JSON.stringify(relatorio,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="relatorio-live-fotos-"+(codigoAtual||"evento")+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  registrar("acao","Relatório da sessão exportado pela Corujeta.");
+  return a.download;
+}
+function limparCacheCentralCorujeta(){
+  Object.keys(localStorage).filter(function(k){return k.indexOf("central-")===0})
+    .forEach(function(k){localStorage.removeItem(k)});
+  historico=[];fotosBase=null;thumbsAssinatura="";
+  registrar("acao","Cache local da central limpo; login preservado.");
+  atualizarLive();
+}
+function pontuarEventoCorujeta(ev,termo){
+  var nome=normalizarCorujeta(ev.nome||""),codigo=normalizarCorujeta(ev.codigo||"");
+  var alvo=normalizarCorujeta(termo);
+  if(!alvo)return 0;
+  if(alvo===codigo||alvo===nome)return 100;
+  if(codigo.indexOf(alvo)===0||nome.indexOf(alvo)===0)return 85;
+  if(codigo.indexOf(alvo)>=0||nome.indexOf(alvo)>=0)return 75;
+  var tokens=alvo.split(" ").filter(function(x){return x.length>1&&["evento","de","do","da","e"].indexOf(x)<0});
+  if(!tokens.length)return 0;
+  var acertos=tokens.filter(function(x){return nome.indexOf(x)>=0||codigo.indexOf(x)>=0}).length;
+  if(acertos===tokens.length)return 65;
+  return acertos?Math.round(40*acertos/tokens.length):0;
+}
+async function selecionarEventoCorujeta(termo){
+  garantirJobsCorujeta();
+  if(!eventosDisponiveis.length)await carregarEventos();
+  var lista=eventosDisponiveis.slice();
+  if(!lista.length){
+    var sel=$("evento");
+    if(sel)lista=Array.prototype.map.call(sel.options,function(o){
+      return{codigo:o.value,nome:o.textContent.replace(/\s+·\s+(ativo|encerrado)$/,"")};
+    });
+  }
+  if(!lista.length)return{ok:false,texto:"ainda não consegui carregar a lista de eventos"};
+  termo=String(termo||"").trim();
+  if(!termo){
+    return{ok:false,ambiguo:true,texto:"qual evento, chefe? Os que tenho aqui: "+
+      lista.slice(0,8).map(function(e){return e.nome||e.codigo}).join(" · ")};
+  }
+  var ordenados=lista.map(function(e){return{ev:e,pontos:pontuarEventoCorujeta(e,termo)}})
+    .filter(function(x){return x.pontos>0})
+    .sort(function(a,b){return b.pontos-a.pontos});
+  if(!ordenados.length){
+    return{ok:false,texto:"não achei evento parecido com “"+termo+"”. Tenho aqui: "+
+      lista.slice(0,8).map(function(e){return e.nome||e.codigo}).join(" · ")};
+  }
+  if(ordenados.length>1&&ordenados[0].pontos===ordenados[1].pontos){
+    return{ok:false,ambiguo:true,texto:"achei mais de um evento parecido com “"+termo+"”: "+
+      ordenados.slice(0,4).map(function(x){return x.ev.nome||x.ev.codigo}).join(" · ")+". Qual deles?"};
+  }
+  var escolhido=ordenados[0].ev,selEvento=$("evento");
+  if(codigoAtual!==escolhido.codigo){
+    if(selEvento)selEvento.value=escolhido.codigo;
+    codigoAtual=escolhido.codigo;historico=[];fotosBase=null;
+    thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";
+    if($("thumbs"))$("thumbs").innerHTML="";
+    atualizarStatusContextualCorujeta(true);
+  }
+  await atualizarLive();
+  atualizarStatusContextualCorujeta(false);
+  registrar("acao","Evento selecionado pela Corujeta: "+(escolhido.nome||escolhido.codigo)+" ("+escolhido.codigo+").");
+  return{ok:true,evento:escolhido,texto:"selecionei o evento "+(escolhido.nome||escolhido.codigo)};
+}
+var ALIASES_SISTEMAS_CORUJETA={
+  "jobs":["jobs fotografias","jobs fotografia","live fotos","jobs","job"],
+  "sl-presents":["sl presents","slpresents","presents","loja da mae","sl"],
+  "portfolio":["portfolio","pagina de vendas","pagina principal de vendas"],
+  "bugarena":["bugarena","bug arena","quiz de programacao"],
+  "casamento":["casamento ana e pedro","ana e pedro","casamento"],
+  "luciano":["luciano lanches","luciano"],
+  "gustavo":["gustavo massoterapia","massoterapia","gustavo","guga"],
+  "graziela":["graziela nogueira","graziela","grazi"],
+  "dhomem":["d homem","dhomem"],
+  "casa-belmont":["casa belmont","belmont"],
+  "vfit":["vfit store","vfit"],
+  "eleva":["agencia eleva","eleva"],
+  "ch-imports":["ch imports","ch import","imports"],
+  "ana-clara":["ana clara alves","ana clara"],
+  "loft777":["loft 777","loft777","loft"]
+};
+function analisarComandosCorujeta(textoOriginal){
+  var t=normalizarCorujeta(textoOriginal);
+  if(!t)return null;
+  var capacidade=/\b(autonomia|consegue|pode|da pra|dá pra)\b/.test(t)&&
+    /\b(entrar|abre|abrir|fazer por mim|executar|navegar)\b/.test(t)&&
+    /\b(se eu mandar|se eu pedir|tem autonomia|voce consegue|você consegue|consegue fazer|pode fazer por mim)\b/.test(t);
+  if(capacidade)return{tipo:"capacidade",acoes:[]};
+  if(/^(como|de que forma)\b/.test(t)&&/\b(abro|abrir|entro|entrar|faco|faço)\b/.test(t))return null;
+  if(/\bnao\s+(abre|abrir|entra|entrar|volta|voltar|mostra|mostrar|copia|copiar|atualiza|atualizar|testa|testar|sincroniza|sincronizar|exporta|exportar|seleciona|selecionar)\b/.test(t))
+    return{tipo:"negado",acoes:[]};
+
+  var acoes=[];
+  function add(tipo,pos,dados){
+    dados=dados||{};dados.tipo=tipo;dados.pos=pos==null?0:pos;
+    var repetida=acoes.some(function(a){
+      return a.tipo===tipo&&a.sistemaId===dados.sistemaId&&a.termo===dados.termo&&Math.abs(a.pos-dados.pos)<8;
+    });
+    if(!repetida)acoes.push(dados);
+  }
+  function procurar(tipo,regex,dados){
+    var m=t.match(regex);
+    if(m)add(tipo,m.index,dados||{});
+    return m;
+  }
+
+  procurar("voltarPrincipal",/\b(volta|voltar|retorna|retornar|vai|ir|abre|abrir|mostra|mostrar)\b[^]{0,40}\b(pagina principal|lista de sistemas|todos os sistemas|sistemas principais|inicio|lista|principal)\b/);
+  procurar("abrirSala",/\b(abre|abrir|entra|entrar|vai|ir|mostra|mostrar|leva|levar)\b[^]{0,40}\bsala de controle\b/);
+
+  var mEvento=t.match(/\b(seleciona|selecionar|escolhe|escolher|troca|trocar|muda|mudar)\b(?:\s+(?:para|pro|pra|o|a))*\s+evento\b\s*(.*?)(?=\s+e\s+(?:abre|abrir|entra|entrar|mostra|mostrar|copia|copiar|atualiza|atualizar|testa|testar|sincroniza|sincronizar|exporta|exportar|volta|voltar)\b|$)/);
+  if(mEvento)add("selecionarEvento",mEvento.index,{termo:(mEvento[2]||"").replace(/^(para|pro|pra|de|do|da)\s+/,"").trim()});
+  if(!mEvento){
+    var mSelecionarNome=t.match(/\b(seleciona|selecionar|escolhe|escolher|troca|trocar|muda|mudar)\b(?:\s+(?:para|pro|pra|o|a))*\s+(.+?)(?=\s+e\s+(?:abre|abrir|entra|entrar|mostra|mostrar|copia|copiar|atualiza|atualizar|testa|testar|sincroniza|sincronizar|exporta|exportar|volta|voltar)\b|$)/);
+    if(mSelecionarNome&&eventosDisponiveis.some(function(e){return pontuarEventoCorujeta(e,mSelecionarNome[2])>=65}))
+      add("selecionarEvento",mSelecionarNome.index,{termo:mSelecionarNome[2].trim()});
+  }
+  var mAbrirEventoNome=t.match(/\b(abre|abrir|acessa|acessar|entra|entrar)\b(?:\s+(?:a|o))?\s+(?:pagina do evento|evento)\s+(.+?)(?=\s+e\s+(?:mostra|mostrar|copia|copiar|atualiza|atualizar|testa|testar|sincroniza|sincronizar|exporta|exportar|volta|voltar)\b|$)/);
+  if(mAbrirEventoNome&&!/^(selecionado|atual|ao vivo|live fotos?)$/.test(mAbrirEventoNome[2].trim())){
+    add("selecionarEvento",mAbrirEventoNome.index,{termo:mAbrirEventoNome[2].trim()});
+    add("abrirEvento",mAbrirEventoNome.index+1,{});
+  }else{
+    procurar("abrirEvento",/\b(abre|abrir|acessa|acessar|entra|entrar)\b[^]{0,35}\b(pagina do evento|evento selecionado|evento atual|evento)\b/);
+  }
+  procurar("abrirAdminJobs",/\b(abre|abrir|entra|entrar|acessa|acessar)\b[^]{0,45}\b(admin|painel)\b[^]{0,30}\bjobs\b|\b(abre|abrir|entra|entrar|acessa|acessar)\b[^]{0,20}\badmin do jobs\b/);
+  if(!acoes.some(function(a){return a.tipo==="abrirAdminJobs"})&&
+     /\b(abre|abrir|entra|entrar|acessa|acessar)\b[^]{0,25}\b(admin|painel administrativo)\b/.test(t)){
+    if(jobsAbertoCorujeta())add("abrirAdminJobs",t.search(/\b(abre|abrir|entra|entrar|acessa|acessar)\b/),{});
+    else add("ambiguo",t.search(/\b(abre|abrir|entra|entrar|acessa|acessar)\b/),
+      {texto:"abrir o admin de qual sistema, chefe? Se for o do Jobs, me diz “abre admin do Jobs”."});
+  }
+  procurar("mostrarQr",/\b(mostra|mostrar|abre|abrir|gera|gerar|exibe|exibir)\b[^]{0,30}\bqr\b|\bqr code\b/);
+  var mCopiar=t.match(/\b(copia|copiar)\b[^]{0,40}\blink\b/);
+  if(mCopiar)add("copiarLink",mCopiar.index,{termo:/\bevento\b/.test(t.slice(mCopiar.index,mCopiar.index+70))?"evento":""});
+  procurar("testarSync",/\b(testa|testar|confere|conferir|verifica|verificar)\b[^]{0,40}\bsincronizacao\b/);
+  procurar("sincronizar",/\b(sincroniza|sincronizar)\b[^]{0,30}\b(agora|evento|drive|fotos?)?\b|\b(forca|forcar)\b[^]{0,25}\bsincronizacao\b/);
+  procurar("exportarRelatorio",/\b(exporta|exportar|baixa|baixar|gera|gerar)\b[^]{0,35}\brelatorio\b/);
+  procurar("atualizarStatus",/\b(atualiza|atualizar|confere|conferir|verifica|verificar)\b[^]{0,30}\bstatus\b/);
+  procurar("forcarAtualizacao",/\b(forca|forcar)\b[^]{0,30}\b(atualizacao|tudo|metricas|ao vivo|live)\b|\b(atualiza|atualizar|recarrega|recarregar)\b[^]{0,30}\b(tudo|metricas|ao vivo|live fotos?)\b/);
+  if(/^(corujeta\s+)?(atualiza|atualizar|recarrega|recarregar)( ai| agora| por favor)?$/.test(t))
+    add("forcarAtualizacao",0,{});
+  procurar("limparCache",/\b(limpa|limpar|apaga|apagar)\b[^]{0,30}\bcache\b/);
+  procurar("fecharCorujeta",/\b(fecha|fechar|esconde|esconder)\b[^]{0,25}\b(corujeta|chat|conversa)\b/);
+
+  if(/\b(apaga|apagar|exclui|excluir|deleta|deletar|remove|remover)\b/.test(t)&&
+     !acoes.some(function(a){return a.tipo==="limparCache"}))
+    add("sensivelSemAcao",t.search(/\b(apaga|apagar|exclui|excluir|deleta|deletar|remove|remover)\b/),{descricao:"excluir dados"});
+  if(/\b(paga|pagar|pagamento|compra|comprar)\b/.test(t))
+    add("sensivelSemAcao",t.search(/\b(paga|pagar|pagamento|compra|comprar)\b/),{descricao:"pagamento ou compra"});
+  if(/\b(envia|enviar|manda|mandar)\b[^]{0,45}\b(whatsapp|mensagem para|email|e mail|instagram|cliente|jobs)\b/.test(t))
+    add("sensivelSemAcao",t.search(/\b(envia|enviar|manda|mandar)\b/),{descricao:"enviar mensagem externa"});
+  if(/\b(altera|alterar|edita|editar|muda|mudar|troca|trocar)\b[^]{0,40}\b(dados|preco|valor|nome do evento|senha|cadastro)\b/.test(t))
+    add("sensivelSemAcao",t.search(/\b(altera|alterar|edita|editar|muda|mudar|troca|trocar)\b/),{descricao:"alterar dados"});
+
+  /* Abrir sistema pelo nome/alias, só com verbo de navegação antes. */
+  var verbosNavegacao=[];
+  var reVerbo=/\b(abre|abrir|entra|entrar|acessa|acessar|vai|ir|mostra|mostrar|leva|levar)\b/g,vm;
+  while((vm=reVerbo.exec(t))!==null)verbosNavegacao.push(vm.index);
+  TODOS.forEach(function(s){
+    var aliases=(ALIASES_SISTEMAS_CORUJETA[s.id]||[]).concat([normalizarCorujeta(s.nome)]);
+    var melhor=null;
+    aliases.forEach(function(alias){
+      if(!alias)return;
+      var pos=t.indexOf(alias);
+      while(pos>=0){
+        var verboAntes=verbosNavegacao.some(function(v){return pos>v&&pos-v<=55});
+        if(verboAntes&&(!melhor||alias.length>melhor.alias.length))melhor={pos:pos,alias:alias};
+        pos=t.indexOf(alias,pos+alias.length);
+      }
+    });
+    if(melhor)add("abrirSistema",melhor.pos,{sistemaId:s.id});
+  });
+  if(!acoes.length&&/\b(abre|abrir|entra|entrar|acessa|acessar)\b[^]{0,35}\b(sistema|pagina)\b/.test(t))
+    add("ambiguo",t.search(/\b(abre|abrir|entra|entrar|acessa|acessar)\b/),{texto:"qual sistema, chefe? Jobs, SL Presents, Portfólio ou outro da lista?"});
+  if(!acoes.length&&/^(abre|abrir|entra|entrar|mostra|mostrar)( ai| agora| por favor)?$/.test(t))
+    add("ambiguo",0,{texto:"abrir o quê, chefe? Me diz o sistema, a Sala de controle ou o evento."});
+
+  acoes.sort(function(a,b){return a.pos-b.pos});
+  /* Sala/admin/evento já implicam Jobs; não duplicar a entrada. */
+  var primeiraImplicaJobs=acoes.filter(function(a){
+    return["abrirSala","selecionarEvento","abrirAdminJobs","mostrarQr","testarSync","sincronizar","exportarRelatorio"].indexOf(a.tipo)>=0||
+      (a.tipo==="copiarLink"&&a.termo==="evento");
+  }).map(function(a){return a.pos}).sort(function(a,b){return a-b})[0];
+  if(primeiraImplicaJobs!=null)acoes=acoes.filter(function(a){
+    return !(a.tipo==="abrirSistema"&&a.sistemaId==="jobs"&&a.pos>primeiraImplicaJobs);
+  });
+  if(acoes.some(function(a){return a.tipo==="abrirAdminJobs"}))
+    acoes=acoes.filter(function(a){return a.tipo!=="abrirEvento"||a.pos>0&&acoes.some(function(b){return b.tipo==="selecionarEvento"})});
+  if(acoes.some(function(a){return a.tipo==="atualizarStatus"})&&
+     acoes.some(function(a){return a.tipo==="forcarAtualizacao"}))
+    acoes=acoes.filter(function(a){return a.tipo!=="atualizarStatus"});
+
+  return acoes.length?{tipo:"acoes",acoes:acoes,
+    confirmacaoExplicita:/\b(eu confirmo|confirmo|autorizo|autorizado|pode fazer|sim pode)\b/.test(t)}:null;
+}
+function descricaoConfirmacaoCorujeta(acao){
+  if(acao.tipo==="sincronizar")
+    return "sincronizar agora o evento "+(codigoAtual||"selecionado")+
+      ". Isso lê a pasta do Drive, atualiza a página e remove foto excluída do Drive";
+  if(acao.tipo==="limparCache")
+    return "limpar só o cache local desta central neste aparelho. O login continua";
+  return "executar essa ação";
+}
+async function executarUmaAcaoCorujeta(acao){
+  if(acao.tipo==="voltarPrincipal"){
+    voltarPrincipalCorujeta();
+    return"voltei para a página principal, na lista de sistemas";
+  }
+  if(acao.tipo==="abrirSistema"){
+    var s=abrirSistemaCorujeta(acao.sistemaId);
+    if(!s)throw new Error("sistema não encontrado na central");
+    atualizarStatusContextualCorujeta(false);
+    return"entrei em "+s.nome;
+  }
+  if(acao.tipo==="abrirSala"){
+    garantirJobsCorujeta();
+    await atualizarLive();
+    atualizarStatusContextualCorujeta(false);
+    rolarParaCorujeta($("sala-controle"));
+    return"abri a Sala de controle do Jobs";
+  }
+  if(acao.tipo==="selecionarEvento"){
+    var sel=await selecionarEventoCorujeta(acao.termo);
+    if(!sel.ok)return sel;
+    rolarParaCorujeta($("ao-vivo"));
+    return sel.texto;
+  }
+  if(acao.tipo==="atualizarStatus"){
+    statusCorujeta("Atualizando status…","trabalhando","Conferindo os sistemas"+(jobsAbertoCorujeta()?" e relendo o evento":"")+".");
+    await atualizarStatusGeralCorujeta(false);
+    return"atualizei o status";
+  }
+  if(acao.tipo==="forcarAtualizacao"){
+    statusCorujeta("Atualizando tudo…","trabalhando","Forçando a leitura do status"+(codigoAtual?" e do evento selecionado":"")+".");
+    await atualizarStatusGeralCorujeta(true);
+    return"forcei a atualização";
+  }
+  if(acao.tipo==="testarSync"){
+    garantirJobsCorujeta();
+    var teste=await chamarSincronizacao(true);
+    if(!teste.ok)throw new Error(teste.detalhe||"teste de sincronização falhou");
+    return"testei a sincronização sem gravar: "+teste.detalhe;
+  }
+  if(acao.tipo==="sincronizar"){
+    garantirJobsCorujeta();
+    var sync=await chamarSincronizacao(false,{confirmado:true});
+    if(!sync.ok)throw new Error(sync.detalhe||"sincronização falhou");
+    return"sincronizei o evento: "+sync.detalhe;
+  }
+  if(acao.tipo==="copiarLink"){
+    if(acao.termo==="evento"||jobsAbertoCorujeta()){
+      var copia=await copiarLinkEventoCorujeta();
+      if(!copia.ok&&!copia.link)throw new Error(copia.texto);
+      return copia.texto;
+    }
+    var atual=sistemaAtualCorujeta();
+    if(!atual)return{ok:false,ambiguo:true,texto:"copiar o link de qual sistema, chefe? Ou é o link do evento?"};
+    var okSistema=await copiarTextoCorujeta(atual.url);
+    return okSistema?"copiei o link de "+atual.nome:"não consegui copiar automaticamente; o link é "+atual.url;
+  }
+  if(acao.tipo==="mostrarQr"){
+    var qr=mostrarQrEventoCorujeta(true);
+    if(!qr.ok)throw new Error(qr.texto);
+    return qr.texto;
+  }
+  if(acao.tipo==="abrirEvento"){
+    garantirJobsCorujeta();
+    var link=linkEventoAtual();
+    if(!link)throw new Error("ainda não há evento selecionado");
+    abrirExternoCorujeta(link);
+    registrar("acao","Página do evento aberta pela Corujeta.");
+    return"abri a página do evento em outra aba. Se o navegador bloquear, o link é "+link;
+  }
+  if(acao.tipo==="abrirAdminJobs"){
+    garantirJobsCorujeta();
+    var urlAdmin="https://jobs-fotografias.alissonlira.com.br/admin.html";
+    abrirExternoCorujeta(urlAdmin);
+    registrar("acao","Admin do Jobs aberto pela Corujeta.");
+    return"abri o admin do Jobs em outra aba";
+  }
+  if(acao.tipo==="exportarRelatorio"){
+    return"exportei o relatório "+exportarRelatorioCorujeta();
+  }
+  if(acao.tipo==="limparCache"){
+    limparCacheCentralCorujeta();
+    return"limpei o cache local da central e preservei seu login";
+  }
+  if(acao.tipo==="fecharCorujeta"){
+    return{ok:true,fecharPainel:true,texto:"fechando nossa conversa"};
+  }
+  if(acao.tipo==="ambiguo")return{ok:false,ambiguo:true,texto:acao.texto};
+  if(acao.tipo==="sensivelSemAcao"){
+    return{ok:false,sensivel:true,texto:"não executei "+acao.descricao+
+      " por aqui; isso precisa de confirmação explícita e de uma ação segura específica"};
+  }
+  return{ok:false,texto:"não reconheci essa ação"};
+}
+async function executarAcoesCorujeta(acoes,confirmacaoExplicita,prefixo){
+  var feitas=[],fecharPainel=false;
+  iniciarInteracaoAvatarCorujeta("acao");
+  try{
+    for(var i=0;i<acoes.length;i++){
+      var acao=acoes[i];
+      if((acao.tipo==="sincronizar"||acao.tipo==="limparCache")&&!confirmacaoExplicita){
+        if(acao.tipo==="sincronizar")garantirJobsCorujeta();
+        comando.confirmacaoPendente={acao:acao,restantes:acoes.slice(i+1),
+          feitas:feitas.slice(),prefixo:prefixo||"",expira:Date.now()+5*60000};
+        var pergunta=(feitas.length?"Pronto, chefe: "+feitas.join("; ")+". ":"")+
+          "Antes de continuar, confirma: posso "+descricaoConfirmacaoCorujeta(acao)+
+          "? Responde “sim” para executar ou “não” para cancelar.";
+        statusCorujeta("Preciso da sua confirmação","trabalhando",pergunta);
+        return{texto:pergunta,estado:"confirmacao",fecharPainel:fecharPainel};
+      }
+      statusCorujeta("Executando seu comando…","trabalhando","Fazendo na interface, não só respondendo.");
+      try{
+        var resultado=await executarUmaAcaoCorujeta(acao);
+        if(resultado&&typeof resultado==="object"){
+          if(resultado.fecharPainel)fecharPainel=true;
+          if(resultado.ambiguo){
+            var textoAmbiguo=(feitas.length?"Pronto, chefe: "+feitas.join("; ")+". ":"")+resultado.texto;
+            statusCorujeta(tituloContextoCorujeta(),"pronta",textoAmbiguo);
+            return{texto:textoAmbiguo,estado:"ambiguo",fecharPainel:fecharPainel};
+          }
+          feitas.push(resultado.texto);
+        }else feitas.push(String(resultado));
+      }catch(e){
+        feitas.push("não consegui concluir uma parte: "+String(e.message||e));
+      }
+    }
+    var texto=(prefixo?prefixo+" ":"")+"Pronto, chefe: "+feitas.join("; ")+".";
+    atualizarStatusContextualCorujeta(false);
+    statusCorujeta(tituloContextoCorujeta(),"pronta",texto);
+    registrar("acao","Comando executado pela Corujeta: "+feitas.join("; ")+".");
+    return{texto:texto,estado:"pronto",fecharPainel:fecharPainel};
+  }finally{
+    encerrarInteracaoAvatarCorujeta("acao",painelCorujetaAberto()?3000:500);
+  }
+}
+async function executarComandosCorujeta(textoOriginal){
+  var t=normalizarCorujeta(textoOriginal);
+  var pendente=comando.confirmacaoPendente;
+  if(pendente&&Date.now()>pendente.expira){comando.confirmacaoPendente=null;pendente=null}
+  if(pendente){
+    if(/^(sim|confirmo|autorizo|pode|pode sim|isso|manda ver|executa|executar)( por favor)?$/.test(t)){
+      comando.confirmacaoPendente=null;
+      var acoes=[pendente.acao].concat(pendente.restantes||[]);
+      var prefixo=(pendente.feitas&&pendente.feitas.length?
+        "Confirmado. Já tinha feito: "+pendente.feitas.join("; ")+".":"Confirmado.");
+      return executarAcoesCorujeta(acoes,true,prefixo);
+    }
+    if(/^(nao|cancela|cancelar|deixa|deixa pra la|para)( por favor)?$/.test(t)){
+      comando.confirmacaoPendente=null;
+      var cancelado="Cancelado, chefe. Não executei a ação que precisava de confirmação.";
+      statusCorujeta(tituloContextoCorujeta(),"pronta",cancelado);
+      return{texto:cancelado,estado:"cancelado"};
+    }
+    comando.confirmacaoPendente=null;
+    /* Comando novo cancela a confirmação anterior e segue o texto novo. */
+  }
+  var analise=analisarComandosCorujeta(textoOriginal);
+  if(!analise)return null;
+  if(analise.tipo==="capacidade"){
+    var resposta="Tenho sim, chefe. Você manda em texto ou voz e eu executo aqui na central: "+
+      "“entra no Jobs”, “abre SL Presents”, “volta pra lista”, “abre a Sala de controle”, "+
+      "“seleciona o evento…”, “atualiza status”, “testa sincronização”, “copia link do evento”, "+
+      "“mostra QR”, “abre evento”, “abre admin do Jobs” e “exporta relatório”. "+
+      "Sincronizar gravando eu só faço depois da sua confirmação.";
+    statusCorujeta(tituloContextoCorujeta(),"pronta",resposta);
+    return{texto:resposta,estado:"capacidade"};
+  }
+  if(analise.tipo==="negado"){
+    var negado="Entendido, chefe. Não executei nada.";
+    statusCorujeta(tituloContextoCorujeta(),"pronta",negado);
+    return{texto:negado,estado:"cancelado"};
+  }
+  return executarAcoesCorujeta(analise.acoes,analise.confirmacaoExplicita,"");
+}
+function resumoSistemasCorujeta(){
+  var principais=TODOS.filter(function(s){return s.grupo==="principais"});
+  var partes=principais.map(function(s){
+    var i=TODOS.indexOf(s),st=s.desativado?"off":statusAtual[i];
+    return s.nome+" "+(st==="on"?"no ar":st==="off"?"fora do ar":"conferindo");
+  });
+  return "Na lista principal: "+partes.join(" · ")+".";
+}
 function respostaLocalCorujeta(pergunta){
   var t=normalizarCorujeta(pergunta);
   if(!t)return null;
   // Ação ou pergunta complexa: agente/servidor, não chute local.
-  if(/\b(por ?que|como (corrig|corrij|resolv|fac)|analis|explic|detalh|testa|forca|sincroniza agora|corrig|corrij|apaga|exclui|cria|altera|muda|troca)/.test(t))return null;
+  if(/\b(por ?que|como (corrig|corrij|resolv|fac)|analis|explic|detalh|corrig|corrij)/.test(t))return null;
   var ev=comando.evento,info=ultimaFotoInfo();
   var paraSeguidores=/\b(seguidores?|story|stories|galera|pessoal|publico|auditorio)\b/.test(t)||
     /\b(fala|mostra|apresenta|conta)\b[^.]{0,40}\b(aqui|pra|para)\b/.test(t);
   if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( corujeta| corujita)?$/.test(t))
-    return "Fala, chefe! "+resumoEventoCorujeta();
+    return "Fala, chefe! "+(eventoSelecionadoCorujeta()?resumoEventoCorujeta():resumoSistemasCorujeta());
 
   var intencoes=[];
   function add(chave,regex,parte){
@@ -1220,7 +1745,7 @@ function respostaLocalCorujeta(pergunta){
     return corpo.charAt(0).toUpperCase()+corpo.slice(1);
   }
   if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t)){
-    var resumo=resumoEventoCorujeta();
+    var resumo=eventoSelecionadoCorujeta()?resumoEventoCorujeta():resumoSistemasCorujeta();
     return paraSeguidores?"Fala, seguidores do chefe! "+resumo:resumo;
   }
   if(/\bevento\b/.test(t)&&ev)
@@ -1314,16 +1839,34 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
   if(!opcoes.repetir)msgChat(pergunta,"eu");
   aceitoPergunta=true;
   if(opcoes.aoAceitar){try{opcoes.aoAceitar()}catch(e){}}
-  // 1) Comando simples: resposta local, na hora, sem servidor.
+  // 1) Autonomia: comando de navegação/ação executa de verdade na
+  // interface. Se o mesmo texto também traz pergunta simples, a
+  // resposta local entra junto, sem perder nenhuma parte.
+  var acaoExecutada=await executarComandosCorujeta(pergunta);
+  if(acaoExecutada){
+    var extraLocal=null;
+    if(acaoExecutada.estado==="pronto")extraLocal=respostaLocalCorujeta(pergunta);
+    var textoAcao=acaoExecutada.texto+(extraLocal&&acaoExecutada.texto.indexOf(extraLocal)<0?" "+extraLocal:"");
+    msgChat(textoAcao,"assistente-msg");
+    registrar("assistente","Corujeta executou comando na central.");
+    if(gerarAudio)falarCorujeta(textoAcao);
+    if(acaoExecutada.fecharPainel)setTimeout(function(){
+      $("corujeta-panel").hidden=true;
+      $("corujeta-pill").setAttribute("aria-expanded","false");
+      pausarAvatarCorujetaSeParado(0);
+    },900);
+    return true;
+  }
+  // 2) Comando simples: resposta local, na hora, sem servidor.
   var local=respostaLocalCorujeta(pergunta);
   if(local){
     msgChat(local,"assistente-msg");
     registrar("assistente","Corujeta respondeu localmente (sem servidor).");
-    statusCorujeta("Pronto","pronta","Respondi pelos números da sala de controle, sem esperar o servidor.");
+    statusCorujeta(tituloContextoCorujeta(),"pronta","Respondi aqui mesmo, sem esperar o servidor.");
     if(gerarAudio)falarCorujeta(local);
     return true;
   }
-  // 2) Comando complexo: primeiro a ponte para a Corujeta principal
+  // 3) Comando complexo: primeiro a ponte para a Corujeta principal
   // (fila no servidor + hook acorda a principal). Indisponível ou
   // timeout de 40s: fallback para o agente/Spark/Groq, sem travar.
   var espera=msgChat("Corujeta principal trabalhando… 0s","assistente-msg");
@@ -1416,52 +1959,29 @@ async function conferirAssistente(silencioso){
   }catch(e){
     comando.assistenteAquecido=false;
     $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. Status simples eu respondo aqui mesmo.";
-    if(!silencioso)statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
+    if(!silencioso)statusCorujeta(eventoSelecionadoCorujeta()?"Monitorando o evento":"De olho nos sistemas","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
   }
 }
 function ligarComando(){
   if(ligarComandoFeito||!$("sala-controle"))return;
   ligarComandoFeito=true;
   prepararAvatarCorujeta();
-  registrar("sessao","Sala de controle aberta nesta sessão.");
-  statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
+  registrar("sessao","Central aberta nesta sessão.");
+  atualizarStatusContextualCorujeta(true);
   conferirAssistente(true);
-  $("cmd-atualizar").addEventListener("click",function(){
+  $("cmd-atualizar").addEventListener("click",async function(){
     statusCorujeta("Atualizando tudo…","trabalhando","Relendo o evento selecionado e suas métricas.");
-    atualizarLive();
-    setTimeout(function(){statusCorujeta("Pronto","pronta","Atualização forçada concluída.")},900);
+    await atualizarStatusGeralCorujeta(true);
+    statusCorujeta(tituloContextoCorujeta(),"pronta","Atualização forçada concluída.");
   });
   $("cmd-testar-sync").addEventListener("click",function(){chamarSincronizacao(true)});
   $("cmd-forcar-sync").addEventListener("click",function(){chamarSincronizacao(false)});
-  $("cmd-copiar-evento").addEventListener("click",async function(){
-    var link=linkEventoAtual();if(!link)return;
-    try{await navigator.clipboard.writeText(link);feedbackComando("Link do evento copiado: "+link)}
-    catch(e){feedbackComando(link)}
-  });
-  $("cmd-qr").addEventListener("click",function(){
-    var link=linkEventoAtual(),box=$("qr-box"),alvo=$("qr-code");
-    if(!link)return;
-    box.classList.toggle("aberto");$("qr-link").textContent=link;
-    if(box.classList.contains("aberto")){
-      alvo.innerHTML="";
-      if(window.QRCode)new QRCode(alvo,{text:link,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
-      else alvo.innerHTML='<p class="note">QR não carregou neste aparelho. Usa o link abaixo.</p>';
-    }
-  });
-  $("cmd-exportar").addEventListener("click",function(){
-    var relatorio={geradoEm:new Date().toISOString(),contexto:contextoCorujeta(),historico:historico,registro:comando.registro};
-    var blob=new Blob([JSON.stringify(relatorio,null,2)],{type:"application/json"});
-    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-    a.download="relatorio-live-fotos-"+(codigoAtual||"evento")+".json";a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
-    registrar("acao","Relatório da sessão exportado.");
-  });
+  $("cmd-copiar-evento").addEventListener("click",function(){copiarLinkEventoCorujeta()});
+  $("cmd-qr").addEventListener("click",function(){mostrarQrEventoCorujeta(false)});
+  $("cmd-exportar").addEventListener("click",function(){exportarRelatorioCorujeta()});
   $("cmd-limpar-cache").addEventListener("click",function(){
     if(!confirm("Limpar só o cache local desta central neste aparelho? O login continua."))return;
-    Object.keys(localStorage).filter(function(k){return k.indexOf("central-")===0}).forEach(function(k){localStorage.removeItem(k)});
-    historico=[];fotosBase=null;thumbsAssinatura="";
-    registrar("acao","Cache local da central limpo; login preservado.");
-    atualizarLive();
+    limparCacheCentralCorujeta();
   });
   var pill=$("corujeta-pill"),panel=$("corujeta-panel");
   pill.addEventListener("click",function(){
