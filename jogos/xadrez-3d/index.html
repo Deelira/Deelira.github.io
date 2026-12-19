@@ -317,6 +317,30 @@ function legalMoves(state,fromFilter=null){
     return king>=0&&!isAttacked(next.board,king,opp(state.turn));
   });
 }
+function explainIllegalMove(state,from,to){
+  if(from===null||from===undefined||to===null||to===undefined||from===to)return null;
+  const piece=state.board[from];if(!piece)return null;
+  if(legalMoves(state,from).some(m=>m.to===to))return null;
+  const target=state.board[to],name=PIECE_NAMES[piece.t];
+  const dr=rowOf(to)-rowOf(from),df=fileOf(to)-fileOf(from);
+  const aligned=(piece.t==='r'&&(dr===0||df===0))||(piece.t==='b'&&Math.abs(dr)===Math.abs(df))||(piece.t==='q'&&(dr===0||df===0||Math.abs(dr)===Math.abs(df)));
+  if(target&&target.c===piece.c){
+    if(piece.t==='r'&&target.t==='p'&&aligned)return `A Torre não captura o seu próprio peão. No início, ele bloqueia a saída da Torre; mova o peão primeiro para abrir o caminho.`;
+    return `${name} não captura peça da própria cor.`;
+  }
+  if(['r','b','q'].includes(piece.t)){
+    if(!aligned)return piece.t==='r'?'A Torre só anda e captura em linha reta, na mesma linha ou coluna.':piece.t==='b'?'O Bispo só anda e captura nas diagonais.':'A Dama anda em linha reta ou na diagonal.';
+    const stepR=Math.sign(dr),stepF=Math.sign(df);let r=rowOf(from)+stepR,f=fileOf(from)+stepF;
+    while(idx(r,f)!==to){
+      const blocker=state.board[idx(r,f)];
+      if(blocker)return `${name} não atravessa peças: ${PIECE_NAMES[blocker.t]} em ${sqName(idx(r,f))} bloqueia o caminho.`;
+      r+=stepR;f+=stepF;
+    }
+  }
+  if(piece.t==='p'&&target&&target.c!==piece.c)return 'O peão só captura na diagonal, uma casa para a frente.';
+  if(piece.t==='p'&&!target&&df!==0)return 'O peão só anda na diagonal quando captura uma peça adversária.';
+  return 'Esse lance não é legal nesta posição.';
+}
 function moveToSAN(state,move,legal){
   if(move.flags==='k'||move.flags==='q'){
     const base=move.flags==='k'?'O-O':'O-O-O';const next=applyMove(state,move);
@@ -495,7 +519,7 @@ const $=id=>document.getElementById(id);
 const els={};
 ['canvasWrap','loading','loadSpinner','loadTitle','loadText','retryLoad','connDot','connText','turnBanner','tabOnline','tabLocal','onlinePanel','localPanel','myName','colorChoice','createRoomBtn','roomCodeInput','joinRoomBtn','roomBox','roomCodeText','inviteLink','copyLinkBtn','shareLinkBtn','roomHint','reconnectBtn','whiteName','blackName','startLocalBtn','requestBox','requestText','acceptRequestBtn','declineRequestBtn','statusMain','statusSub','capWhiteLabel','capBlackLabel','capByWhite','capByBlack','materialText','newGameBtn','undoBtn','flipBtn','recenterBtn','rematchBtn','autoRotate','soundToggle','soundBtn','history','fenText','promoModal','promoCancel','toast'].forEach(id=>els[id]=$(id));
 
-let THREE=null,OrbitControls=null,scene=null,camera=null,renderer=null,controls=null,raycaster=null;
+let THREE=null,OrbitControls=null,mergeGeometries=null,scene=null,camera=null,renderer=null,controls=null,raycaster=null;
 let boardGroup=null,highlightGroup=null,pieceLayer=null;
 let squareMeshes=[],pieceObjects=[],animations=[],dust=null;
 let game=new ChessGame();
@@ -509,7 +533,7 @@ const GLYPHS={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'
 
 function toast(text,ms=3200){els.toast.textContent=text;els.toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>els.toast.classList.remove('show'),ms)}
 function setConnection(state,text){els.connDot.className='dot '+(state||'');els.connText.textContent=text}
-function squareToPos(square){const i=typeof square==='string'?parseSq(square):square;return new THREE.Vector3(fileOf(i)-3.5,0.12,3.5-rowOf(i))}
+function squareToPos(square){const i=typeof square==='string'?parseSq(square):square;return new THREE.Vector3(fileOf(i)-3.5,0.12,rowOf(i)-3.5)}
 function colorName(c){return c==='w'?'brancas':'pretas'}
 function playerLabel(c){return `${names[c]} (${colorName(c)})`}
 
@@ -566,209 +590,369 @@ const SoundFX={
 window.addEventListener('pointerdown',()=>SoundFX.unlock(),{passive:true});
 window.addEventListener('touchend',()=>SoundFX.unlock(),{passive:true});
 
-/* ---------- Materiais e modelagem das peças ---------- */
+/* ---------- Materiais e modelagem das peças ----------
+   Silhueta clássica de peça de tabuleiro, mas como personagem real:
+   anatomia, rosto, roupa/armadura e materiais premium. Frente = -Z. */
+const materialCache=new Map(),geometryCache=new Map();
+function cachedGeometry(key,create){
+  if(!geometryCache.has(key))geometryCache.set(key,create());
+  return geometryCache.get(key);
+}
+const sphereGeo=r=>cachedGeometry(`s${r}`,()=>new THREE.SphereGeometry(r,28,20));
+const cylinderGeo=(rt,rb,h,seg=28)=>cachedGeometry(`c${rt},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(rt,rb,h,seg));
+const coneGeo=(r,h,seg=24)=>cachedGeometry(`cone${r},${h},${seg}`,()=>new THREE.ConeGeometry(r,h,seg));
+const boxGeo=(w,h,d)=>cachedGeometry(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d));
+const torusGeo=(r,t,arc=Math.PI*2)=>cachedGeometry(`t${r},${t},${arc}`,()=>new THREE.TorusGeometry(r,t,10,40,arc));
+const capsuleGeo=(r,len)=>cachedGeometry(`cap${r},${len}`,()=>new THREE.CapsuleGeometry(r,len,6,16));
+
 function makeMaterials(color){
+  if(materialCache.has(color))return materialCache.get(color);
   const white=color==='w';
-  const std=(c,roughness=.42,metalness=.08,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness,metalness,...extra});
-  return{
-    main:std(white?0xe9dcbf:0x1b1722,white?.34:.3,white?.06:.28),
-    mainDark:std(white?0xcbb98f:0x0e0c13,.42,.18),
-    cloth:std(white?0x6d1f2c:0x35184f,.62,.02),
-    cloth2:std(white?0x8a2c3a:0x5b1f2d,.58,.02),
-    gold:std(0xc9a227,.24,.85),
-    goldSoft:std(0xe6c766,.3,.72),
-    steel:std(white?0xb9c0c9:0x707987,.28,.9),
-    skin:std(white?0xc99b76:0x9a6a45,.55,.02),
-    hair:std(white?0x5a4230:0x100d12,.68,.02),
-    jewel:std(white?0x7c1d2e:0x2e7d6b,.18,.15,{emissive:white?0x2a050c:0x052a22,emissiveIntensity:.55}),
-    dark:std(0x09080c,.5,.2),
-    eye:std(0x09080c,.2,.1,{emissive:0x1a0d02,emissiveIntensity:.4}),
-    stone:std(white?0xd8c9a8:0x2a2432,.58,.05)
+  const std=(c,roughness=.42,metalness=.06,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness,metalness,...extra});
+  const mats={
+    main:std(white?0xe9dcc0:0x1d1824,white?.32:.28,white?.04:.3),
+    mainDark:std(white?0xc9b489:0x100d16,.4,.18),
+    cloth:std(white?0x5f1d2b:0x2d1747,.68,.01),
+    cloth2:std(white?0x7e2838:0x551f2e,.62,.01),
+    clothDeep:std(white?0x3d1420:0x180d2a,.74,.01),
+    gold:std(0xc9a227,.22,.88),
+    goldSoft:std(0xe8cb72,.28,.76),
+    steel:std(white?0xb8bfc9:0x7d8593,.24,.92),
+    steelDark:std(white?0x7f8794:0x454c59,.34,.88),
+    leather:std(white?0x5a3822:0x2b1a12,.66,.01),
+    skin:std(white?0xc4936d:0x96613e,.52,.01),
+    skinShadow:std(white?0xa97852:0x7c4d30,.58,.01),
+    hair:std(white?0x4b3423:0x0d0a10,.66,.01),
+    mane:std(white?0x2e2119:0x07060a,.72,.01),
+    jewel:std(white?0x7c1d2e:0x1f7a68,.16,.18,{emissive:white?0x2a050c:0x042a22,emissiveIntensity:.5}),
+    dark:std(0x09080c,.48,.18),
+    eye:std(0x120b08,.16,.08,{emissive:0x160a03,emissiveIntensity:.35}),
+    stone:std(white?0xd6c5a2:0x2b2434,.56,.05),
+    stoneDark:std(white?0xb49f78:0x1b1624,.62,.05),
+    window:new THREE.MeshStandardMaterial({color:0xffc766,emissive:0xff9d2e,emissiveIntensity:1.35,roughness:.3})
   };
+  materialCache.set(color,mats);
+  return mats;
 }
 function addMesh(parent,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
-  const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);
   mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
+function ellipsoid(parent,mat,x,y,z,rx,ry,rz,rotX=0,rotY=0,rotZ=0){
+  return addMesh(parent,sphereGeo(1),mat,x,y,z,rotX,rotY,rotZ,rx,ry,rz);
+}
+function limb(parent,mat,a,b,radius){
+  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b);
+  const dir=end.clone().sub(start),len=Math.max(.01,dir.length());
+  const mesh=new THREE.Mesh(capsuleGeo(radius,Math.max(.01,len-radius*.6)),mat);
+  mesh.position.copy(start).add(end).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function lathe(parent,mat,profile,x=0,y=0,z=0,sx=1,sz=1,segments=42){
+  const key=`lathe${profile.flat().join(',')},${segments}`;
+  const geo=cachedGeometry(key,()=>new THREE.LatheGeometry(profile.map(([px,py])=>new THREE.Vector2(px,py)),segments));
+  return addMesh(parent,geo,mat,x,y,z,0,0,0,sx,1,sz);
+}
 function addBase(g,m,radius=.34){
-  addMesh(g,new THREE.CylinderGeometry(radius,radius+.045,.1,36),m.mainDark,0,.05,0);
-  addMesh(g,new THREE.TorusGeometry(radius-.015,.022,10,40),m.gold,0,.105,0,Math.PI/2);
-  addMesh(g,new THREE.CylinderGeometry(radius-.07,radius-.025,.09,36),m.main,0,.145,0);
-}
-function addHead(g,m,y=.82,r=.155,skin=true){
-  addMesh(g,new THREE.SphereGeometry(r,28,20),skin?m.skin:m.main,0,y,0,0,0,0,.92,1.08,.96);
-  addMesh(g,new THREE.SphereGeometry(.025,12,8),m.eye,-.055,y+.025,-r*.9);
-  addMesh(g,new THREE.SphereGeometry(.025,12,8),m.eye,.055,y+.025,-r*.9);
-  addMesh(g,new THREE.ConeGeometry(.028,.09,12),m.skin,0,y-.025,-r-0.015,-Math.PI/2.25);
-}
-function addArm(g,m,side,y=.58,angle=.75,length=.34,mat=null){
-  const arm=addMesh(g,new THREE.CylinderGeometry(.052,.062,length,14),mat||m.cloth,side*.22,y,-.02,0,0,side*angle);
-  addMesh(g,new THREE.SphereGeometry(.055,14,10),m.skin,side*(.22+Math.sin(angle)*length*.48),y-Math.cos(angle)*length*.48,-.04);
-  return arm;
+  lathe(g,m.mainDark,[[0,0],[radius,0],[radius,.045],[radius-.035,.075],[radius-.08,.11],[radius-.055,.15],[radius-.115,.19],[0,.19]]);
+  addMesh(g,torusGeo(radius-.032,.014),m.gold,0,.078,0,Math.PI/2);
+  addMesh(g,torusGeo(radius-.105,.011),m.goldSoft,0,.172,0,Math.PI/2);
 }
 function addCross(g,m,x,y,z,scale=1,mat=null){
-  const matUse=mat||m.gold;
-  addMesh(g,new THREE.BoxGeometry(.035*scale,.2*scale,.035*scale),matUse,x,y,z);
-  addMesh(g,new THREE.BoxGeometry(.13*scale,.035*scale,.035*scale),matUse,x,y+.035*scale,z);
+  const use=mat||m.gold;
+  addMesh(g,boxGeo(.034*scale,.2*scale,.034*scale),use,x,y,z);
+  addMesh(g,boxGeo(.13*scale,.034*scale,.034*scale),use,x,y+.035*scale,z);
 }
-function addCrown(g,m,y=1.02,radius=.18,points=6,tall=.16){
-  addMesh(g,new THREE.CylinderGeometry(radius,radius*.92,.11,28,1,true),m.gold,0,y,0);
-  addMesh(g,new THREE.TorusGeometry(radius,.018,8,32),m.goldSoft,0,y-.055,0,Math.PI/2);
+function addFace(g,m,y,z=-.015,scale=1,beard=0){
+  const s=scale;
+  ellipsoid(g,m.skin,0,y,z,.145*s,.178*s,.15*s);                 // crânio/rosto
+  ellipsoid(g,m.skin,0,y-.105*s,z-.022*s,.105*s,.095*s,.108*s); // mandíbula/queixo
+  ellipsoid(g,m.skinShadow,-.082*s,y-.045*s,z-.104*s,.052*s,.044*s,.04*s);
+  ellipsoid(g,m.skinShadow,.082*s,y-.045*s,z-.104*s,.052*s,.044*s,.04*s);
+  ellipsoid(g,m.skin,0,y-.018*s,z-.148*s,.027*s,.062*s,.038*s,.16); // nariz
+  ellipsoid(g,m.skinShadow,0,y-.072*s,z-.158*s,.034*s,.024*s,.026*s);
+  for(const side of[-1,1]){
+    ellipsoid(g,m.eye,side*.058*s,y+.035*s,z-.139*s,.027*s,.016*s,.012*s); // olhos amendoados
+    limb(g,m.hair,[side*.026*s,y+.074*s,z-.142*s],[side*.09*s,y+.066*s,z-.132*s],.011*s); // sobrancelhas
+    ellipsoid(g,m.skin,side*.146*s,y-.005*s,z+.005*s,.026*s,.052*s,.038*s); // orelhas
+  }
+  const mouth=addMesh(g,torusGeo(.04*s,.007*s,Math.PI),m.skinShadow,0,y-.116*s,z-.138*s,0,0,Math.PI);
+  mouth.scale.y=.52;
+  ellipsoid(g,m.hair,0,y+.062*s,z+.04*s,.154*s,.158*s,.152*s); // cabelo atrás/topo, sem cobrir o rosto
+  if(beard>0){
+    ellipsoid(g,m.hair,0,y-.19*s,z-.062*s,.112*s,.17*s*beard,.092*s,.08);
+    limb(g,m.hair,[-.012*s,y-.096*s,z-.15*s],[-.075*s,y-.112*s,z-.128*s],.017*s);
+    limb(g,m.hair,[.012*s,y-.096*s,z-.15*s],[.075*s,y-.112*s,z-.128*s],.017*s);
+  }
+}
+function addArm(g,m,side,shoulderY,hand,sleeveMat=null,pauldron=false){
+  const shoulder=[side*.205,shoulderY,-.015],elbow=[side*.315,shoulderY-.21,-.075];
+  if(pauldron)ellipsoid(g,m.steel,side*.225,shoulderY+.015,-.015,.105,.085,.105);
+  limb(g,sleeveMat||m.cloth,shoulder,elbow,.066);
+  limb(g,m.skin,elbow,hand,.047);
+  ellipsoid(g,m.skin,hand[0],hand[1],hand[2],.046,.058,.046);
+}
+function addCloak(g,m,y=.78,height=.72,radius=.31){
+  const geo=cachedGeometry(`cloak${radius},${height}`,()=>new THREE.CylinderGeometry(radius*.62,radius,height,36,1,true,-Math.PI*.39,Math.PI*.78));
+  const cloak=addMesh(g,geo,m.clothDeep,0,y,.035,0,0,0,1,1,.9);
+  cloak.material=m.clothDeep;return cloak;
+}
+function addCrown(g,m,y=1.42,radius=.19,points=6,tall=.17,arches=false){
+  addMesh(g,cylinderGeo(radius,radius*.94,.115,32),m.gold,0,y,0);
+  addMesh(g,torusGeo(radius,.017),m.goldSoft,0,y-.058,0,Math.PI/2);
+  addMesh(g,torusGeo(radius*.96,.013),m.goldSoft,0,y+.058,0,Math.PI/2);
   for(let i=0;i<points;i++){
     const a=i/points*Math.PI*2,x=Math.sin(a)*radius,z=Math.cos(a)*radius;
-    addMesh(g,new THREE.ConeGeometry(.045,tall,4),m.gold,x,y+.08+tall/2,z,0,a,0);
-    addMesh(g,new THREE.SphereGeometry(.026,12,8),i%2?m.jewel:m.goldSoft,x,y+.1+tall,z);
+    addMesh(g,coneGeo(.042,tall,4),m.gold,x,y+.075+tall/2,z,0,a,0);
+    ellipsoid(g,i%2?m.jewel:m.goldSoft,x,y+.095+tall,z,.025,.025,.025);
+  }
+  if(arches){
+    for(const ry of[0,Math.PI/2]){
+      const arch=addMesh(g,torusGeo(radius*.92,.016,Math.PI),m.gold,0,y+.055,0,0,ry,0);
+      arch.scale.y=1.18;
+    }
+    ellipsoid(g,m.jewel,0,y+.28,0,.042,.042,.042);
   }
 }
+
 function buildPawn(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.3);
-  addMesh(g,new THREE.CylinderGeometry(.13,.2,.34,24),m.cloth,0,.34,0);
-  addMesh(g,new THREE.CylinderGeometry(.19,.16,.3,24),m.steel,0,.58,0,0,0,0,1,1,.78);
-  addMesh(g,new THREE.TorusGeometry(.17,.018,8,28),m.gold,0,.43,0,Math.PI/2);
-  addHead(g,m,.82,.135);
-  const helmet=addMesh(g,new THREE.SphereGeometry(.165,24,14,0,Math.PI*2,0,Math.PI*.58),m.steel,0,.86,0);
-  helmet.scale.set(1,.82,1);
-  addMesh(g,new THREE.BoxGeometry(.035,.16,.025),m.steel,0,.78,-.145);
-  addMesh(g,new THREE.BoxGeometry(.035,.18,.22),m.cloth2,0,1.0,.02,-.18);
-  addArm(g,m,-1,.6,.55,.3,m.steel);addArm(g,m,1,.6,.9,.32,m.steel);
-  // Escudo frontal com brasão.
-  addMesh(g,new THREE.BoxGeometry(.3,.42,.055),m.cloth,-.2,.48,-.2,.04,.12,0);
-  addMesh(g,new THREE.BoxGeometry(.34,.045,.065),m.gold,-.2,.69,-.205,.04,.12,0);
-  addMesh(g,new THREE.SphereGeometry(.065,16,12),m.gold,-.2,.5,-.245);
-  addCross(g,m,-.2,.5,-.255,.72,m.goldSoft);
-  // Lança.
-  addMesh(g,new THREE.CylinderGeometry(.018,.022,.92,10),m.hair,.27,.62,-.05,0,0,-.06);
-  addMesh(g,new THREE.ConeGeometry(.045,.18,12),m.steel,.245,1.16,-.05,0,0,-.06);
-  g.scale.setScalar(.86);return g;
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.305);
+  // Pernas/botas sob a túnica e torso de soldado.
+  for(const side of[-1,1]){
+    limb(g,m.leather,[side*.09,.34,.01],[side*.1,.17,-.015],.052);
+    addMesh(g,boxGeo(.11,.055,.2),m.leather,side*.1,.155,-.055);
+  }
+  lathe(g,m.cloth,[[0,.2],[.24,.2],[.205,.38],[.155,.58],[.17,.72],[0,.74]],0,0,0,1,.86);
+  ellipsoid(g,m.steel,0,.68,-.035,.205,.24,.17);                    // couraça
+  addMesh(g,torusGeo(.175,.017),m.gold,0,.47,0,Math.PI/2,0,0,1,.86,1);
+  addMesh(g,boxGeo(.055,.3,.025),m.goldSoft,0,.68,-.19,.06);       // faixa da couraça
+  addArm(g,m,-1,.78,[-.27,.48,-.2],m.steel,true);
+  addArm(g,m,1,.78,[.28,.58,-.09],m.steel,true);
+  addFace(g,m,.98,-.01,.88);
+  // Elmo morion: copa, aba levantada e crista.
+  ellipsoid(g,m.steel,0,1.075,.018,.165,.145,.165);
+  addMesh(g,cylinderGeo(.225,.24,.035,36),m.steel,0,1.015,0,.08,0,0,1,1,.94);
+  addMesh(g,boxGeo(.035,.13,.3),m.cloth2,0,1.19,.01,-.12);
+  addMesh(g,boxGeo(.03,.15,.025),m.steel,0,.94,-.145);
+  // Escudo heráldico em forma de gota, não uma placa retangular.
+  const shieldShape=new THREE.Shape();
+  shieldShape.moveTo(-.16,.22);shieldShape.lineTo(.16,.22);shieldShape.bezierCurveTo(.17,.02,.11,-.16,0,-.27);shieldShape.bezierCurveTo(-.11,-.16,-.17,.02,-.16,.22);
+  const shieldGeo=cachedGeometry('shield',()=>new THREE.ExtrudeGeometry(shieldShape,{depth:.04,bevelEnabled:true,bevelThickness:.018,bevelSize:.016,bevelSegments:3,curveSegments:16}));
+  addMesh(g,shieldGeo,m.cloth2,-.28,.5,-.245,.03,.16,0);
+  addMesh(g,boxGeo(.3,.04,.025),m.gold,-.28,.695,-.275,.03,.16,0);
+  addCross(g,m,-.28,.5,-.292,.82,m.goldSoft);
+  // Lança longa com ponta de aço.
+  limb(g,m.leather,[.29,.2,-.09],[.265,1.28,-.09],.018);
+  addMesh(g,coneGeo(.045,.2,16),m.steel,.262,1.4,-.09,0,0,.023);
+  g.scale.setScalar(.88);return g;
 }
+
 function buildRook(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.36);
-  addMesh(g,new THREE.CylinderGeometry(.27,.32,.68,28),m.stone,0,.52,0);
-  addMesh(g,new THREE.TorusGeometry(.285,.025,10,36),m.mainDark,0,.25,0,Math.PI/2);
-  addMesh(g,new THREE.TorusGeometry(.275,.02,10,36),m.gold,0,.79,0,Math.PI/2);
-  addMesh(g,new THREE.CylinderGeometry(.335,.3,.17,28),m.main,0,.93,0);
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;addMesh(g,new THREE.BoxGeometry(.13,.18,.11),m.main,Math.sin(a)*.29,1.09,Math.cos(a)*.29,0,a,0)}
-  addMesh(g,new THREE.CylinderGeometry(.19,.19,.035,28),m.dark,0,1.025,0);
-  // Porta em arco, janelas acesas e estandarte.
-  addMesh(g,new THREE.BoxGeometry(.17,.3,.035),m.dark,0,.37,-.305);
-  addMesh(g,new THREE.CylinderGeometry(.085,.085,.035,20,1,false,0,Math.PI),m.dark,0,.52,-.305,Math.PI/2,0,Math.PI/2);
-  addMesh(g,new THREE.BoxGeometry(.2,.035,.045),m.gold,0,.24,-.31);
-  const winMat=new THREE.MeshStandardMaterial({color:0xffc766,emissive:0xff9d2e,emissiveIntensity:1.4,roughness:.3});
-  addMesh(g,new THREE.BoxGeometry(.055,.11,.025),winMat,-.14,.68,-.275,0,-.45,0);
-  addMesh(g,new THREE.BoxGeometry(.055,.11,.025),winMat,.14,.68,-.275,0,.45,0);
-  addMesh(g,new THREE.CylinderGeometry(.012,.012,.48,8),m.gold,0,1.28,0);
-  addMesh(g,new THREE.BoxGeometry(.24,.15,.018),m.cloth2,.125,1.4,0,0,0,-.04);
-  addCross(g,m,.125,1.4,-.016,.55,m.goldSoft);
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.365);
+  lathe(g,m.stone,[[0,.16],[.325,.16],[.305,.34],[.278,.72],[.29,.88],[.345,.94],[.345,1.04],[0,1.04]],0,0,0,1,1,40);
+  for(const [y,r] of [[.34,.31],[.58,.292],[.82,.288]])addMesh(g,torusGeo(r,.016),m.stoneDark,0,y,0,Math.PI/2);
+  addMesh(g,torusGeo(.337,.018),m.gold,0,.965,0,Math.PI/2);
+  // Ameias clássicas da torre.
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    addMesh(g,boxGeo(.145,.19,.115),m.stone,Math.sin(a)*.285,1.13,Math.cos(a)*.285,0,a,0);
+    addMesh(g,boxGeo(.16,.035,.13),m.stoneDark,Math.sin(a)*.285,1.235,Math.cos(a)*.285,0,a,0);
+  }
+  addMesh(g,cylinderGeo(.205,.205,.035,36),m.dark,0,1.045,0);
+  // Porta em arco com moldura e ferragens.
+  const doorShape=new THREE.Shape();
+  doorShape.moveTo(-.095,0);doorShape.lineTo(-.095,.2);doorShape.absarc(0,.2,.095,Math.PI,0,true);doorShape.lineTo(.095,0);doorShape.lineTo(-.095,0);
+  const doorGeo=cachedGeometry('rook-door',()=>new THREE.ExtrudeGeometry(doorShape,{depth:.025,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:20}));
+  addMesh(g,doorGeo,m.leather,0,.2,-.318);
+  addMesh(g,boxGeo(.225,.032,.035),m.gold,0,.205,-.325);
+  ellipsoid(g,m.gold,.055,.36,-.345,.022,.022,.018);
+  // Seteiras/janelas acesas ao redor.
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2+.2,x=Math.sin(a)*.292,z=Math.cos(a)*.292;
+    addMesh(g,boxGeo(.045,.13,.022),i%2?m.window:m.dark,x,.68,z,0,a,0);
+  }
+  // Estandarte ondulado.
+  limb(g,m.gold,[0,1.02,0],[0,1.48,0],.013);
+  const flagGeo=new THREE.PlaneGeometry(.3,.18,10,3),pos=flagGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,Math.sin((x+.15)*18)*.018)}
+  flagGeo.computeVertexNormals();
+  const flagMat=m.cloth2.clone();flagMat.side=THREE.DoubleSide;
+  addMesh(g,flagGeo,flagMat,.16,1.39,0,0,0,-.03);
+  addCross(g,m,.16,1.39,-.026,.58,m.goldSoft);
+  ellipsoid(g,m.gold,0,1.5,0,.028,.028,.028);
   g.scale.setScalar(.96);return g;
 }
+
+let knightGeometryCache=null;
+function knightGeometry(){
+  if(knightGeometryCache)return knightGeometryCache;
+  // Perfil escultural clássico: x = frente, y = altura. Focinho longo e
+  // afunilado, testa inclinada, mandíbula marcada e pescoço arqueado.
+  const s=new THREE.Shape();
+  s.moveTo(-.39,.1);
+  s.bezierCurveTo(-.43,.48,-.36,.9,-.14,1.22);       // nuca/crista
+  s.quadraticCurveTo(-.04,1.37,.1,1.35);             // topo da cabeça
+  s.bezierCurveTo(.2,1.2,.38,1.02,.56,.9);           // testa e chanfro longo
+  s.quadraticCurveTo(.69,.83,.74,.76);               // nariz, sem focinho de porco
+  s.quadraticCurveTo(.72,.66,.59,.63);               // boca/queixo
+  s.bezierCurveTo(.43,.59,.3,.56,.2,.45);            // mandíbula e garganta
+  s.bezierCurveTo(.29,.31,.31,.19,.27,.1);           // peito
+  s.quadraticCurveTo(-.05,.055,-.39,.1);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelThickness:.065,bevelSize:.05,bevelSegments:6,curveSegments:24});
+  geo.translate(0,0,-.1);
+  geo.rotateY(Math.PI/2); // frente do perfil (+X) vira -Z no tabuleiro
+  geo.computeVertexNormals();
+  knightGeometryCache=geo;return geo;
+}
 function buildKnight(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.35);
-  // Peito musculoso e pescoço arqueado de cavalo guerreiro.
-  addMesh(g,new THREE.SphereGeometry(.29,28,20),m.main,0,.42,.08,0,0,0,1.05,1.05,1.12);
-  addMesh(g,new THREE.CylinderGeometry(.17,.25,.62,24),m.main,0,.68,.02,.48,0,0,1,1,.88);
-  addMesh(g,new THREE.SphereGeometry(.23,24,18),m.main,0,.82,-.1,0,0,0,.92,1.05,1.05);
-  // Armadura no peito e medalhão.
-  addMesh(g,new THREE.SphereGeometry(.27,24,16),m.steel,0,.47,-.13,0,0,0,.92,.95,.58);
-  addMesh(g,new THREE.TorusGeometry(.105,.018,8,28),m.gold,0,.5,-.315);
-  addMesh(g,new THREE.SphereGeometry(.045,14,10),m.jewel,0,.5,-.335);
-  // Cabeça, focinho forte, mandíbula e narinas.
-  const head=new THREE.Group();head.position.set(0,1.02,-.18);head.rotation.x=.22;g.add(head);
-  addMesh(head,new THREE.SphereGeometry(.19,28,20),m.main,0,0,0,0,0,0,.82,1.02,1.18);
-  addMesh(head,new THREE.CylinderGeometry(.105,.155,.38,20),m.main,0,-.09,-.25,Math.PI/2.12,0,0,1,1,.9);
-  addMesh(head,new THREE.BoxGeometry(.17,.09,.3),m.mainDark,0,-.2,-.22,.12,0,0);
-  addMesh(head,new THREE.SphereGeometry(.032,12,8),m.dark,-.055,-.1,-.43);
-  addMesh(head,new THREE.SphereGeometry(.032,12,8),m.dark,.055,-.1,-.43);
-  addMesh(head,new THREE.SphereGeometry(.032,12,8),m.eye,-.135,.055,-.12);
-  addMesh(head,new THREE.SphereGeometry(.032,12,8),m.eye,.135,.055,-.12);
-  addMesh(head,new THREE.ConeGeometry(.055,.22,12),m.main,-.1,.24,.05,-.18,0,.16);
-  addMesh(head,new THREE.ConeGeometry(.055,.22,12),m.main,.1,.24,.05,-.18,0,-.16);
-  addMesh(head,new THREE.ConeGeometry(.032,.13,10),m.cloth2,-.1,.24,.035,-.18,0,.16);
-  addMesh(head,new THREE.ConeGeometry(.032,.13,10),m.cloth2,.1,.24,.035,-.18,0,-.16);
-  // Crina escura em lâminas ao longo do pescoço.
-  for(let i=0;i<7;i++){
-    const t=i/6,y=1.12-t*.58,z=.02+t*.24;
-    addMesh(g,new THREE.ConeGeometry(.075,.3-t*.06,5),m.hair,0,y,z,.55,0,0,.55,1,1.35);
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.355);
+  const bust=addMesh(g,knightGeometry(),m.main,0,.14,.1);
+  bust.scale.set(1,.94,.92);
+  // Volume lateral: bochechas, mandíbula e pescoço musculoso.
+  for(const side of[-1,1]){
+    ellipsoid(g,m.main,side*.145,.82,-.13,.085,.17,.2,.18,side*.12,0);
+    ellipsoid(g,m.mainDark,side*.13,.58,-.02,.1,.24,.19,.28,0,side*.08);
+    ellipsoid(g,m.eye,side*.178,1.08,-.2,.026,.038,.052,0,side*.35,side*.12); // olho lateral amendoado
+    limb(g,m.mainDark,[side*.16,1.16,-.27],[side*.175,1.13,-.13],.02);       // sobrancelha/órbita
+    ellipsoid(g,m.dark,side*.078,.73,-.53,.027,.019,.042,.25,side*.55,0);     // narina lateral
+    const ear=addMesh(g,coneGeo(.058,.27,18),m.main,side*.105,1.43,.035,.22,0,side*-.14,.72,1,.52);
+    ear.castShadow=true;
+    addMesh(g,coneGeo(.034,.18,14),m.cloth2,side*.105,1.42,.018,.22,0,side*-.14,.55,1,.35);
+    // Rédea lateral do bridão até o peito.
+    limb(g,m.leather,[side*.17,.76,-.42],[side*.19,.42,-.18],.013);
+    addMesh(g,torusGeo(.045,.01),m.gold,side*.18,.74,-.43,0,Math.PI/2,0);
   }
-  addMesh(g,new THREE.BoxGeometry(.08,.28,.05),m.hair,0,1.18,-.08,.35,0,0);
-  // Bridão, rédeas e placas laterais.
-  addMesh(head,new THREE.TorusGeometry(.125,.016,8,28),m.gold,0,-.1,-.34,0,0,0,1,.82,1);
-  addMesh(head,new THREE.BoxGeometry(.025,.24,.025),m.gold,-.145,-.02,-.16,.25,0,.18);
-  addMesh(head,new THREE.BoxGeometry(.025,.24,.025),m.gold,.145,-.02,-.16,.25,0,-.18);
-  addMesh(g,new THREE.CylinderGeometry(.012,.012,.58,8),m.cloth2,-.17,.72,-.2,.72,0,.18);
-  addMesh(g,new THREE.CylinderGeometry(.012,.012,.58,8),m.cloth2,.17,.72,-.2,.72,0,-.18);
-  g.scale.setScalar(1.02);return g;
+  // Crina volumosa em mechas ao longo da crista e topete entre as orelhas.
+  for(let i=0;i<9;i++){
+    const t=i/8,y=1.34-t*.78,z=.035+t*.36;
+    const lock=addMesh(g,capsuleGeo(.052,.25-t*.05),m.mane,0,y,z,.58,0,(i%2?.08:-.08),.58,1,1.25);
+    lock.castShadow=true;
+  }
+  addMesh(g,capsuleGeo(.045,.18),m.mane,0,1.39,-.045,.72,0,0,.72,1,1.1);
+  // Chanfro/armadura de guerreiro sem esconder o rosto do cavalo.
+  ellipsoid(g,m.steel,0,1.13,-.29,.105,.17,.035,-.48);
+  addMesh(g,boxGeo(.035,.28,.025),m.gold,0,1.12,-.325,-.48);
+  ellipsoid(g,m.jewel,0,1.2,-.345,.035,.045,.025,-.48);
+  ellipsoid(g,m.steel,0,.43,-.22,.205,.27,.095,.12);       // peitoral
+  addMesh(g,torusGeo(.13,.017),m.gold,0,.47,-.305,0,0,0,1,1.18,1);
+  ellipsoid(g,m.jewel,0,.47,-.33,.042,.052,.028);
+  // Focinheira do bridão e linha da boca.
+  addMesh(g,torusGeo(.105,.015),m.leather,0,.76,-.45,0,0,0,.82,1.08,1);
+  addMesh(g,boxGeo(.15,.016,.025),m.dark,0,.655,-.535,.12);
+  g.scale.setScalar(.92);return g;
 }
+
 function buildBishop(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.34);
-  addMesh(g,new THREE.CylinderGeometry(.17,.32,.68,28),m.cloth,0,.5,0);
-  addMesh(g,new THREE.CylinderGeometry(.2,.17,.34,24),m.main,0,.78,0,0,0,0,1,1,.8);
-  addMesh(g,new THREE.BoxGeometry(.09,.58,.025),m.goldSoft,-.085,.58,-.245,.05,0,.03);
-  addMesh(g,new THREE.BoxGeometry(.09,.58,.025),m.goldSoft,.085,.58,-.245,.05,0,-.03);
-  addCross(g,m,0,.78,-.27,1.05);
-  addArm(g,m,-1,.78,.55,.34,m.cloth);addArm(g,m,1,.78,.82,.36,m.cloth);
-  addHead(g,m,1.06,.145);
-  addMesh(g,new THREE.ConeGeometry(.14,.34,20),m.hair,0,.88,-.09,.12,0,0,.82,1,.62); // barba
-  // Mitra alta com faixa frontal e cruz.
-  const mitra=addMesh(g,new THREE.ConeGeometry(.23,.58,28),m.main,0,1.42,0,0,Math.PI/4,0,1,1,.72);
-  mitra.rotation.y=Math.PI/4;
-  addMesh(g,new THREE.TorusGeometry(.185,.025,10,32),m.gold,0,1.18,0,Math.PI/2,0,0,1,.78,1);
-  addMesh(g,new THREE.BoxGeometry(.11,.42,.028),m.cloth2,0,1.4,-.15,-.08,0,0);
-  addCross(g,m,0,1.43,-.175,.9,m.goldSoft);
-  addMesh(g,new THREE.SphereGeometry(.035,14,10),m.jewel,0,1.72,0);
-  // Cajado pastoral com curva.
-  addMesh(g,new THREE.CylinderGeometry(.018,.022,1.22,10),m.gold,.31,.72,-.08,0,0,-.04);
-  addMesh(g,new THREE.TorusGeometry(.13,.022,10,32,Math.PI*1.55),m.gold,.31,1.42,-.08,0,0,2.25);
-  addMesh(g,new THREE.SphereGeometry(.035,14,10),m.jewel,.31,1.34,-.08);
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.345);
+  addCloak(g,m,.72,.78,.34);
+  lathe(g,m.cloth,[[0,.18],[.31,.18],[.27,.42],[.19,.72],[.175,.9],[0,.92]],0,0,0,1,.88);
+  // Dobras verticais da veste e estola bordada.
+  for(let i=-2;i<=2;i++)limb(g,i%2?m.clothDeep:m.cloth2,[i*.085,.82,-.17-Math.abs(i)*.018],[i*.115,.27,-.245+Math.abs(i)*.012],.018);
+  addMesh(g,boxGeo(.095,.58,.028),m.goldSoft,-.09,.62,-.245,.06,0,.025);
+  addMesh(g,boxGeo(.095,.58,.028),m.goldSoft,.09,.62,-.245,.06,0,-.025);
+  addCross(g,m,0,.82,-.275,1.05);
+  addArm(g,m,-1,.88,[-.3,.62,-.18],m.cloth);
+  addArm(g,m,1,.88,[.31,.72,-.1],m.cloth);
+  addFace(g,m,1.08,-.01,.94,1);
+  // Mitra alta clássica, achatada frente/costas, com corte diagonal.
+  lathe(g,m.main,[[0,0],[.2,0],[.215,.09],[.18,.3],[.115,.52],[.035,.68],[0,.72]],0,1.2,0,1,.72,40);
+  addMesh(g,torusGeo(.2,.024),m.gold,0,1.235,0,Math.PI/2,0,0,1,.72,1);
+  addMesh(g,boxGeo(.115,.46,.028),m.cloth2,0,1.48,-.145,-.07);
+  addMesh(g,boxGeo(.3,.026,.032),m.dark,0,1.48,-.158,0,0,-.62); // corte diagonal do bispo
+  addCross(g,m,0,1.53,-.17,.92,m.goldSoft);
+  ellipsoid(g,m.jewel,0,1.94,0,.035,.045,.035);
+  for(const side of[-1,1])addMesh(g,boxGeo(.075,.34,.025),m.cloth2,side*.13,1.08,.17,.12,0,side*.06); // ínfulas
+  // Cajado pastoral com voluta.
+  limb(g,m.gold,[.32,.2,-.1],[.3,1.42,-.1],.019);
+  addMesh(g,torusGeo(.135,.023,Math.PI*1.58),m.gold,.3,1.55,-.1,0,0,2.25);
+  addMesh(g,torusGeo(.07,.016,Math.PI*1.45),m.goldSoft,.3,1.55,-.105,0,0,2.35);
+  ellipsoid(g,m.jewel,.3,1.43,-.1,.035,.045,.035);
+  g.scale.setScalar(.98);return g;
+}
+
+function buildQueen(color){
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.365);
+  addCloak(g,m,.78,.86,.36);
+  lathe(g,m.cloth,[[0,.18],[.35,.18],[.3,.42],[.19,.76],[.165,.96],[0,.98]],0,0,0,1,.88);
+  addMesh(g,torusGeo(.305,.02),m.gold,0,.25,0,Math.PI/2,0,0,1,.88,1);
+  ellipsoid(g,m.main,0,.94,-.025,.19,.25,.16);              // corpete
+  addMesh(g,boxGeo(.065,.58,.026),m.goldSoft,0,.62,-.275,.09);
+  for(let i=0;i<5;i++)ellipsoid(g,i%2?m.jewel:m.goldSoft,0,.4+i*.13,-.3+i*.01,.026,.032,.02);
+  addArm(g,m,-1,.98,[-.31,.7,-.16],m.cloth);
+  addArm(g,m,1,.98,[.32,.82,-.1],m.cloth);
+  addFace(g,m,1.2,-.01,.94);
+  // Cabelo longo e coque, por trás dos ombros.
+  ellipsoid(g,m.hair,0,1.02,.13,.19,.34,.13,.08);
+  ellipsoid(g,m.hair,0,1.38,.1,.105,.1,.105);
+  addMesh(g,torusGeo(.105,.017),m.gold,0,1.04,-.105,.48);
+  ellipsoid(g,m.jewel,0,.975,-.18,.04,.052,.03);
+  addCrown(g,m,1.43,.175,7,.17,false);
+  // Cetro com orbe e cruz.
+  limb(g,m.gold,[.33,.48,-.1],[.315,1.24,-.1],.017);
+  ellipsoid(g,m.jewel,.315,1.32,-.1,.075,.085,.075);
+  addCross(g,m,.315,1.47,-.1,.62,m.goldSoft);
   g.scale.setScalar(1.02);return g;
 }
-function buildQueen(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.36);
-  addMesh(g,new THREE.CylinderGeometry(.16,.36,.72,32),m.cloth,0,.52,0);
-  addMesh(g,new THREE.TorusGeometry(.29,.022,10,36),m.gold,0,.22,0,Math.PI/2);
-  addMesh(g,new THREE.CylinderGeometry(.19,.155,.36,26),m.main,0,.86,0,0,0,0,1,1,.8);
-  addMesh(g,new THREE.BoxGeometry(.07,.55,.025),m.goldSoft,0,.58,-.285,.1,0,0);
-  for(let i=0;i<5;i++)addMesh(g,new THREE.SphereGeometry(.026,12,8),i%2?m.jewel:m.goldSoft,0,.38+i*.13,-.31+i*.012);
-  addArm(g,m,-1,.88,.72,.36,m.cloth);addArm(g,m,1,.88,.95,.38,m.cloth);
-  addHead(g,m,1.16,.15);
-  addMesh(g,new THREE.SphereGeometry(.165,24,16),m.hair,0,1.22,.045,0,0,0,.95,.9,.95);
-  addMesh(g,new THREE.SphereGeometry(.09,18,12),m.hair,0,1.34,.12);
-  addMesh(g,new THREE.TorusGeometry(.105,.018,8,28),m.gold,0,1.02,-.1,.45,0,0);
-  addMesh(g,new THREE.SphereGeometry(.04,14,10),m.jewel,0,.96,-.18);
-  addCrown(g,m,1.36,.175,7,.17);
-  // Cetro com orbe.
-  addMesh(g,new THREE.CylinderGeometry(.016,.02,.72,10),m.gold,.32,.82,-.08,0,0,-.08);
-  addMesh(g,new THREE.SphereGeometry(.075,20,14),m.jewel,.35,1.24,-.08);
-  addCross(g,m,.35,1.38,-.08,.62,m.goldSoft);
-  g.scale.setScalar(1.06);return g;
-}
+
 function buildKing(color){
-  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.38);
-  addMesh(g,new THREE.CylinderGeometry(.19,.37,.72,32),m.cloth,0,.52,0);
-  addMesh(g,new THREE.CylinderGeometry(.23,.19,.42,28),m.steel,0,.88,0,0,0,0,1,1,.82);
-  addMesh(g,new THREE.BoxGeometry(.3,.5,.035),m.cloth2,0,.62,-.3,.08,0,0);
-  addCross(g,m,0,.72,-.33,1.15,m.goldSoft);
-  addMesh(g,new THREE.TorusGeometry(.31,.024,10,38),m.gold,0,.22,0,Math.PI/2);
-  addArm(g,m,-1,.92,.58,.38,m.cloth);addArm(g,m,1,.92,.9,.4,m.cloth);
-  addHead(g,m,1.22,.16);
-  addMesh(g,new THREE.ConeGeometry(.16,.42,22),m.hair,0,1.0,-.1,.1,0,0,.88,1,.62); // barba majestosa
-  addMesh(g,new THREE.SphereGeometry(.17,24,16),m.hair,0,1.29,.05,0,0,0,.96,.82,.96);
-  addCrown(g,m,1.45,.2,6,.2);
-  addCross(g,m,0,1.72,0,.9,m.goldSoft);
-  // Espada cerimonial.
-  addMesh(g,new THREE.CylinderGeometry(.018,.018,.24,10),m.hair,.34,.72,-.08,0,0,-.08);
-  addMesh(g,new THREE.BoxGeometry(.18,.035,.035),m.gold,.35,.86,-.08,0,0,-.08);
-  addMesh(g,new THREE.BoxGeometry(.045,.58,.018),m.steel,.38,1.17,-.08,0,0,-.08);
-  addMesh(g,new THREE.ConeGeometry(.035,.12,4),m.steel,.405,1.51,-.08,0,Math.PI/4,-.08);
-  addMesh(g,new THREE.SphereGeometry(.04,14,10),m.jewel,.33,.58,-.08);
-  g.scale.setScalar(1.1);return g;
+  const m=makeMaterials(color),g=new THREE.Group();addBase(g,m,.385);
+  addCloak(g,m,.8,.9,.38);
+  lathe(g,m.cloth,[[0,.18],[.36,.18],[.31,.44],[.215,.78],[.2,1.0],[0,1.02]],0,0,0,1,.88);
+  ellipsoid(g,m.steel,0,.94,-.03,.235,.29,.18);             // armadura real
+  addMesh(g,boxGeo(.29,.52,.035),m.cloth2,0,.66,-.295,.07); // tabardo
+  addCross(g,m,0,.76,-.325,1.18,m.goldSoft);
+  addMesh(g,torusGeo(.32,.022),m.gold,0,.25,0,Math.PI/2,0,0,1,.88,1);
+  addArm(g,m,-1,1.02,[-.33,.72,-.16],m.cloth,true);
+  addArm(g,m,1,1.02,[.34,.78,-.1],m.cloth,true);
+  addFace(g,m,1.28,-.01,1,1.12);
+  ellipsoid(g,m.hair,0,1.18,.13,.2,.32,.13,.06);            // cabelo longo atrás
+  addCrown(g,m,1.53,.2,6,.19,true);
+  addCross(g,m,0,1.9,0,.82,m.goldSoft);
+  // Espada cerimonial apontada para baixo.
+  limb(g,m.leather,[.345,.58,-.1],[.335,.86,-.1],.02);
+  addMesh(g,boxGeo(.19,.035,.04),m.gold,.335,.89,-.1,0,0,.035);
+  addMesh(g,boxGeo(.048,.55,.02),m.steel,.325,1.18,-.1,0,0,.035);
+  addMesh(g,coneGeo(.037,.13,4),m.steel,.315,1.52,-.1,0,Math.PI/4,.035);
+  ellipsoid(g,m.jewel,.35,.54,-.1,.042,.05,.035);
+  g.scale.setScalar(1.04);return g;
+}
+
+function mergePieceMeshes(group){
+  if(!mergeGeometries)return group;
+  try{
+    group.updateMatrixWorld(true);
+    const byMaterial=new Map();
+    group.traverse(obj=>{
+      if(!obj.isMesh)return;
+      let geo=obj.geometry.clone();
+      if(geo.index)geo=geo.toNonIndexed();
+      geo.applyMatrix4(obj.matrixWorld);
+      if(!byMaterial.has(obj.material))byMaterial.set(obj.material,[]);
+      byMaterial.get(obj.material).push(geo);
+    });
+    const merged=new THREE.Group();
+    for(const [mat,geometries] of byMaterial){
+      const geo=geometries.length===1?geometries[0]:mergeGeometries(geometries,false);
+      if(!geo)return group;
+      const mesh=new THREE.Mesh(geo,mat);
+      mesh.castShadow=true;mesh.receiveShadow=true;merged.add(mesh);
+    }
+    return merged;
+  }catch(err){
+    console.warn('Não foi possível otimizar a peça; usando meshes originais.',err);
+    return group;
+  }
 }
 function buildPiece(type,color){
   const builders={p:buildPawn,r:buildRook,n:buildKnight,b:buildBishop,q:buildQueen,k:buildKing};
-  const group=builders[type](color);
+  const group=mergePieceMeshes(builders[type](color));
   group.rotation.y=color==='w'?0:Math.PI;
   group.traverse(obj=>{obj.userData.pieceRoot=group});
   return group;
 }
+
 
 /* ---------- Cena ---------- */
 function labelSprite(text){
@@ -817,15 +1001,15 @@ function initScene(){
   squareMeshes=[];
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){
     const square=idx(r,f),mesh=new THREE.Mesh(new THREE.BoxGeometry(.985,.13,.985),((r+f)%2===0)?lightMat:darkMat);
-    mesh.position.set(f-3.5,.065,3.5-r);mesh.receiveShadow=true;mesh.userData.square=square;boardGroup.add(mesh);squareMeshes.push(mesh);
+    mesh.position.set(f-3.5,.065,r-3.5);mesh.receiveShadow=true;mesh.userData.square=square;boardGroup.add(mesh);squareMeshes.push(mesh);
   }
   for(let f=0;f<8;f++){
     const a=labelSprite(FILES[f]);a.rotation.x=-Math.PI/2;a.position.set(f-3.5,.105,4.28);boardGroup.add(a);
     const b=labelSprite(FILES[f]);b.rotation.x=-Math.PI/2;b.rotation.z=Math.PI;b.position.set(f-3.5,.105,-4.28);boardGroup.add(b);
   }
   for(let r=0;r<8;r++){
-    const a=labelSprite(String(8-r));a.rotation.x=-Math.PI/2;a.position.set(-4.28,.105,3.5-r);boardGroup.add(a);
-    const b=labelSprite(String(8-r));b.rotation.x=-Math.PI/2;b.rotation.z=Math.PI;b.position.set(4.28,.105,3.5-r);boardGroup.add(b);
+    const a=labelSprite(String(8-r));a.rotation.x=-Math.PI/2;a.position.set(-4.28,.105,r-3.5);boardGroup.add(a);
+    const b=labelSprite(String(8-r));b.rotation.x=-Math.PI/2;b.rotation.z=Math.PI;b.position.set(4.28,.105,r-3.5);boardGroup.add(b);
   }
   // Pilares/velas discretos ao fundo para profundidade, sem virar cenário de terror.
   const pillarMat=new THREE.MeshStandardMaterial({color:0x211827,roughness:.55,metalness:.1});
@@ -980,7 +1164,16 @@ function addHighlight(square,kind){
     mesh=new THREE.Mesh(new THREE.RingGeometry(kind==='selected'?.39:.42,.475,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:kind==='last'?.55:.95,side:THREE.DoubleSide,depthWrite:false}));
     mesh.rotation.x=-Math.PI/2;mesh.position.set(pos.x,.148,pos.z);
   }
+  mesh.userData.square=square;
   highlightGroup.add(mesh);
+  if(kind==='move'||kind==='capture'){
+    // Área de toque generosa e invisível sobre a casa destacada. Assim, tocar
+    // na peça adversária, no anel vermelho ou perto dele captura do mesmo jeito,
+    // mesmo com peças altas vizinhas ocluindo parte do alvo no celular.
+    const hit=new THREE.Mesh(new THREE.CircleGeometry(.49,28),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+    hit.rotation.x=-Math.PI/2;hit.position.set(pos.x,.32,pos.z);hit.userData.square=square;hit.userData.highlightHit=true;
+    highlightGroup.add(hit);
+  }
 }
 function refreshHighlights(){
   if(!highlightGroup)return;clearHighlights();
@@ -1112,16 +1305,41 @@ function handlePick(event){
   const rect=renderer.domElement.getBoundingClientRect();
   const pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
   raycaster.setFromCamera(pointer,camera);
-  const hits=raycaster.intersectObjects([...pieceLayer.children,...squareMeshes],true);
+  const targets=[...(highlightGroup?highlightGroup.children:[]),...pieceLayer.children,...squareMeshes];
+  const hits=raycaster.intersectObjects(targets,true);
   if(!hits.length)return;
-  let obj=hits[0].object,square=obj.userData.square;
-  while(square===undefined&&obj.parent){obj=obj.parent;square=obj.userData.square}
-  if(square===undefined)return;
-  if(selected!==null&&legalForSelected.some(m=>m.to===square)){
-    if(!canPlay()){toast(mode==='online'?'Aguarde sua vez ou a conexão.':'Partida encerrada.');return}
-    attemptMove(selected,square);return;
+  // Não confia só no primeiro objeto atingido: uma peça alta vizinha pode
+  // ocluir o alvo. Coleta as casas atingidas em ordem e, havendo peça
+  // selecionada, prioriza qualquer casa de lance legal/captura no raio.
+  const hitSquares=[];
+  for(const hit of hits){
+    let obj=hit.object,square=obj.userData.square;
+    while(square===undefined&&obj.parent){obj=obj.parent;square=obj.userData.square}
+    if(square!==undefined&&!hitSquares.includes(square))hitSquares.push(square);
   }
+  if(!hitSquares.length)return;
+  if(selected!==null){
+    const legalSquare=hitSquares.find(square=>legalForSelected.some(m=>m.to===square));
+    if(legalSquare!==undefined){
+      if(!canPlay()){toast(mode==='online'?'Aguarde sua vez ou a conexão.':'Partida encerrada.');return}
+      attemptMove(selected,legalSquare);return;
+    }
+  }
+  const square=hitSquares[0];
+  if(selected!==null&&square===selected){selectSquare(null);return}
   const piece=game.board[square];
+  if(selected!==null&&canPlay()){
+    const selectedPiece=game.board[selected];
+    const dr=rowOf(square)-rowOf(selected),df=fileOf(square)-fileOf(selected);
+    const alignedSliding=selectedPiece&&((selectedPiece.t==='r'&&(dr===0||df===0))||(selectedPiece.t==='b'&&Math.abs(dr)===Math.abs(df))||(selectedPiece.t==='q'&&(dr===0||df===0||Math.abs(dr)===Math.abs(df))));
+    // Toque numa peça própria fora da linha da peça deslizante continua
+    // servindo para trocar a seleção. Na linha bloqueada ou em alvo
+    // adversário ilegal, mantém a seleção e explica a regra.
+    if(!(piece&&piece.c===game.turn&&!alignedSliding)){
+      const message=explainIllegalMove(game.state,selected,square);
+      if(message){toast(message,4200);SoundFX.play('error');return}
+    }
+  }
   if(piece&&piece.c===game.turn&&canPlay())selectSquare(square);
   else if(piece&&piece.c===game.turn&&mode==='online'&&ownColor!==game.turn)toast('Ainda não é a sua vez.');
   else selectSquare(null);
@@ -1465,6 +1683,10 @@ async function init(){
     THREE=threeModule;
     const controlsModule=await import('three/addons/controls/OrbitControls.js');
     OrbitControls=controlsModule.OrbitControls;
+    try{
+      const utilsModule=await import('three/addons/utils/BufferGeometryUtils.js');
+      mergeGeometries=utilsModule.mergeGeometries;
+    }catch(e){mergeGeometries=null}
     initScene();
     syncPieces(null,false);
     setCameraForOrientation('w',false);
