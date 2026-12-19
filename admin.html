@@ -177,6 +177,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .corujeta-acao{display:flex;gap:8px;font-size:13px;color:var(--mut);line-height:1.4}
 .corujeta-acao time{font-family:"IBM Plex Mono",monospace;font-size:11px;white-space:nowrap;padding-top:1px}
 .mic-btn.gravando{background:#ff3b30;color:#fff;border-color:#ff3b30}
+.audio-controles{display:flex;gap:9px;margin-top:10px;align-items:center}
+.audio-controles[hidden]{display:none}
+.audio-controles .gravando-label{color:#ffb4ab;font-size:13px;font-weight:700;margin-right:auto}
 .msg .btn{margin-top:10px;padding:8px 14px;display:block}
 .msg .tempo{display:block;margin-top:6px;font-size:11px;color:var(--mut);font-family:"IBM Plex Mono",monospace}
 @media(max-width:640px){.corujeta-widget{right:10px;bottom:10px}.corujeta-panel{width:calc(100vw - 20px);max-height:calc(100vh - 88px)}.corujeta-pill small{max-width:190px}}
@@ -340,6 +343,11 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
       <input id="corujeta-input" autocomplete="off" placeholder="Pergunta pra Corujeta…" aria-label="Mensagem para a Corujeta">
       <button class="btn gold">Enviar</button>
     </form>
+    <div class="audio-controles" id="corujeta-audio-controles" hidden>
+      <span class="gravando-label">● Gravando…</span>
+      <button class="btn gold" type="button" id="corujeta-audio-parar">Parar</button>
+      <button class="btn" type="button" id="corujeta-audio-cancelar">Cancelar</button>
+    </div>
     <p class="note" id="corujeta-config" style="margin-top:10px"></p>
   </section>
   <button class="corujeta-pill" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel">
@@ -1006,45 +1014,92 @@ function respostaLocalCorujeta(pergunta){
   // Ação ou pergunta complexa: agente/servidor, não chute local.
   if(/\b(por ?que|como (corrig|corrij|resolv|fac)|analis|explic|detalh|testa|forca|sincroniza agora|corrig|corrij|apaga|exclui|cria|altera|muda|troca)/.test(t))return null;
   var ev=comando.evento,info=ultimaFotoInfo();
+  var paraSeguidores=/\b(seguidores?|story|stories|galera|pessoal|publico|auditorio)\b/.test(t)||
+    /\b(fala|mostra|apresenta|conta)\b[^.]{0,40}\b(aqui|pra|para)\b/.test(t);
   if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( corujeta| corujita)?$/.test(t))
     return "Fala, chefe! "+resumoEventoCorujeta();
-  if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t))
-    return resumoEventoCorujeta();
-  if(/\b(fotografos?|pastas?|drive)\b/.test(t)){
+
+  var intencoes=[];
+  function add(chave,regex,parte){
+    var m=t.match(regex);
+    if(m)intencoes.push({chave:chave,pos:m.index,parte:parte});
+  }
+  var fav=comando.manifesto&&Array.isArray(comando.manifesto.favoritosStory)
+    ?comando.manifesto.favoritosStory.length:null;
+  var taxa=comando.acessos?Math.round(comando.downloads/comando.acessos*100):null;
+
+  add("fotografos",/\b(fotografos?|pastas?|drive)\b/,function(){
     var fs=fotografosDoEvento();
-    if(!fs.length)return "Ainda não li os fotógrafos deste evento.";
-    return fs.map(function(f){return f.nome+": "+fmt(f.fotos)+" fotos, pasta "+(f.pastaConfigurada?"configurada":"NÃO configurada")}).join(" · ")+".";
+    if(!fs.length)return "ainda não li os fotógrafos deste evento";
+    return fs.map(function(f){return f.nome+": "+fmt(f.fotos)+" fotos, pasta "+(f.pastaConfigurada?"configurada":"NÃO configurada")}).join(" · ");
+  });
+  add("alertas",/\b(alertas?|problema|erro|atencao)\b/,function(){
+    return calcularAlertas().map(function(a){return (a.nivel==="ok"?"✓ ":"▲ ")+a.texto.replace(/\.$/,"")}).join(" ");
+  });
+  add("ultimaFoto",/\b(ultima foto|foto nova|entrou foto|chegou foto)\b/,function(){
+    return info.quando?"última foto há "+idadeTexto(Date.now()-info.quando)
+                      :"ainda não entrou foto neste evento";
+  });
+  add("ritmo",/\b(fotos? por minuto|ritmo)\b/,function(){
+    return "ritmo agora de "+fmtRitmo(ritmo("fotos"))+" fotos/min, "+
+      fmtRitmo(ritmo("acessos"))+" acessos/min e "+fmtRitmo(ritmo("downloads"))+" downloads/min";
+  });
+  // "favoritou alguma foto" é favoritos, não total de fotos.
+  add("fotos",/\b(quantas fotos|total de fotos|fotos publicadas|numero de fotos)\b|\bfotos\b(?![^.]{0,20}\bfavorit)/,function(){
+    return fmt(comando.fotos.length)+" fotos publicadas";
+  });
+  add("online",/\bonline\b/,function(){
+    return fmt(comando.online)+" pessoas online agora, com pico de "+fmt(comando.pico)+" ao mesmo tempo";
+  });
+  add("pico",/\bpico\b|\bmaximo simultaneo\b/,function(){
+    return "máximo simultâneo de "+fmt(comando.pico)+" pessoas";
+  });
+  add("acessos",/\bacessos?\b/,function(){
+    return fmt(comando.acessos)+" acessos à página do evento até agora";
+  });
+  add("downloads",/\bdownloads?\b|\bbaixaram\b/,function(){
+    return fmt(comando.downloads)+" downloads"+(taxa==null?"":" ("+taxa+"% sobre os acessos)");
+  });
+  add("comentarios",/\bcomentarios?\b/,function(){
+    return comando.comentariosPendentes==null?"não consegui ler os comentários pendentes agora"
+      :fmt(comando.comentariosPendentes)+" comentário(s) aguardando aprovação";
+  });
+  add("favoritos",/\bfavorit\w*\b/,function(){
+    if(fav==null)return "não consegui ler os favoritos para story agora";
+    if(fav===0)return "nenhum favorito para story registrado ainda";
+    return fmt(fav)+" favorito(s) para story registrado(s)";
+  });
+  add("latencia",/\b(latencia|atualizado|atualizacao|leitura)\b/,function(){
+    return "última leitura às "+(comando.ultimaLeitura?horaCurta(comando.ultimaLeitura):"—")+
+      (comando.latencia==null?"":", com latência de "+fmt(comando.latencia)+"ms");
+  });
+  add("evento",/\b(qual evento|nome do evento|evento selecionado)\b/,function(){
+    return ev?"evento selecionado é "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+(ev.ativo?"ativo":"encerrado")
+             :"ainda estou carregando o evento selecionado";
+  });
+
+  // Evita repetir o mesmo dado quando uma intenção já o contém.
+  var chaves={};intencoes.forEach(function(i){chaves[i.chave]=true});
+  intencoes=intencoes.filter(function(i){
+    if(i.chave==="pico"&&chaves.online)return false;
+    if(i.chave==="fotos"&&(chaves.ultimaFoto||chaves.fotografos)&&
+       !/\b(quantas fotos|total de fotos|fotos publicadas|numero de fotos)\b/.test(t))return false;
+    return true;
+  }).sort(function(a,b){return a.pos-b.pos});
+
+  if(intencoes.length){
+    var corpo=intencoes.map(function(i){return i.parte()}).join("; ")+".";
+    if(paraSeguidores){
+      var nomeEvento=ev?(ev.nome||ev.codigo):"evento";
+      return "Fala, seguidores do chefe! Atualização ao vivo do "+nomeEvento+": "+corpo;
+    }
+    return corpo.charAt(0).toUpperCase()+corpo.slice(1);
   }
-  if(/\b(alertas?|problema|erro|atencao)\b/.test(t)){
-    var al=calcularAlertas();
-    return al.map(function(a){return (a.nivel==="ok"?"✓ ":"▲ ")+a.texto}).join(" ");
+  if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t)){
+    var resumo=resumoEventoCorujeta();
+    return paraSeguidores?"Fala, seguidores do chefe! "+resumo:resumo;
   }
-  if(/\b(ultima foto|foto nova|entrou foto|chegou foto)\b/.test(t))
-    return info.quando?("Última foto há "+idadeTexto(Date.now()-info.quando)+" · total de "+fmt(comando.fotos.length)+" fotos publicadas.")
-                      :"Ainda não entrou foto neste evento.";
-  if(/\b(fotos? por minuto|ritmo)\b/.test(t))
-    return "Ritmo agora: "+fmtRitmo(ritmo("fotos"))+" fotos/min · "+fmtRitmo(ritmo("acessos"))+" acessos/min · "+fmtRitmo(ritmo("downloads"))+" downloads/min.";
-  if(/\b(quantas fotos|total de fotos|fotos publicadas|numero de fotos|fotos)\b/.test(t))
-    return fmt(comando.fotos.length)+" fotos publicadas"+(info.quando?", última há "+idadeTexto(Date.now()-info.quando):"")+".";
-  if(/\bonline\b/.test(t))
-    return fmt(comando.online)+" pessoas online agora · pico de "+fmt(comando.pico)+" ao mesmo tempo.";
-  if(/\bpico\b/.test(t))return "Máximo simultâneo neste evento: "+fmt(comando.pico)+" pessoas.";
-  if(/\bacessos?\b/.test(t))return fmt(comando.acessos)+" acessos à página do evento até agora.";
-  if(/\bdownloads?\b/.test(t)){
-    var taxa=comando.acessos?Math.round(comando.downloads/comando.acessos*100):null;
-    return fmt(comando.downloads)+" downloads"+(taxa==null?"":" · taxa de "+taxa+"% sobre os acessos")+".";
-  }
-  if(/\b(comentarios?)\b/.test(t))
-    return comando.comentariosPendentes==null?"Não consegui ler os comentários pendentes agora."
-      :fmt(comando.comentariosPendentes)+" comentário(s) aguardando aprovação.";
-  if(/\bfavoritos?\b/.test(t)){
-    var fav=comando.manifesto&&Array.isArray(comando.manifesto.favoritosStory)?comando.manifesto.favoritosStory.length:null;
-    return fav==null?"Favoritos para story ainda não lidos.":fmt(fav)+" favorito(s) para story registrados.";
-  }
-  if(/\b(latencia|atualizado|atualizacao|leitura)\b/.test(t))
-    return "Última leitura às "+(comando.ultimaLeitura?horaCurta(comando.ultimaLeitura):"—")+
-      (comando.latencia==null?"":", latência de "+fmt(comando.latencia)+"ms")+".";
-  if(/\b(evento|qual evento)\b/.test(t)&&ev)
+  if(/\bevento\b/.test(t)&&ev)
     return "Evento selecionado: "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+(ev.ativo?"ativo":"encerrado")+".";
   return null;
 }
@@ -1228,22 +1283,66 @@ function ligarComando(){
   ligarMicrofone();
   setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)renderComando()},1000);
 }
-var gravador=null,pedacosAudio=[];
+var gravador=null,pedacosAudio=[],reconhecimentoAtual=null,audioCancelado=false;
+function mostrarControlesAudio(mostrar){
+  var c=$("corujeta-audio-controles");if(c)c.hidden=!mostrar;
+  var btn=$("corujeta-mic");
+  if(btn){btn.classList.toggle("gravando",!!mostrar);btn.textContent=mostrar?"●":"🎙";
+    btn.setAttribute("aria-label",mostrar?"Gravando. Use Parar ou Cancelar":"Falar com a Corujeta");}
+}
+function preencherTranscricao(texto){
+  texto=String(texto||"").trim();
+  mostrarControlesAudio(false);
+  if(!texto){statusCorujeta("Não ouvi direito","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");return}
+  var input=$("corujeta-input");
+  input.value=(input.value.trim()?input.value.trim()+" ":"")+texto;
+  input.focus();
+  statusCorujeta("Transcrição pronta para revisar","pronta","Confere o texto no campo e aperta Enviar quando quiser. Nada foi enviado ainda.");
+}
 function ligarMicrofone(){
   var btn=$("corujeta-mic");if(!btn)return;
-  btn.addEventListener("click",async function(){
+  function pararAudio(){
+    if(reconhecimentoAtual){try{reconhecimentoAtual.stop()}catch(e){}return}
+    if(gravador&&gravador.state==="recording")gravador.stop();
+  }
+  function cancelarAudio(){
+    audioCancelado=true;
+    if(reconhecimentoAtual){try{reconhecimentoAtual.abort()}catch(e){try{reconhecimentoAtual.stop()}catch(_){}}return}
     if(gravador&&gravador.state==="recording"){gravador.stop();return}
+    mostrarControlesAudio(false);
+    statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");
+  }
+  var btnParar=$("corujeta-audio-parar"),btnCancelar=$("corujeta-audio-cancelar");
+  if(btnParar)btnParar.addEventListener("click",pararAudio);
+  if(btnCancelar)btnCancelar.addEventListener("click",cancelarAudio);
+  btn.addEventListener("click",async function(){
+    if(reconhecimentoAtual||(gravador&&gravador.state==="recording"))return;
+    audioCancelado=false;
     var Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(Reconhecimento){
       try{
-        var rec=new Reconhecimento();rec.lang="pt-BR";rec.interimResults=false;
-        btn.classList.add("gravando");btn.textContent="●";
-        statusCorujeta("Ouvindo você…","trabalhando","Fala o comando; eu transcrevo aqui no aparelho.");
-        rec.onresult=function(e){perguntarCorujeta(e.results[0][0].transcript)};
-        rec.onerror=function(){statusCorujeta("Não ouvi direito","erro","Tenta de novo ou escreve o comando.")};
-        rec.onend=function(){btn.classList.remove("gravando");btn.textContent="🎙"};
+        var rec=new Reconhecimento(),partes=[],encerrado=false;
+        rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;
+        reconhecimentoAtual=rec;
+        mostrarControlesAudio(true);
+        statusCorujeta("Ouvindo você…","trabalhando","Fala o comando e toca em Parar. A transcrição vai para o campo, sem enviar.");
+        rec.onresult=function(e){
+          for(var i=e.resultIndex;i<e.results.length;i++){
+            if(e.results[i].isFinal)partes.push(e.results[i][0].transcript);
+          }
+        };
+        rec.onerror=function(e){
+          if(audioCancelado||(e&&e.error==="aborted"))return;
+          statusCorujeta("Não ouvi direito","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");
+        };
+        rec.onend=function(){
+          if(encerrado)return;encerrado=true;reconhecimentoAtual=null;
+          if(audioCancelado){mostrarControlesAudio(false);
+            statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return}
+          preencherTranscricao(partes.join(" "));
+        };
         rec.start();return;
-      }catch(e){}
+      }catch(e){reconhecimentoAtual=null;mostrarControlesAudio(false)}
     }
     if(!navigator.mediaDevices||!window.MediaRecorder){
       statusCorujeta("Microfone não disponível aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
@@ -1255,8 +1354,9 @@ function ligarMicrofone(){
       gravador.ondataavailable=function(e){if(e.data.size)pedacosAudio.push(e.data)};
       gravador.onstop=async function(){
         stream.getTracks().forEach(function(t){t.stop()});
-        btn.classList.remove("gravando");btn.textContent="🎙";
-        statusCorujeta("Transcrevendo seu áudio…","trabalhando","Enviando a gravação ao seu agente para virar texto.");
+        if(audioCancelado){mostrarControlesAudio(false);pedacosAudio=[];
+          statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return}
+        statusCorujeta("Transcrevendo seu áudio…","trabalhando","Vou colocar o texto no campo para você revisar, sem enviar.");
         try{
           var blob=new Blob(pedacosAudio,{type:gravador.mimeType||"audio/webm"});
           var base64=await new Promise(function(resolve,reject){
@@ -1269,12 +1369,14 @@ function ligarMicrofone(){
             body:JSON.stringify({audioBase64:base64,mimeType:blob.type,nomeArquivo:"comando.webm"})},30000);
           var d=await r.json().catch(function(){return{}});
           if(!r.ok||!d.ok)throw new Error(d.erro||("HTTP "+r.status));
-          perguntarCorujeta(d.texto);
-        }catch(e){statusCorujeta("Não consegui transcrever","erro",String(e.message||e))}
+          preencherTranscricao(d.texto);
+        }catch(e){mostrarControlesAudio(false);
+          statusCorujeta("Não consegui transcrever","erro",String(e.message||e)+" Nada foi enviado.")}
       };
-      gravador.start();btn.classList.add("gravando");btn.textContent="●";
-      statusCorujeta("Ouvindo você…","trabalhando","Toca no microfone de novo para enviar.");
-    }catch(e){statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando.")}
+      gravador.start();mostrarControlesAudio(true);
+      statusCorujeta("Ouvindo você…","trabalhando","Fala o comando e toca em Parar. A transcrição vai para o campo, sem enviar.");
+    }catch(e){mostrarControlesAudio(false);
+      statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando.")}
   });
 }
 
