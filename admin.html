@@ -1283,7 +1283,7 @@ function ligarComando(){
   ligarMicrofone();
   setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)renderComando()},1000);
 }
-var gravador=null,pedacosAudio=[],reconhecimentoAtual=null,audioCancelado=false;
+var gravador=null,pedacosAudio=[],reconhecimentoAtual=null,audioCancelado=false,audioGravando=false,audioPararSolicitado=false;
 function mostrarControlesAudio(mostrar){
   var c=$("corujeta-audio-controles");if(c)c.hidden=!mostrar;
   var btn=$("corujeta-mic");
@@ -1302,13 +1302,16 @@ function preencherTranscricao(texto){
 function ligarMicrofone(){
   var btn=$("corujeta-mic");if(!btn)return;
   function pararAudio(){
+    if(!audioGravando)return;
+    audioPararSolicitado=true;
     if(reconhecimentoAtual){try{reconhecimentoAtual.stop()}catch(e){}return}
     if(gravador&&gravador.state==="recording")gravador.stop();
   }
   function cancelarAudio(){
-    audioCancelado=true;
+    audioCancelado=true;audioPararSolicitado=false;
     if(reconhecimentoAtual){try{reconhecimentoAtual.abort()}catch(e){try{reconhecimentoAtual.stop()}catch(_){}}return}
     if(gravador&&gravador.state==="recording"){gravador.stop();return}
+    audioGravando=false;
     mostrarControlesAudio(false);
     statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");
   }
@@ -1316,43 +1319,79 @@ function ligarMicrofone(){
   if(btnParar)btnParar.addEventListener("click",pararAudio);
   if(btnCancelar)btnCancelar.addEventListener("click",cancelarAudio);
   btn.addEventListener("click",async function(){
-    if(reconhecimentoAtual||(gravador&&gravador.state==="recording"))return;
-    audioCancelado=false;
+    if(audioGravando||reconhecimentoAtual||(gravador&&gravador.state==="recording"))return;
+    audioCancelado=false;audioPararSolicitado=false;
     var Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(Reconhecimento){
-      try{
-        var rec=new Reconhecimento(),partes=[],encerrado=false;
-        rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;
-        reconhecimentoAtual=rec;
-        mostrarControlesAudio(true);
-        statusCorujeta("Ouvindo você…","trabalhando","Fala o comando e toca em Parar. A transcrição vai para o campo, sem enviar.");
-        rec.onresult=function(e){
-          for(var i=e.resultIndex;i<e.results.length;i++){
-            if(e.results[i].isFinal)partes.push(e.results[i][0].transcript);
+      var partes=[],falhasSeguidas=0;
+      audioGravando=true;
+      mostrarControlesAudio(true);
+      statusCorujeta("Ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
+      var iniciarReconhecimento=function(){
+        if(!audioGravando||audioCancelado||audioPararSolicitado)return;
+        try{
+          var rec=new Reconhecimento();
+          rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;
+          reconhecimentoAtual=rec;
+          rec.onresult=function(e){
+            falhasSeguidas=0;
+            for(var i=e.resultIndex;i<e.results.length;i++){
+              if(e.results[i].isFinal)partes.push(e.results[i][0].transcript);
+            }
+          };
+          rec.onerror=function(e){
+            var erro=e&&e.error;
+            if(audioCancelado||erro==="aborted")return;
+            if(erro==="not-allowed"||erro==="service-not-allowed"){
+              audioGravando=false;reconhecimentoAtual=null;mostrarControlesAudio(false);
+              statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando. Nada foi enviado.");
+            }
+            /* no-speech/network/audio-capture: onend reinicia enquanto Gravando */
+          };
+          rec.onend=function(){
+            if(reconhecimentoAtual===rec)reconhecimentoAtual=null;
+            if(audioCancelado){
+              audioGravando=false;mostrarControlesAudio(false);
+              statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return;
+            }
+            if(audioPararSolicitado){
+              audioGravando=false;audioPararSolicitado=false;
+              preencherTranscricao(partes.join(" "));return;
+            }
+            if(audioGravando){
+              falhasSeguidas++;
+              setTimeout(iniciarReconhecimento,Math.min(250*falhasSeguidas,1500));
+            }
+          };
+          rec.start();
+        }catch(e){
+          reconhecimentoAtual=null;
+          if(audioGravando&&!audioCancelado&&!audioPararSolicitado){
+            falhasSeguidas++;
+            setTimeout(iniciarReconhecimento,Math.min(250*falhasSeguidas,1500));
           }
-        };
-        rec.onerror=function(e){
-          if(audioCancelado||(e&&e.error==="aborted"))return;
-          statusCorujeta("Não ouvi direito","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");
-        };
-        rec.onend=function(){
-          if(encerrado)return;encerrado=true;reconhecimentoAtual=null;
-          if(audioCancelado){mostrarControlesAudio(false);
-            statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return}
-          preencherTranscricao(partes.join(" "));
-        };
-        rec.start();return;
-      }catch(e){reconhecimentoAtual=null;mostrarControlesAudio(false)}
+        }
+      };
+      iniciarReconhecimento();return;
     }
     if(!navigator.mediaDevices||!window.MediaRecorder){
       statusCorujeta("Microfone não disponível aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
       return;
     }
+    audioGravando=true;
     try{
       var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(audioCancelado||audioPararSolicitado){
+        stream.getTracks().forEach(function(t){t.stop()});
+        audioGravando=false;mostrarControlesAudio(false);
+        if(audioCancelado)statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");
+        else preencherTranscricao("");
+        audioPararSolicitado=false;return;
+      }
       pedacosAudio=[];gravador=new MediaRecorder(stream);
       gravador.ondataavailable=function(e){if(e.data.size)pedacosAudio.push(e.data)};
       gravador.onstop=async function(){
+        audioGravando=false;audioPararSolicitado=false;
         stream.getTracks().forEach(function(t){t.stop()});
         if(audioCancelado){mostrarControlesAudio(false);pedacosAudio=[];
           statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return}
@@ -1374,8 +1413,8 @@ function ligarMicrofone(){
           statusCorujeta("Não consegui transcrever","erro",String(e.message||e)+" Nada foi enviado.")}
       };
       gravador.start();mostrarControlesAudio(true);
-      statusCorujeta("Ouvindo você…","trabalhando","Fala o comando e toca em Parar. A transcrição vai para o campo, sem enviar.");
-    }catch(e){mostrarControlesAudio(false);
+      statusCorujeta("Ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
+    }catch(e){audioGravando=false;mostrarControlesAudio(false);
       statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando.")}
   });
 }
