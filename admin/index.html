@@ -180,6 +180,14 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .msg .btn{margin-top:10px;padding:8px 14px;display:block}
 .msg .tempo{display:block;margin-top:6px;font-size:11px;color:var(--mut);font-family:"IBM Plex Mono",monospace}
 @media(max-width:640px){.corujeta-widget{right:10px;bottom:10px}.corujeta-panel{width:calc(100vw - 20px);max-height:calc(100vh - 88px)}.corujeta-pill small{max-width:190px}}
+/* Barra de rolagem do mini chat: fina, arredondada e discreta */
+.corujeta-panel,.corujeta-acoes,#corujeta-chat{scrollbar-width:thin;scrollbar-color:#ff6a26aa transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#corujeta-chat{padding-right:8px}
+.corujeta-panel::-webkit-scrollbar,.corujeta-acoes::-webkit-scrollbar,#corujeta-chat::-webkit-scrollbar{width:6px;height:6px}
+.corujeta-panel::-webkit-scrollbar-track,.corujeta-acoes::-webkit-scrollbar-track,#corujeta-chat::-webkit-scrollbar-track{background:transparent;border-radius:999px}
+.corujeta-panel::-webkit-scrollbar-thumb,.corujeta-acoes::-webkit-scrollbar-thumb,#corujeta-chat::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffb27a,#ff6a26);border-radius:999px;border:1px solid transparent;background-clip:padding-box}
+.corujeta-panel::-webkit-scrollbar-thumb:hover,.corujeta-acoes::-webkit-scrollbar-thumb:hover,#corujeta-chat::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffc49a,#ff7d3d);background-clip:padding-box}
+.corujeta-panel::-webkit-scrollbar-corner,.corujeta-acoes::-webkit-scrollbar-corner,#corujeta-chat::-webkit-scrollbar-corner{background:transparent}
 </style>
 </head>
 <body>
