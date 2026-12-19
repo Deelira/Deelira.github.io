@@ -1066,25 +1066,56 @@ async function chamarSincronizacao(dryRun,opcoes){
   feedbackComando(dryRun?"Testando sincronização sem gravar…":"Sincronizando agora…");
   var t0=performance.now();
   try{
-    var r=await fetch(SB_URL+"/functions/v1/live-fotos-sincronizar",{
-      method:"POST",cache:"no-store",
-      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({codigo:codigoAtual,dryRun:!!dryRun,laco:false})
-    });
-    var dados=await r.json().catch(function(){return{}});
-    if(!r.ok||dados.ok===false)throw new Error(dados.erro||("HTTP "+r.status));
+    var token=SB_KEY;
+    try{
+      var sessao=sbAuth?await sbAuth.auth.getSession():null;
+      if(sessao&&sessao.data&&sessao.data.session&&sessao.data.session.access_token)
+        token=sessao.data.session.access_token;
+    }catch(_){}
+    var dados=null,ultimoErro=null;
+    // Teste (dryRun) nao grava: pode repetir 1x se a rede falhar.
+    // Sincronizacao real nunca repete automaticamente.
+    for(var tentativa=0;tentativa<(dryRun?2:1);tentativa++){
+      var ctrl=window.AbortController?new AbortController():null;
+      var relogio=ctrl?setTimeout(function(){ctrl.abort()},25000):null;
+      try{
+        var r=await fetch(SB_URL+"/functions/v1/live-fotos-sincronizar",{
+          method:"POST",cache:"no-store",signal:ctrl?ctrl.signal:undefined,
+          headers:{apikey:SB_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          body:JSON.stringify({codigo:codigoAtual,dryRun:!!dryRun,laco:false})
+        });
+        dados=await r.json().catch(function(){return{}});
+        if(!r.ok||dados.ok===false)throw new Error(dados.erro||("HTTP "+r.status));
+        ultimoErro=null;break;
+      }catch(e){
+        ultimoErro=e;
+        var rede=!e||e.name==="AbortError"||/load failed|failed to fetch|network/i.test(String(e.message||e));
+        if(!dryRun||!rede||tentativa>=1)throw e;
+        feedbackComando("A primeira leitura falhou. Estou tentando de novo, sem gravar…");
+        await new Promise(function(res){setTimeout(res,800)});
+      }finally{if(relogio)clearTimeout(relogio)}
+    }
+    if(ultimoErro)throw ultimoErro;
     var res=Array.isArray(dados.resultado)?dados.resultado[0]:dados.resultado;
-    var detalhe=res?("Fotos na leitura: "+fmt(res.fotos)+(res.mudou?" · houve mudança":" · sem mudança")+(res.fontesComErro?" · pasta com erro":"")):"Resposta recebida.";
+    if(res&&res.erro)throw new Error(res.erro);
+    if(!res)throw new Error("evento nao encontrado ou encerrado");
+    var detalhe="Fotos na leitura: "+fmt(res.fotos||0)+(res.expirado?" · link expirado":res.semPasta?" · pasta ainda nao conectada":(res.mudou?" · houve mudança":" · sem mudança"))+(res.fontesComErro?" · pasta com erro":"");
     feedbackComando((dryRun?"Teste concluído. ":"Sincronização concluída. ")+detalhe+" ("+fmt(Math.round(performance.now()-t0))+"ms)");
     registrar("sync",(dryRun?"Teste de sincronização":"Sincronização forçada")+": "+detalhe);
     statusCorujeta("Pronto, chefe","pronta",detalhe);
     atualizarLive();
     return{ok:true,detalhe:detalhe};
   }catch(e){
-    feedbackComando("Não consegui sincronizar: "+String(e.message||e));
-    registrar("erro","Falha na sincronização: "+String(e.message||e));
-    statusCorujeta("Preciso da sua ajuda aqui, chefe","erro","A Edge Function não respondeu como esperado: "+String(e.message||e));
-    return{ok:false,detalhe:String(e.message||e)};
+    var bruto=String(e&&e.message||e||"erro desconhecido");
+    var rede=!e||e.name==="AbortError"||/load failed|failed to fetch|network/i.test(bruto);
+    var detalheErro=rede
+      ?(dryRun?"Não consegui concluir o teste: a conexão com o servidor de sincronização falhou. Nada foi gravado. Tenta de novo em alguns segundos, chefe."
+              :"Não consegui sincronizar: a conexão com o servidor falhou. Não repeti automaticamente para não gravar duas vezes; confere e tenta de novo, chefe.")
+      :("Não consegui "+(dryRun?"concluir o teste":"sincronizar")+": "+bruto+(dryRun?". Nada foi gravado.":""));
+    feedbackComando(detalheErro);
+    registrar("erro","Falha na sincronização: "+bruto);
+    statusCorujeta("Preciso da sua ajuda aqui, chefe","erro",detalheErro);
+    return{ok:false,detalhe:detalheErro};
   }
 }
 function contextoCorujeta(){
