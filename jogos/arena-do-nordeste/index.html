@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Arena do Nordeste — Protótipo</title>
+<title>Arena do Nordeste — Lobby e Batalha Demo</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
@@ -42,6 +42,204 @@
   #dica{text-align:center;font-size:12px;color:#d8b98f;margin-top:9px;min-height:16px}
   footer{display:none;padding:0 16px 8px;font-size:11px;color:#9c7c55;text-align:center;flex:none}
 
+
+  /* ===== Lobby premium / Guardiões da Fé / evolução de cartas ===== */
+  #guardiao-chip{display:flex;align-items:center;gap:7px;max-width:190px;padding:3px 10px 3px 4px;border:1px solid rgba(255,196,86,.55);border-radius:999px;background:linear-gradient(180deg,rgba(91,48,16,.92),rgba(42,22,8,.92));box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  #guardiao-chip .mini{width:30px;height:30px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 28%,#ffe6a8,#b96a1e 72%);flex:none;border:2px solid #ffd36b}
+  #guardiao-chip .mini svg{width:100%;height:100%;display:block}
+  #guardiao-chip b{font-size:11px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #guardiao-chip small{display:block;color:#ffd9a0;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase}
+  #msg-botoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #btn-lobby-msg{background:linear-gradient(180deg,#fff0c2,#e8b45a);color:#3a1d00}
+  #btn-bencao{position:relative;width:48px;height:48px;flex:none;border-radius:50%;padding:0;overflow:hidden;border:2px solid #ffd36b;background:radial-gradient(circle at 50% 25%,#fff3bd,#c47a22 75%);box-shadow:0 0 0 3px rgba(255,176,58,.18),0 7px 18px rgba(0,0,0,.45)}
+  #btn-bencao svg{width:100%;height:100%;display:block}
+  #btn-bencao .recarga{position:absolute;inset:0;display:grid;place-items:center;background:conic-gradient(rgba(20,8,0,.72) var(--pct,0%),transparent 0);color:#fff;font-size:13px;font-weight:900;text-shadow:0 2px 5px #000}
+  #btn-bencao.pronta{animation:bencaoPulsa 1.25s ease-in-out infinite}
+  #btn-bencao:disabled{filter:saturate(.55) brightness(.72);cursor:default}
+  @keyframes bencaoPulsa{0%,100%{box-shadow:0 0 0 3px rgba(255,211,107,.22),0 7px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 8px rgba(255,211,107,.38),0 7px 22px rgba(0,0,0,.5)}}
+  .carta .nivel{position:absolute;top:-7px;right:-4px;min-width:27px;padding:2px 5px;border-radius:999px;background:linear-gradient(180deg,#ffe89a,#d99a25);color:#3a1d00;font-size:9px;font-weight:900;border:1px solid #fff0b3;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  .carta .estrelas{display:block;color:#ffd36b;font-size:9px;letter-spacing:1px;line-height:1;text-shadow:0 1px 3px #000}
+  .carta.evo-2{border-color:#c98d4e}.carta.evo-3{border-color:#ffd36b;box-shadow:0 0 14px rgba(255,211,107,.28)}
+  .carta.evo-4{border-color:#ff9ed2;box-shadow:0 0 18px rgba(232,78,155,.38)}
+  .carta.evo-5{border-color:#fff0a8;background:radial-gradient(120% 90% at 50% 0%,#9a5a18 0%,#54300e 52%,#2a1400 100%);box-shadow:0 0 22px rgba(255,211,107,.55)}
+
+  #lobby{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;color:#fff7ea;background:radial-gradient(900px 560px at 50% -12%,rgba(255,176,58,.42),transparent 62%),radial-gradient(700px 520px at 85% 78%,rgba(126,58,160,.36),transparent 64%),linear-gradient(180deg,#211033 0%,#3a1730 38%,#2a1408 100%)}
+  #lobby.oculto{display:none}
+  #lobby-shell{position:relative;width:min(540px,100%);height:100%;max-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;overflow:hidden;background:linear-gradient(180deg,rgba(43,20,68,.72),rgba(35,16,42,.58) 42%,rgba(43,20,8,.72));box-shadow:0 0 70px rgba(0,0,0,.55)}
+  #lobby-shell:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px 300px at 50% 48%,rgba(255,224,150,.28),transparent 68%),linear-gradient(90deg,rgba(255,255,255,.05),transparent 18%,transparent 82%,rgba(255,255,255,.05))}
+  #lobby-shell:after{content:"";position:absolute;left:-10%;right:-10%;bottom:54px;height:34%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,154,54,.12));transform:perspective(240px) rotateX(58deg);transform-origin:bottom;border-top:1px solid rgba(255,211,107,.18)}
+  .lobby-topo,.lobby-perfil,.lobby-palco,.lobby-progresso,.lobby-batalha,.lobby-nav{position:relative;z-index:2}
+  .lobby-topo{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.82fr)) 38px;gap:6px;align-items:center;padding:calc(7px + env(safe-area-inset-top)) 9px 5px}
+  .recurso{min-width:0;height:34px;display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,rgba(20,12,38,.88),rgba(12,7,24,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px rgba(0,0,0,.28);font-weight:900;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .recurso .icone{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0a8,#f0a51f 62%,#9a5a08);color:#4a2400;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+  .recurso.gemas .icone{background:radial-gradient(circle at 35% 28%,#b9ffd0,#25c95e 62%,#087a35);color:#eaffef}
+  .recurso.trofeus .icone{background:radial-gradient(circle at 35% 28%,#ffe89a,#e8a91c 62%,#8a5200)}
+  #perfil-topo{cursor:pointer;text-align:left;color:#fff7ea}
+  #perfil-topo .avatar{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ffb03a,#8a3ffc);border:2px solid #ffd36b;font-size:11px;font-weight:1000;color:#fff;text-shadow:0 1px 3px #000}
+  #perfil-topo .quem{min-width:0;line-height:1.02}
+  #perfil-topo b{display:block;max-width:96px;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  #perfil-topo small{display:block;color:#ffd9a0;font-size:9px;font-weight:800}
+  .btn-icone{width:38px;height:34px;padding:0;border-radius:12px;background:linear-gradient(180deg,#5b3a9e,#352064);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 13px rgba(0,0,0,.3);font-size:16px}
+  .lobby-perfil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:2px 10px 4px;align-items:stretch}
+  .cartao-perfil{position:relative;min-height:66px;overflow:hidden;border-radius:18px;border:1px solid rgba(255,211,107,.42);background:linear-gradient(100deg,rgba(94,35,14,.94),rgba(48,22,72,.92) 58%,rgba(24,12,44,.94));padding:9px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.3)}
+  .cartao-perfil:after{content:"";position:absolute;right:-28px;top:-42px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,211,107,.42),transparent 68%)}
+  .cartao-perfil .cidade{color:#ffd36b;font-size:10px;font-weight:1000;letter-spacing:.13em;text-transform:uppercase}
+  .cartao-perfil h2{position:relative;z-index:1;font-size:21px;line-height:1.02;text-shadow:0 3px 8px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cartao-perfil p{position:relative;z-index:1;color:#ffe2b0;font-size:11px;font-weight:700;margin-top:2px}
+  .atalhos-topo{display:flex;gap:6px;align-items:stretch}
+  .atalhos-topo button{width:52px;padding:5px 2px;border-radius:16px;background:linear-gradient(180deg,#6842b8,#3c2476);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 16px rgba(0,0,0,.28);font-size:10px;line-height:1.05}
+  .atalhos-topo span{display:block;font-size:19px;margin-bottom:2px}
+  .lobby-palco{min-height:0;display:grid;grid-template-columns:58px minmax(0,1fr) 58px;align-items:center;padding:0 8px}
+  .atalhos-laterais{display:flex;flex-direction:column;gap:12px;align-items:center;z-index:4}
+  .atalhos-laterais button{width:54px;height:54px;padding:3px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffe89a,#f0a51f 58%,#9a5a08);border:3px solid #ffe2a0;color:#3a1d00;box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.45);font-size:9px;line-height:1.02}
+  .atalhos-laterais span{display:block;font-size:20px;line-height:1}
+  .guardiao-centro{position:relative;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .guardiao-halo{position:absolute;top:2%;width:min(74vw,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.78) 0 18%,rgba(255,190,74,.38) 38%,rgba(255,140,40,.12) 58%,transparent 72%);filter:blur(.2px);animation:haloRespira 3.4s ease-in-out infinite}
+  .guardiao-halo:before,.guardiao-halo:after{content:"";position:absolute;inset:9%;border-radius:50%;border:2px solid rgba(255,226,160,.34)}
+  .guardiao-halo:after{inset:20%;border-style:dashed;animation:giraLento 22s linear infinite}
+  @keyframes haloRespira{0%,100%{transform:scale(.97);opacity:.82}50%{transform:scale(1.035);opacity:1}}
+  @keyframes giraLento{to{transform:rotate(360deg)}}
+  #guardiao-figura{position:relative;z-index:2;height:min(43dvh,380px);max-height:calc(100% - 92px);min-height:190px;filter:drop-shadow(0 18px 18px rgba(0,0,0,.42));animation:guardiaoFlutua 3.2s ease-in-out infinite}
+  #guardiao-figura svg{height:100%;width:auto;display:block}
+  @keyframes guardiaoFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .pedestal{position:relative;z-index:1;width:min(78vw,340px);height:42px;margin-top:-24px;border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#ffe2a0 0 12%,#b96a1e 34%,#5a2c12 68%,#2a1408 100%);box-shadow:0 18px 28px rgba(0,0,0,.48),inset 0 5px 10px rgba(255,255,255,.28)}
+  .pedestal:before{content:"";position:absolute;left:13%;right:13%;top:7px;height:18px;border-radius:50%;background:rgba(43,20,68,.72);border:2px solid rgba(255,211,107,.55)}
+  .guardiao-nome{position:relative;z-index:3;margin-top:-7px;text-align:center;padding:6px 14px 5px;border-radius:16px;background:linear-gradient(180deg,rgba(35,16,52,.92),rgba(24,10,36,.92));border:1px solid rgba(255,211,107,.5);box-shadow:0 9px 20px rgba(0,0,0,.36);max-width:92%}
+  .guardiao-nome h2{font-size:clamp(19px,5.4vw,27px);line-height:1;text-shadow:0 3px 8px #000}
+  .guardiao-nome p{color:#ffd9a0;font-size:11px;font-weight:800;margin-top:2px}
+  .guardiao-nome .bencao{color:#fff0c2;font-size:11px}
+  .seletor-guardioes{position:relative;z-index:4;display:flex;gap:7px;margin-top:7px}
+  .seletor-guardioes button{width:58px;height:58px;padding:2px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(91,58,158,.92),rgba(43,24,84,.94));border:2px solid rgba(255,255,255,.22);box-shadow:0 7px 16px rgba(0,0,0,.34)}
+  .seletor-guardioes button.ativo{border-color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.25),0 9px 20px rgba(0,0,0,.4);transform:translateY(-3px)}
+  .seletor-guardioes svg{width:100%;height:100%;display:block}
+  .temporada-mini{align-self:start;margin-top:18px;padding:8px 6px;border-radius:16px;text-align:center;background:linear-gradient(180deg,#ffcf4d,#e88a16);color:#4a2400;border:2px solid #ffe89a;box-shadow:0 9px 20px rgba(0,0,0,.34);font-size:10px;line-height:1.08}
+  .temporada-mini span{display:block;font-size:23px}.temporada-mini b{display:block;font-size:11px}
+  .lobby-progresso{margin:4px 12px 0;padding:7px 10px;border-radius:16px;background:rgba(20,10,34,.78);border:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .lobby-progresso .bau-icone{font-size:27px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+  .barra-progresso{height:13px;border-radius:999px;overflow:hidden;background:#1c0f2c;border:1px solid rgba(255,255,255,.18)}
+  .barra-progresso i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8a3ffc,#e84e9b,#ffb03a);transition:width .45s ease}
+  .lobby-progresso small{display:block;color:#ffd9a0;font-weight:800;font-size:10px;margin-top:2px}
+  .lobby-progresso b{font-size:12px}
+  .lobby-batalha{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:9px;align-items:stretch;padding:9px 12px 8px}
+  .lobby-batalha .lado{padding:4px;border-radius:18px;background:linear-gradient(180deg,#6842b8,#3c2476);border:2px solid rgba(255,255,255,.22);color:#fff;overflow:hidden;box-shadow:0 9px 20px rgba(0,0,0,.34)}
+  .lobby-batalha .lado svg{width:100%;height:46px;display:block}
+  .lobby-batalha .lado small{display:block;font-size:9px;font-weight:1000;letter-spacing:.06em;text-transform:uppercase}
+  #btn-batalha{position:relative;min-height:72px;border-radius:20px;border:3px solid #ffe89a;background:linear-gradient(180deg,#ffd23c,#f59b16 58%,#d96d08);color:#fff;text-shadow:0 3px 0 rgba(122,52,0,.55),0 5px 12px rgba(0,0,0,.35);box-shadow:0 10px 0 #8a4300,0 18px 30px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.65);font-size:clamp(27px,8vw,40px);letter-spacing:.02em;text-transform:uppercase}
+  #btn-batalha small{display:block;font-size:11px;letter-spacing:.08em;text-shadow:0 2px 4px rgba(122,52,0,.55)}
+  #btn-batalha:active{transform:translateY(5px);box-shadow:0 5px 0 #8a4300,0 12px 22px rgba(0,0,0,.4)}
+  .lobby-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(48,36,78,.96),rgba(22,16,42,.98));border-top:1px solid rgba(255,255,255,.16)}
+  .lobby-nav button{min-height:58px;padding:4px 2px;border-radius:14px;background:transparent;color:#d9ccff;box-shadow:none;font-size:10px;line-height:1.05}
+  .lobby-nav button span{display:block;font-size:23px;line-height:1.05;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+  .lobby-nav button.ativo{background:linear-gradient(180deg,#ffb03a,#e87912);color:#fff;text-shadow:0 2px 4px rgba(90,35,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 16px rgba(0,0,0,.3)}
+  .painel-lobby{position:absolute;z-index:12;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));bottom:76px;display:none;flex-direction:column;overflow:hidden;border-radius:24px;border:1px solid rgba(255,211,107,.48);background:linear-gradient(180deg,rgba(48,24,78,.98),rgba(28,14,44,.98) 45%,rgba(36,18,10,.98));box-shadow:0 24px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.16)}
+  .painel-lobby.aberto{display:flex}
+  .painel-cabeca{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px 10px;border-bottom:1px solid rgba(255,255,255,.13)}
+  .painel-cabeca h2{font-size:22px;line-height:1}.painel-cabeca p{color:#ffd9a0;font-size:11px;font-weight:700;margin-top:3px}
+  .fechar-painel{width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:none;font-size:18px}
+  #painel-conteudo{overflow:auto;padding:13px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .aviso-demo{padding:10px 12px;border-radius:15px;background:rgba(255,176,58,.13);border:1px solid rgba(255,211,107,.36);color:#ffe2b0;font-size:12px;line-height:1.45;margin-bottom:12px}
+  .grade-cartas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .carta-evolucao{position:relative;padding:11px;border-radius:19px;border:2px solid rgba(255,255,255,.16);background:radial-gradient(120% 90% at 50% 0%,#6b4423,#35200f 58%,#211106);box-shadow:0 12px 24px rgba(0,0,0,.34);overflow:hidden}
+  .carta-evolucao.evo-2{border-color:#c98d4e}.carta-evolucao.evo-3{border-color:#ffd36b;box-shadow:0 0 20px rgba(255,211,107,.28)}
+  .carta-evolucao.evo-4{border-color:#ff9ed2;box-shadow:0 0 24px rgba(232,78,155,.34)}
+  .carta-evolucao.evo-5{border-color:#fff0a8;background:radial-gradient(120% 90% at 50% 0%,#9a5a18,#54300e 55%,#2a1400);box-shadow:0 0 28px rgba(255,211,107,.48)}
+  .carta-evolucao canvas{width:92px;height:80px;display:block;margin:0 auto;filter:drop-shadow(0 8px 9px rgba(0,0,0,.45))}
+  .carta-evolucao h3{text-align:center;font-size:16px;line-height:1.1;margin-top:2px}
+  .carta-evolucao .meta{text-align:center;color:#ffd9a0;font-size:11px;font-weight:900;margin:3px 0}
+  .carta-evolucao .meta .estrelas{color:#ffd36b;letter-spacing:2px}
+  .fragmentos{display:flex;gap:4px;margin:8px 0}
+  .fragmentos i{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.12)}
+  .fragmentos i.on{background:linear-gradient(90deg,#57c8ff,#8a3ffc,#e84e9b)}
+  .atributos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  .atributos div{padding:7px;border-radius:12px;background:rgba(0,0,0,.24);font-size:11px;line-height:1.35}
+  .atributos b{display:block;color:#fff;font-size:13px}.atributos .ganho{color:#8dff9a;font-weight:900}
+  .btn-video{width:100%;padding:11px 8px;border-radius:14px;background:linear-gradient(180deg,#57c8ff,#2478e8);color:#fff;text-shadow:0 2px 4px rgba(0,40,90,.5);box-shadow:0 6px 0 #14509e,0 12px 20px rgba(0,0,0,.32);font-size:13px}
+  .btn-video:disabled{background:linear-gradient(180deg,#8a7a68,#5a4a3a);box-shadow:none;color:#ffe2b0}
+  .carta-evolucao.subiu{animation:subiuNivel .85s ease}
+  @keyframes subiuNivel{0%{transform:scale(1)}35%{transform:scale(1.045);filter:brightness(1.45)}100%{transform:scale(1)}}
+  .lista-lobby{display:grid;gap:10px}
+  .item-lobby{display:flex;gap:11px;align-items:center;padding:12px;border-radius:17px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.13)}
+  .item-lobby .icone{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#ffb03a,#8a3ffc);font-size:25px;box-shadow:0 8px 16px rgba(0,0,0,.3)}
+  .item-lobby h3{font-size:16px}.item-lobby p{color:#e8d8bd;font-size:12px;line-height:1.4;margin-top:2px}
+  .item-lobby .valor{margin-left:auto;text-align:right;color:#ffd36b;font-weight:1000;white-space:nowrap}
+  .bau-grande{text-align:center;padding:8px 0 14px}.bau-grande .bau{font-size:92px;line-height:1;filter:drop-shadow(0 18px 20px rgba(0,0,0,.45));animation:guardiaoFlutua 2.8s ease-in-out infinite}
+  .btn-largo{width:100%;margin-top:11px;padding:13px;border-radius:16px}
+  .btn-secundario{background:linear-gradient(180deg,#6842b8,#3c2476);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 7px 16px rgba(0,0,0,.3)}
+  .btn-perigo{background:linear-gradient(180deg,#e84a3c,#a51f16);color:#fff;box-shadow:0 7px 16px rgba(0,0,0,.3)}
+  .form-cadastro{display:grid;gap:11px}
+  .campo label{display:block;font-size:12px;font-weight:1000;letter-spacing:.04em;margin:0 0 5px 3px;color:#ffe2b0}
+  .campo input{width:100%;min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(12,7,24,.72);color:#fff;padding:11px 13px;font:inherit;font-size:16px;outline:none}
+  .campo input:focus{border-color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.2)}
+  .campo .erro{display:none;color:#ffb0a0;font-size:11px;font-weight:800;margin:4px 3px 0;line-height:1.35}
+  .campo.invalido input{border-color:#ff7a59}.campo.invalido .erro{display:block}
+  .consentimento{display:flex;gap:10px;align-items:flex-start;padding:11px;border-radius:15px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);font-size:12px;line-height:1.45;color:#f3e4c8}
+  .consentimento input{width:21px;height:21px;flex:none;accent-color:#ffb03a;margin-top:1px}
+  .privacidade{font-size:11.5px;line-height:1.5;color:#d8c6a8}
+  .perfil-resumo{display:flex;gap:12px;align-items:center;padding:13px;border-radius:18px;background:linear-gradient(100deg,rgba(94,35,14,.9),rgba(48,22,72,.9));border:1px solid rgba(255,211,107,.38);margin-bottom:12px}
+  .perfil-resumo .avatar{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ffb03a,#8a3ffc);border:3px solid #ffd36b;font-size:20px;font-weight:1000}
+  .perfil-resumo h3{font-size:20px}.perfil-resumo p{color:#ffd9a0;font-size:12px;line-height:1.4}
+  .modal-demo{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(8,4,16,.78);backdrop-filter:blur(5px)}
+  .modal-demo.aberto{display:grid}
+  .video-caixa{width:min(460px,100%);overflow:hidden;border-radius:24px;border:1px solid rgba(255,211,107,.5);background:linear-gradient(180deg,#352064,#1c0f2c);box-shadow:0 28px 70px rgba(0,0,0,.65)}
+  .video-palco{position:relative;min-height:250px;display:grid;place-items:center;overflow:hidden;text-align:center;padding:24px;background:radial-gradient(300px 220px at 50% 20%,rgba(255,224,150,.75),transparent 65%),linear-gradient(180deg,#7a2c12,#3a1730 58%,#211033)}
+  .video-palco:before{content:"";position:absolute;left:-15%;right:-15%;bottom:-52px;height:120px;border-radius:50%;background:#2f6b2f;box-shadow:0 -18px 40px rgba(255,176,58,.22)}
+  .video-palco .sol{position:absolute;top:28px;left:50%;width:92px;height:92px;margin-left:-46px;border-radius:50%;background:radial-gradient(circle,#fff3bd,#ffb03a 62%,#e87912);box-shadow:0 0 55px rgba(255,176,58,.75);animation:haloRespira 2.4s ease-in-out infinite}
+  .video-palco .conteudo{position:relative;z-index:2;margin-top:88px}
+  .video-palco h2{font-size:28px;text-shadow:0 4px 12px rgba(0,0,0,.5)}
+  .video-palco p{color:#ffe2b0;font-weight:800;margin-top:5px}
+  .video-palco .play{width:58px;height:58px;margin:14px auto 0;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);color:#7a2c12;font-size:25px;box-shadow:0 12px 26px rgba(0,0,0,.4)}
+  .video-rodape{padding:14px}
+  .video-progresso{height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16)}
+  .video-progresso i{display:block;height:100%;width:0;background:linear-gradient(90deg,#57c8ff,#8a3ffc,#ffb03a)}
+  .video-status{display:flex;justify-content:space-between;gap:10px;color:#ffd9a0;font-size:12px;font-weight:900;margin:8px 2px 12px}
+  .video-botoes{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+  .video-botoes button{padding:12px 8px;border-radius:14px}
+  #btn-cancelar-video{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+  #btn-receber-fragmento:disabled{filter:grayscale(.7) brightness(.65);box-shadow:none}
+  .confirmacao-caixa{width:min(420px,100%);padding:20px;border-radius:24px;border:1px solid rgba(255,176,160,.45);background:linear-gradient(180deg,#352064,#1c0f2c);box-shadow:0 28px 70px rgba(0,0,0,.65);text-align:center}
+  .confirmacao-caixa h2{font-size:24px}.confirmacao-caixa p{color:#e8d8bd;line-height:1.5;margin:9px 0 16px}
+  .confirmacao-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #toast-lobby{position:absolute;z-index:30;left:50%;bottom:154px;transform:translate(-50%,16px);max-width:88%;padding:11px 15px;border-radius:999px;background:rgba(20,10,34,.94);border:1px solid rgba(255,211,107,.55);color:#fff0c2;font-size:13px;font-weight:900;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+  #toast-lobby.mostra{opacity:1;transform:translate(-50%,0)}
+  @media (max-height:760px){
+    .cartao-perfil{min-height:56px;padding:7px 11px}.cartao-perfil h2{font-size:18px}
+    .atalhos-topo button{width:47px}.atalhos-laterais button{width:48px;height:48px}
+    #guardiao-figura{height:min(36dvh,310px);min-height:155px}
+    .guardiao-nome{padding:5px 11px}.guardiao-nome p{font-size:10px}
+    .seletor-guardioes button{width:50px;height:50px}
+    .lobby-batalha{padding-top:6px}.lobby-batalha .lado svg{height:38px}#btn-batalha{min-height:62px}
+    .lobby-nav button{min-height:52px}.lobby-nav button span{font-size:20px}
+    .painel-lobby{bottom:68px}
+  }
+  @media (max-height:650px){
+    .lobby-topo{padding-top:calc(4px + env(safe-area-inset-top))}.recurso{height:30px}
+    .cartao-perfil{min-height:48px}.cartao-perfil p{display:none}.atalhos-topo button{font-size:9px}
+    #guardiao-figura{height:min(31dvh,245px);min-height:128px}.pedestal{height:30px;margin-top:-18px}
+    .guardiao-nome h2{font-size:18px}.guardiao-nome .bencao{display:none}
+    .seletor-guardioes{margin-top:4px}.seletor-guardioes button{width:43px;height:43px;border-radius:14px}
+    .lobby-progresso{padding:5px 9px}.lobby-progresso .bau-icone{font-size:22px}
+    #btn-batalha{min-height:54px;font-size:27px}.lobby-batalha .lado svg{height:31px}
+    .lobby-nav button{min-height:47px;font-size:9px}.lobby-nav button span{font-size:18px}
+    .painel-lobby{bottom:61px}
+  }
+  @media (max-width:600px){
+    .lobby-topo{grid-template-columns:minmax(0,1.08fr) repeat(3,minmax(0,.76fr)) 34px;gap:4px;padding-left:6px;padding-right:6px}
+    .recurso{font-size:10.5px;padding:2px 5px 2px 2px;gap:3px}
+    .recurso .icone{width:21px;height:21px;font-size:12px}
+    #perfil-topo .avatar{width:24px;height:24px;font-size:10px}
+    #perfil-topo b{max-width:62px;font-size:11px}#perfil-topo small{font-size:8px}
+    .btn-icone{width:34px}
+    #guardiao-chip{max-width:116px;padding-right:7px}
+    #guardiao-chip .mini{width:26px;height:26px}
+    .lobby-palco{grid-template-columns:52px minmax(0,1fr) 52px;padding-left:4px;padding-right:4px}
+    .atalhos-laterais button{width:50px;height:50px}
+    .temporada-mini{padding:7px 3px}
+  }
+  @media (min-width:700px){
+    #lobby-shell{height:min(940px,100dvh);border-left:1px solid rgba(255,211,107,.28);border-right:1px solid rgba(255,211,107,.28)}
+    .grade-cartas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
   @media (max-width:600px){
     header{padding:4px 14px 0}h1{font-size:16px}.slogan{display:none}
     #hud{padding:0 14px 4px}#timer{font-size:16px;padding:1px 12px}.crowns{font-size:13px}
@@ -51,6 +249,8 @@
     .carta .nome{min-height:19px;font-size:9.5px}
     #proxima{width:46px}#proxima canvas.ico{width:32px;height:29px}
     #dica{display:none}
+    #guardiao-chip{max-width:132px}#guardiao-chip b{font-size:10px}
+    #btn-bencao{width:42px;height:42px}
   }
   @media (max-height:760px){
     header{padding-top:5px}h1{font-size:16px}.slogan{display:none}
@@ -70,7 +270,7 @@
 <body>
 <header>
   <div><h1>Arena do <span>Nordeste</span></h1><div class="slogan">Defenda sua cidade</div></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="slogan">Treino × Máquina</div><button id="btn-som" aria-label="Ligar ou desligar o som" title="Toque na tela para ligar o som" style="padding:5px 11px;font-size:14px">🔈</button></div>
+  <div style="display:flex;align-items:center;gap:8px"><div id="guardiao-chip" title="Guardião da Fé escolhido"></div><div class="slogan">Treino × Máquina</div><button id="btn-som" aria-label="Ligar ou desligar o som" title="Toque na tela para ligar o som" style="padding:5px 11px;font-size:14px">🔈</button></div>
 </header>
 <div id="hud">
   <div class="crowns" id="coroas-inimigo">♛♛♛</div>
@@ -79,14 +279,113 @@
 </div>
 <div id="wrap">
   <canvas id="cv" width="420" height="640"></canvas>
-  <div id="msg"><h2 id="msg-titulo"></h2><p id="msg-texto"></p><button id="btn-denovo">Jogar de novo</button></div>
+  <div id="msg"><h2 id="msg-titulo"></h2><p id="msg-texto"></p><div id="msg-botoes"><button id="btn-denovo">Jogar de novo</button><button id="btn-lobby-msg">Voltar ao lobby</button></div></div>
 </div>
 <div id="baixo">
-  <div id="forro-linha"><div id="forro-num">5</div><div id="forro"></div><div id="arrasta">ARRASTA-PÉ ×2</div></div>
+  <div id="forro-linha"><div id="forro-num">5</div><div id="forro"></div><div id="arrasta">ARRASTA-PÉ ×2</div><button id="btn-bencao" aria-label="Usar bênção do guardião" title="Bênção do guardião"></button></div>
   <div id="mao"></div>
   <div id="dica">Toque numa carta e depois na sua metade da arena.</div>
 </div>
-<footer>Protótipo contra a máquina · Arena do Nordeste · Alisson Lira</footer>
+<footer>Modo demo contra a máquina · Arena do Nordeste · Alisson Lira</footer>
+
+<section id="lobby" aria-label="Lobby da Arena do Nordeste">
+  <div id="lobby-shell">
+    <div class="lobby-topo">
+      <button class="recurso" id="perfil-topo" aria-label="Abrir perfil do jogador"></button>
+      <div class="recurso trofeus" title="Troféus demonstrativos"><span class="icone">🏆</span><span id="res-trofeus">0</span></div>
+      <div class="recurso" title="Moedas demonstrativas"><span class="icone">●</span><span id="res-moedas">0</span></div>
+      <div class="recurso gemas" title="Gemas demonstrativas"><span class="icone">◆</span><span id="res-gemas">0</span></div>
+      <button class="btn-icone" id="btn-som-lobby" aria-label="Ligar ou desligar o som">🔈</button>
+    </div>
+    <div class="lobby-perfil">
+      <div class="cartao-perfil">
+        <div class="cidade" id="perfil-cidade">Cajazeiras · Sertão</div>
+        <h2 id="perfil-nome">Visitante</h2>
+        <p id="perfil-sub">Modo demo · defenda sua cidade</p>
+      </div>
+      <div class="atalhos-topo">
+        <button data-painel="cidade"><span>👥</span>Cidade</button>
+        <button data-painel="temporada"><span>📰</span>Novidades</button>
+        <button data-painel="menu"><span>☰</span>Menu</button>
+      </div>
+    </div>
+    <main class="lobby-palco">
+      <div class="atalhos-laterais">
+        <button data-painel="guardioes" aria-label="Escolher guardião"><span>🕊️</span>Guardiões</button>
+        <button data-painel="bau" aria-label="Abrir baú"><span>🎁</span>Baú</button>
+        <button data-painel="cartas" aria-label="Ver cartas"><span>🃏</span>Cartas</button>
+      </div>
+      <div class="guardiao-centro">
+        <div class="guardiao-halo"></div>
+        <div id="guardiao-figura" aria-live="polite"></div>
+        <div class="pedestal"></div>
+        <div class="guardiao-nome">
+          <h2 id="guardiao-nome">Padre Cícero</h2>
+          <p id="guardiao-origem">Juazeiro do Norte · CE</p>
+          <p class="bencao" id="guardiao-bencao"></p>
+        </div>
+        <div class="seletor-guardioes" id="seletor-guardioes" aria-label="Escolher Guardião da Fé"></div>
+      </div>
+      <button class="temporada-mini" data-painel="temporada"><span>🎆</span><b>São João</b>temporada demo</button>
+    </main>
+    <div class="lobby-progresso">
+      <div class="bau-icone">🧰</div>
+      <div><div class="barra-progresso"><i id="bau-barra"></i></div><small>Baú da Feira · progresso demonstrativo</small></div>
+      <b id="bau-texto">0/10</b>
+    </div>
+    <div class="lobby-batalha">
+      <button class="lado" id="btn-guardiao-lado" data-painel="guardioes" aria-label="Trocar guardião"></button>
+      <button id="btn-batalha">Batalha<small>Demo · contra a máquina</small></button>
+      <button class="lado" data-painel="temporada" aria-label="Abrir temporada"><span style="font-size:31px;line-height:1">⭐</span><small>Temporada</small></button>
+    </div>
+    <nav class="lobby-nav" aria-label="Navegação do lobby">
+      <button data-painel="bau"><span>🧰</span>Baú</button>
+      <button data-painel="cartas"><span>🃏</span>Cartas</button>
+      <button data-acao="batalha" class="ativo"><span>⚔️</span>Batalha</button>
+      <button data-painel="temporada"><span>🎺</span>Temporada</button>
+      <button data-painel="cidade"><span>🛡️</span>Cidade</button>
+    </nav>
+    <aside class="painel-lobby" id="painel-lobby" aria-label="Painel do lobby">
+      <div class="painel-cabeca">
+        <div><h2 id="painel-titulo">Painel</h2><p id="painel-subtitulo"></p></div>
+        <button class="fechar-painel" id="btn-fechar-painel" aria-label="Fechar painel">×</button>
+      </div>
+      <div id="painel-conteudo"></div>
+    </aside>
+    <div id="toast-lobby" role="status"></div>
+  </div>
+</section>
+<div class="modal-demo" id="video-demo" role="dialog" aria-modal="true" aria-labelledby="video-titulo">
+  <div class="video-caixa">
+    <div class="video-palco">
+      <div class="sol"></div>
+      <div class="conteudo">
+        <h2 id="video-titulo">Anúncio recompensado</h2>
+        <p id="video-subtitulo">Espaço demonstrativo da Arena do Nordeste</p>
+        <div class="play">▶</div>
+      </div>
+    </div>
+    <div class="video-rodape">
+      <div class="video-progresso"><i id="video-barra"></i></div>
+      <div class="video-status"><span id="video-status">Assistindo demonstração…</span><span id="video-tempo">5s</span></div>
+      <div class="video-botoes">
+        <button id="btn-cancelar-video">Cancelar</button>
+        <button id="btn-receber-fragmento" disabled>Receber fragmento</button>
+      </div>
+      <p class="privacidade" style="margin-top:10px">Demonstração: ainda não há rede de anúncios real ligada, nenhuma receita é gerada e nenhum dado sai do aparelho.</p>
+    </div>
+  </div>
+</div>
+<div class="modal-demo" id="confirmacao-demo" role="dialog" aria-modal="true" aria-labelledby="confirmacao-titulo">
+  <div class="confirmacao-caixa">
+    <h2 id="confirmacao-titulo">Confirmar?</h2>
+    <p id="confirmacao-texto"></p>
+    <div class="confirmacao-botoes">
+      <button class="btn-secundario" id="btn-confirmacao-nao">Voltar</button>
+      <button class="btn-perigo" id="btn-confirmacao-sim">Apagar</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -109,6 +408,649 @@ const CARTAS={
 };
 const BARALHO=Object.keys(CARTAS);
 
+// ===== Lobby, Guardiões da Fé, cadastro local e evolução de cartas =====
+const GUARDIOES={
+  'padre-cicero':{nome:'Padre Cícero',origem:'Juazeiro do Norte · CE',titulo:'Guardião da Fé do Cariri',
+    bencao:'Proteção do Padim',descricao:'Cura 220 de vida das suas torres vivas.',recarga:45,cor:'#2b2118',destaque:'#ffd36b'},
+  'frei-damiao':{nome:'Frei Damião',origem:'São Joaquim do Monte · PE',titulo:'Missionário do Nordeste',
+    bencao:'Fôlego das Missões',descricao:'Ganha 1,5 de forró e o forró enche o dobro por 8s.',recarga:40,cor:'#6b4423',destaque:'#ffb03a'},
+  'irma-dulce':{nome:'Irmã Dulce',origem:'Salvador · BA',titulo:'Anjo bom da Bahia',
+    bencao:'Mãos da Caridade',descricao:'Cura 35% da vida das suas tropas e solta quem estiver preso.',recarga:40,cor:'#f3ead8',destaque:'#57c8ff'}
+};
+const NIVEL_MAXIMO_CARTA=5;
+const FRAGMENTOS_PARA_SUBIR={1:3,2:5,3:8,4:12};
+const CHAVE_PROGRESSO='arena-do-nordeste-progresso-v1';
+let telaAtual='lobby',painelAtual=null,acaoPendenteCadastro=null,videoAtual=null,confirmacaoAtual=null,toastTimer=null;
+
+function progressoPadrao(){
+  const cartas={};for(const id of BARALHO)cartas[id]={nivel:1,fragmentos:0};
+  return {versao:1,guardiao:'padre-cicero',cidade:'Cajazeiras',nivelJogador:7,trofeus:1115,moedas:12500,gemas:120,
+    bau:6,bauMeta:10,cartas,perfil:null,sessaoAtiva:false,
+    estatisticas:{batalhas:0,vitorias:0,bencaos:0,videos:0,evolucoes:0}};
+}
+function normalizarProgresso(bruto){
+  const base=progressoPadrao(),p=(bruto&&typeof bruto==='object')?bruto:{};
+  const out={...base,...p,cartas:{...base.cartas},estatisticas:{...base.estatisticas,...(p.estatisticas||{})}};
+  if(!GUARDIOES[out.guardiao])out.guardiao='padre-cicero';
+  for(const id of BARALHO){
+    const c=(p.cartas&&p.cartas[id])||{};
+    out.cartas[id]={nivel:Math.max(1,Math.min(NIVEL_MAXIMO_CARTA,Number(c.nivel)||1)),
+      fragmentos:Math.max(0,Number(c.fragmentos)||0)};
+    if(out.cartas[id].nivel>=NIVEL_MAXIMO_CARTA)out.cartas[id].fragmentos=0;
+  }
+  out.bau=Math.max(0,Math.min(out.bauMeta,Number(out.bau)||0));
+  out.sessaoAtiva=!!(out.perfil&&out.sessaoAtiva);
+  return out;
+}
+function carregarProgresso(){
+  try{return normalizarProgresso(JSON.parse(localStorage.getItem(CHAVE_PROGRESSO)||'null'));}
+  catch(e){return progressoPadrao();}
+}
+let progresso=carregarProgresso();
+function salvarProgresso(){
+  try{localStorage.setItem(CHAVE_PROGRESSO,JSON.stringify(progresso));return true;}
+  catch(e){return false;}
+}
+const guardiaoAtual=()=>GUARDIOES[progresso.guardiao]||GUARDIOES['padre-cicero'];
+const perfilAtivo=()=>!!(progresso.perfil&&progresso.sessaoAtiva);
+const nomeSocialAtual=()=>perfilAtivo()?progresso.perfil.nomeSocial:'Visitante';
+function iniciaisNome(nome){
+  const partes=String(nome||'Visitante').trim().split(/\s+/).filter(Boolean);
+  return ((partes[0]?.[0]||'V')+(partes.length>1?partes[partes.length-1][0]:'')).toUpperCase();
+}
+function escaparHTML(txt){
+  return String(txt??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const formatarNumero=n=>Number(n||0).toLocaleString('pt-BR');
+const formatarRecurso=n=>Number(n)>=10000?(Number(n)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':formatarNumero(n);
+
+// Ilustrações originais em SVG, respeitosas e reconhecíveis, sem foto nem caricatura.
+function svgGuardiao(id,retrato=false){
+  const vb=retrato?'52 8 136 150':'0 0 240 320';
+  const halo=`<circle cx="120" cy="112" r="82" fill="rgba(255,224,150,.24)"/><circle cx="120" cy="112" r="68" fill="none" stroke="rgba(255,211,107,.55)" stroke-width="3" stroke-dasharray="5 8"/>`;
+  let corpo='';
+  if(id==='frei-damiao'){
+    corpo=`
+      <path d="M82 38 Q120 8 158 38 L166 112 Q120 88 74 112Z" fill="#4a2c16"/>
+      <path d="M58 292 L76 142 Q120 118 164 142 L182 292Z" fill="#6b4423"/>
+      <path d="M76 142 Q120 164 164 142 L158 292 L82 292Z" fill="#7a4e28"/>
+      <path d="M82 205 Q120 220 158 205" fill="none" stroke="#e8dcc3" stroke-width="7" stroke-linecap="round"/>
+      <path d="M145 211 l8 42 M153 211 l-3 38" stroke="#e8dcc3" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="145" cy="211" r="6" fill="#e8dcc3"/><circle cx="153" cy="211" r="6" fill="#e8dcc3"/>
+      <path d="M72 158 Q42 190 48 226" fill="none" stroke="#5a3820" stroke-width="24" stroke-linecap="round"/>
+      <path d="M168 158 Q198 190 190 226" fill="none" stroke="#5a3820" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="49" cy="231" r="13" fill="#b97a52"/><circle cx="190" cy="231" r="13" fill="#b97a52"/>
+      <path d="M193 92 L201 296" stroke="#4a2c16" stroke-width="8" stroke-linecap="round"/>
+      <path d="M193 92 q28 4 20 28 q-6 17-22 10" fill="none" stroke="#d8a24a" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="120" cy="82" rx="39" ry="46" fill="#c98a5e"/>
+      <path d="M84 72 Q78 28 120 24 Q162 28 156 72 Q146 42 120 40 Q94 42 84 72Z" fill="#f3ead8"/>
+      <path d="M88 96 Q92 158 120 178 Q148 158 152 96 Q138 122 120 122 Q102 122 88 96Z" fill="#f7f0df"/>
+      <path d="M99 78 q8-5 16 0 M126 78 q8-5 16 0" stroke="#f7f0df" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="107" cy="88" r="4" fill="#2b1a10"/><circle cx="134" cy="88" r="4" fill="#2b1a10"/>
+      <path d="M120 88 q-5 15 3 19" fill="none" stroke="#9a5f3a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M96 142 q24 18 48 0" fill="none" stroke="#4a2c16" stroke-width="5"/>
+      <g fill="#3a2413"><circle cx="101" cy="148" r="4"/><circle cx="111" cy="154" r="4"/><circle cx="122" cy="156" r="4"/><circle cx="133" cy="153" r="4"/><circle cx="142" cy="146" r="4"/></g>
+      <path d="M122 158 v24 M112 170 h20" stroke="#d8a24a" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="91" cy="298" rx="22" ry="8" fill="#3a2413"/><ellipse cx="150" cy="298" rx="22" ry="8" fill="#3a2413"/>`;
+  }else if(id==='irma-dulce'){
+    corpo=`
+      <path d="M68 58 Q120 8 172 58 L184 176 Q120 140 56 176Z" fill="#25202b"/>
+      <path d="M62 292 L78 150 Q120 126 162 150 L178 292Z" fill="#f3ead8"/>
+      <path d="M78 150 Q120 176 162 150 L156 292 L84 292Z" fill="#fff8ea"/>
+      <path d="M104 158 L120 292 L136 158" fill="none" stroke="#d8c6a8" stroke-width="5"/>
+      <path d="M74 166 Q40 196 52 228" fill="none" stroke="#e8dcc3" stroke-width="24" stroke-linecap="round"/>
+      <path d="M166 166 Q200 196 188 228" fill="none" stroke="#e8dcc3" stroke-width="24" stroke-linecap="round"/>
+      <path d="M52 228 Q82 252 112 238 M188 228 Q158 252 128 238" fill="none" stroke="#b97a52" stroke-width="17" stroke-linecap="round"/>
+      <path d="M120 252 c-24-20-42-6-34 10 c5 12 22 20 34 30 c12-10 29-18 34-30 c8-16-10-30-34-10Z" fill="#c94f6d"/>
+      <ellipse cx="120" cy="82" rx="39" ry="47" fill="#c98a5e"/>
+      <path d="M78 78 Q82 28 120 26 Q158 28 162 78 Q150 48 120 46 Q90 48 78 78Z" fill="#fff8ea"/>
+      <path d="M82 76 Q88 126 104 140 L96 72Z M158 76 Q152 126 136 140 L144 72Z" fill="#fff8ea"/>
+      <path d="M98 80 q8-5 16 0 M127 80 q8-5 16 0" stroke="#5a3820" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="107" cy="90" r="4" fill="#2b1a10"/><circle cx="134" cy="90" r="4" fill="#2b1a10"/>
+      <path d="M120 90 q-5 14 3 18" fill="none" stroke="#9a5f3a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M106 116 q14 10 28 0" fill="none" stroke="#8a4a3a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="91" cy="105" r="8" fill="rgba(232,120,110,.28)"/><circle cx="149" cy="105" r="8" fill="rgba(232,120,110,.28)"/>
+      <path d="M98 146 q22 20 44 0" fill="none" stroke="#4a2c16" stroke-width="4"/>
+      <g fill="#4a2c16"><circle cx="103" cy="153" r="3.6"/><circle cx="113" cy="159" r="3.6"/><circle cx="124" cy="160" r="3.6"/><circle cx="135" cy="156" r="3.6"/></g>
+      <path d="M124 163 v22 M115 174 h18" stroke="#b97a1e" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="93" cy="298" rx="21" ry="8" fill="#25202b"/><ellipse cx="148" cy="298" rx="21" ry="8" fill="#25202b"/>`;
+  }else{
+    corpo=`
+      <path d="M58 292 L76 142 Q120 118 164 142 L182 292Z" fill="#211a16"/>
+      <path d="M76 142 Q120 166 164 142 L158 292 L82 292Z" fill="#2e241d"/>
+      <path d="M108 142 L120 292 L132 142" fill="none" stroke="#17110d" stroke-width="6"/>
+      <g fill="#d8c6a8"><circle cx="120" cy="176" r="3"/><circle cx="120" cy="198" r="3"/><circle cx="120" cy="220" r="3"/><circle cx="120" cy="242" r="3"/></g>
+      <path d="M72 158 Q38 184 48 220" fill="none" stroke="#211a16" stroke-width="25" stroke-linecap="round"/>
+      <path d="M168 158 Q198 188 190 226" fill="none" stroke="#211a16" stroke-width="25" stroke-linecap="round"/>
+      <circle cx="190" cy="231" r="13" fill="#b97a52"/>
+      <path d="M48 220 q-8-24 8-34 M56 188 v-18 M66 192 l10-15" stroke="#b97a52" stroke-width="10" stroke-linecap="round"/>
+      <path d="M193 88 L201 296" stroke="#5a3820" stroke-width="8" stroke-linecap="round"/>
+      <path d="M193 66 v44 M176 84 h34" stroke="#d8a24a" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="120" cy="84" rx="39" ry="47" fill="#c98a5e"/>
+      <path d="M88 100 Q94 156 120 174 Q146 156 152 100 Q138 126 120 126 Q102 126 88 100Z" fill="#f7f0df"/>
+      <path d="M96 80 q9-6 18 0 M127 80 q9-6 18 0" stroke="#f7f0df" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="107" cy="91" r="9" fill="none" stroke="#3a2413" stroke-width="3"/><circle cx="134" cy="91" r="9" fill="none" stroke="#3a2413" stroke-width="3"/>
+      <path d="M116 91 h9" stroke="#3a2413" stroke-width="3"/>
+      <circle cx="107" cy="91" r="3.4" fill="#2b1a10"/><circle cx="134" cy="91" r="3.4" fill="#2b1a10"/>
+      <path d="M120 92 q-5 14 3 18" fill="none" stroke="#9a5f3a" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="120" cy="48" rx="72" ry="17" fill="#17110d"/>
+      <path d="M82 48 Q88 8 120 8 Q152 8 158 48Z" fill="#241a13"/>
+      <path d="M84 42 Q120 54 156 42" fill="none" stroke="#6b4423" stroke-width="7"/>
+      <path d="M104 140 h32 l-7 18 h-18Z" fill="#fff8ea"/>
+      <path d="M94 150 q26 24 52 0" fill="none" stroke="#17110d" stroke-width="5"/>
+      <g fill="#17110d"><circle cx="99" cy="158" r="4"/><circle cx="110" cy="166" r="4"/><circle cx="122" cy="168" r="4"/><circle cx="134" cy="165" r="4"/><circle cx="144" cy="157" r="4"/></g>
+      <path d="M122 172 v25 M112 184 h20" stroke="#d8a24a" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="91" cy="298" rx="22" ry="8" fill="#17110d"/><ellipse cx="150" cy="298" rx="22" ry="8" fill="#17110d"/>`;
+  }
+  return `<svg viewBox="${vb}" role="img" aria-label="${GUARDIOES[id]?.nome||'Guardião'}">${halo}${corpo}</svg>`;
+}
+
+function toastLobby(txt){
+  const el=document.getElementById('toast-lobby');if(!el)return;
+  el.textContent=txt;el.classList.add('mostra');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('mostra'),2800);
+}
+function renderLobby(){
+  const g=guardiaoAtual(),nome=nomeSocialAtual();
+  const perfilTopo=document.getElementById('perfil-topo');
+  if(perfilTopo)perfilTopo.innerHTML=`<span class="avatar">${escaparHTML(iniciaisNome(nome))}</span><span class="quem"><b>${escaparHTML(nome)}</b><small>Nível ${progresso.nivelJogador} · ${perfilAtivo()?'perfil local':'visitante'}</small></span>`;
+  const set=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
+  set('res-trofeus',formatarRecurso(progresso.trofeus));
+  set('res-moedas',formatarRecurso(progresso.moedas));
+  set('res-gemas',formatarRecurso(progresso.gemas));
+  set('perfil-cidade',`${progresso.cidade} · Sertão`);
+  set('perfil-nome',nome);
+  set('perfil-sub',perfilAtivo()?`${progresso.cidade} · progresso salvo neste aparelho`:'Visitante · batalha demo liberada');
+  set('guardiao-nome',g.nome);set('guardiao-origem',`${g.origem} · ${g.titulo}`);
+  set('guardiao-bencao',`✦ ${g.bencao}: ${g.descricao}`);
+  const fig=document.getElementById('guardiao-figura');if(fig)fig.innerHTML=svgGuardiao(progresso.guardiao);
+  const seletor=document.getElementById('seletor-guardioes');
+  if(seletor)seletor.innerHTML=Object.keys(GUARDIOES).map(id=>
+    `<button data-guardiao="${id}" class="${id===progresso.guardiao?'ativo':''}" aria-label="Escolher ${GUARDIOES[id].nome}" title="${GUARDIOES[id].nome}">${svgGuardiao(id,true)}</button>`).join('');
+  const lado=document.getElementById('btn-guardiao-lado');
+  if(lado)lado.innerHTML=`${svgGuardiao(progresso.guardiao,true)}<small>${g.nome.split(' ')[0]} ${g.nome.split(' ')[1]||''}</small>`;
+  const pct=Math.round(progresso.bau/progresso.bauMeta*100);
+  const barra=document.getElementById('bau-barra');if(barra)barra.style.width=pct+'%';
+  set('bau-texto',`${progresso.bau}/${progresso.bauMeta}`);
+  atualizarGuardiaoHUD();atualizarBtnSom();
+}
+function selecionarGuardiao(id,avisar=true){
+  if(!GUARDIOES[id])return false;
+  progresso.guardiao=id;salvarProgresso();renderLobby();
+  if(avisar){som('clique');toastLobby(`${GUARDIOES[id].nome} agora guarda sua cidade.`);}
+  if(painelAtual==='guardioes')abrirPainel('guardioes',false);
+  return true;
+}
+function atualizarGuardiaoHUD(){
+  const g=guardiaoAtual(),chip=document.getElementById('guardiao-chip'),btn=document.getElementById('btn-bencao');
+  if(chip)chip.innerHTML=`<span class="mini">${svgGuardiao(progresso.guardiao,true)}</span><span><small>Guardião</small><b>${g.nome}</b></span>`;
+  if(btn){
+    btn.innerHTML=`${svgGuardiao(progresso.guardiao,true)}<span class="recarga"></span>`;
+    btn.title=`${g.bencao} — ${g.descricao}`;
+    btn.setAttribute('aria-label',`Usar bênção ${g.bencao} de ${g.nome}`);
+  }
+  atualizarBotaoBencao();
+}
+function atualizarBotaoBencao(){
+  const btn=document.getElementById('btn-bencao');if(!btn||!S)return;
+  const restante=Math.max(0,(S.bencaoProntaEm||0)-S.t),total=S.bencaoRecargaTotal||guardiaoAtual().recarga;
+  const rec=btn.querySelector('.recarga');
+  btn.disabled=!!S.fim||restante>0;
+  btn.classList.toggle('pronta',!S.fim&&restante<=0);
+  if(rec){
+    rec.style.setProperty('--pct',(restante>0?Math.min(100,restante/total*100):0)+'%');
+    rec.textContent=restante>0?Math.ceil(restante):'✦';
+  }
+}
+function usarBencao(){
+  if(telaAtual!=='batalha'||!S||S.fim||S.t<(S.bencaoProntaEm||0))return false;
+  const id=progresso.guardiao,g=GUARDIOES[id];
+  S.bencaoProntaEm=S.t+g.recarga;S.bencaoRecargaTotal=g.recarga;
+  progresso.estatisticas.bencaos++;salvarProgresso();
+  som('bencao-'+id);dica(`${g.nome}: ${g.bencao}!`);
+  if(id==='padre-cicero'){
+    for(const t of S.torres)if(t.lado==='voce'&&!t.morta){
+      t.hp=Math.min(t.hpMax,t.hp+220);
+      S.efeitos.push({tipo:'bencao',x:t.x,y:t.y,r:10,max:58,em:S.t,cor:'#ffd36b'});
+      poeira(t.x,t.y-18,'#ffe89a',18,.8);
+    }
+  }else if(id==='frei-damiao'){
+    S.voce.forro=Math.min(10,S.voce.forro+1.5);S.forroAceleradoAte=S.t+8;
+    S.efeitos.push({tipo:'bencao',x:210,y:488,r:12,max:118,em:S.t,cor:'#ffb03a'});
+    poeira(210,488,'#ffb03a',30,1.2);desenhaMao();
+  }else{
+    for(const u of S.unidades)if(u.lado==='voce'&&u.hp>0){
+      u.hp=Math.min(u.hpMax,u.hp+u.hpMax*.35);u.presoAte=0;
+      S.efeitos.push({tipo:'bencao',x:u.x,y:u.y,r:6,max:42,em:S.t,cor:'#8fd8ff'});
+      poeira(u.x,u.y-12,'#bfe6ff',8,.65);
+    }
+    S.efeitos.push({tipo:'bencao',x:210,y:488,r:12,max:118,em:S.t,cor:'#8fd8ff'});
+  }
+  atualizarBotaoBencao();atualizarHUD();
+  return true;
+}
+
+// Evolução: +6% de vida/dano por nível, no máximo +24% no nível 5.
+const nivelCarta=id=>progresso.cartas[id]?.nivel||1;
+const multiplicadorEvolucao=nivel=>1+(Math.max(1,nivel)-1)*.06;
+function atributosCarta(id,nivel=nivelCarta(id)){
+  const c=CARTAS[id],m=multiplicadorEvolucao(nivel);
+  return {nivel,multiplicador:m,vida:c.hp?Math.round(c.hp*m):null,dano:c.dano?Math.round(c.dano*m):null};
+}
+function estrelasNivel(nivel){return '★'.repeat(nivel)+'☆'.repeat(NIVEL_MAXIMO_CARTA-nivel);}
+function concederFragmento(id,quantidade=1){
+  const estado=progresso.cartas[id];if(!estado||estado.nivel>=NIVEL_MAXIMO_CARTA)return null;
+  let subiu=false;
+  for(let i=0;i<quantidade;i++){
+    estado.fragmentos++;
+    const precisa=FRAGMENTOS_PARA_SUBIR[estado.nivel];
+    if(estado.fragmentos>=precisa){
+      estado.nivel++;estado.fragmentos=0;subiu=true;progresso.estatisticas.evolucoes++;
+      if(estado.nivel>=NIVEL_MAXIMO_CARTA)break;
+    }
+  }
+  salvarProgresso();renderLobby();
+  if(painelAtual==='cartas')abrirPainel('cartas',false);
+  if(S&&telaAtual==='batalha')desenhaMao();
+  return {subiu,nivel:estado.nivel,fragmentos:estado.fragmentos};
+}
+
+// Estrutura para plugar a rede real depois: trocar este provedor demo pelo
+// SDK da rede escolhida, mantendo os callbacks de conclusão/cancelamento.
+const AnuncioRecompensado={
+  provedor:'demonstracao',duracaoMs:5000,
+  mostrar({cartaId,onComplete,onCancel}){
+    const modal=document.getElementById('video-demo');
+    const barra=document.getElementById('video-barra'),status=document.getElementById('video-status');
+    const tempo=document.getElementById('video-tempo'),receber=document.getElementById('btn-receber-fragmento');
+    const cancelar=document.getElementById('btn-cancelar-video');
+    document.getElementById('video-subtitulo').textContent=
+      `Demonstração · fragmento de ${CARTAS[cartaId].nome} ao concluir`;
+    modal.classList.add('aberto');receber.disabled=true;cancelar.textContent='Cancelar';
+    status.textContent='Assistindo demonstração…';
+    const inicio=Date.now();
+    const sessao={cartaId,concluido:false,cancelado:false,timer:null,onComplete,onCancel};
+    const atualizar=()=>{
+      const k=Math.min(1,(Date.now()-inicio)/this.duracaoMs);
+      barra.style.width=(k*100)+'%';
+      tempo.textContent=Math.ceil((1-k)*this.duracaoMs/1000)+'s';
+      if(k>=1&&!sessao.concluido){
+        sessao.concluido=true;clearInterval(sessao.timer);
+        status.textContent='Vídeo demonstrativo concluído ✓';tempo.textContent='0s';
+        receber.disabled=false;cancelar.textContent='Fechar sem receber';som('fragmento');
+      }
+    };
+    sessao.timer=setInterval(atualizar,100);atualizar();
+    return sessao;
+  }
+};
+function iniciarVideoEvolucao(id){
+  if(!perfilAtivo()){abrirCadastro({tipo:'carta',id});return false;}
+  if(nivelCarta(id)>=NIVEL_MAXIMO_CARTA){toastLobby(`${CARTAS[id].nome} já está no nível máximo.`);return false;}
+  audio();som('clique');
+  videoAtual=AnuncioRecompensado.mostrar({cartaId:id,
+    onComplete:()=>{const r=concederFragmento(id,1);progresso.estatisticas.videos++;salvarProgresso();return r;},
+    onCancel:()=>false});
+  return true;
+}
+function fecharVideoDemo(){
+  if(videoAtual?.timer)clearInterval(videoAtual.timer);
+  document.getElementById('video-demo')?.classList.remove('aberto');
+  videoAtual=null;
+}
+function cancelarVideoEvolucao(){
+  if(!videoAtual)return false;
+  const sessao=videoAtual;fecharVideoDemo();sessao.cancelado=true;sessao.onCancel?.();
+  som('erro');toastLobby('Vídeo cancelado: nenhum fragmento foi concedido.');
+  return true;
+}
+function concluirVideoEvolucao(){
+  if(!videoAtual||!videoAtual.concluido)return false;
+  const sessao=videoAtual,id=sessao.cartaId;
+  const resultado=sessao.onComplete?.();
+  fecharVideoDemo();
+  if(resultado?.subiu){som('evolucao');toastLobby(`${CARTAS[id].nome} subiu para o nível ${resultado.nivel}!`);}
+  else{som('fragmento');toastLobby(`+1 fragmento de ${CARTAS[id].nome}.`);}
+  if(painelAtual==='cartas'){
+    const el=document.querySelector(`[data-carta-evolucao="${id}"]`);
+    if(el&&resultado?.subiu)el.classList.add('subiu');
+  }
+  return true;
+}
+
+// Cadastro local demo: sem senha, sem servidor e sem verificação fingida.
+// O perfil já nasce com campos para migrar depois para conta online/Supabase.
+function formatarTelefoneBR(valor){
+  const d=String(valor||'').replace(/\D/g,'').slice(0,11);
+  if(d.length<=2)return d?`(${d}`:'';
+  if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+}
+function validarCadastro(dados){
+  const erros={};
+  const social=String(dados.nomeSocial||'').trim().replace(/\s+/g,' ');
+  const completo=String(dados.nomeCompleto||'').trim().replace(/\s+/g,' ');
+  const email=String(dados.email||'').trim().toLowerCase();
+  const telefoneDigitos=String(dados.telefone||'').replace(/\D/g,'');
+  if(social.length<2||social.length>24||!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(social))
+    erros.nomeSocial='Use de 2 a 24 caracteres: letras, números, espaço, ponto, hífen ou _.';
+  const palavras=completo.split(' ').filter(Boolean);
+  if(completo.length<5||completo.length>80||palavras.length<2||palavras.some(p=>p.replace(/[^\p{L}]/gu,'').length<2))
+    erros.nomeCompleto='Informe nome e sobrenome.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>120)
+    erros.email='Informe um e-mail válido.';
+  const ddd=Number(telefoneDigitos.slice(0,2));
+  if(![10,11].includes(telefoneDigitos.length)||ddd<11||ddd>99||
+     (telefoneDigitos.length===11&&telefoneDigitos[2]!=='9')||
+     (telefoneDigitos.length===10&&!'2345'.includes(telefoneDigitos[2])))
+    erros.telefone='Informe DDD + telefone/WhatsApp válido.';
+  if(!dados.consentimento)erros.consentimento='Marque o consentimento para guardar o progresso neste aparelho.';
+  return {valido:Object.keys(erros).length===0,erros,
+    dados:{nomeSocial:social,nomeCompleto:completo,email,telefone:formatarTelefoneBR(telefoneDigitos),consentimento:!!dados.consentimento}};
+}
+function salvarCadastro(dadosBrutos){
+  const v=validarCadastro(dadosBrutos);
+  if(!v.valido)return v;
+  const agora=new Date().toISOString(),anterior=progresso.perfil;
+  progresso.perfil={versao:1,provedor:'local-demo',idLocal:anterior?.idLocal||null,usuarioOnlineId:null,
+    ...v.dados,consentimentoEm:anterior?.consentimentoEm||agora,
+    criadoEm:anterior?.criadoEm||agora,atualizadoEm:agora};
+  progresso.sessaoAtiva=true;salvarProgresso();renderLobby();
+  return {...v,perfil:progresso.perfil};
+}
+function sairPerfil(){
+  if(!progresso.perfil)return false;
+  progresso.sessaoAtiva=false;salvarProgresso();renderLobby();
+  toastLobby('Você saiu neste aparelho. O progresso continua guardado.');
+  return true;
+}
+function retomarPerfil(){
+  if(!progresso.perfil)return false;
+  progresso.sessaoAtiva=true;salvarProgresso();renderLobby();
+  toastLobby(`Bem-vindo de volta, ${progresso.perfil.nomeSocial}!`);
+  executarAcaoPendenteCadastro();
+  return true;
+}
+function apagarCadastroEProgresso(){
+  progresso=progressoPadrao();acaoPendenteCadastro=null;salvarProgresso();
+  if(S)novaPartida();
+  renderLobby();fecharPainel();toastLobby('Cadastro e progresso local apagados deste aparelho.');
+  return true;
+}
+function executarAcaoPendenteCadastro(){
+  const acao=acaoPendenteCadastro;acaoPendenteCadastro=null;
+  if(!acao||!perfilAtivo())return false;
+  if(acao.tipo==='carta')return iniciarVideoEvolucao(acao.id);
+  if(acao.tipo==='bau')return abrirBau();
+  return false;
+}
+function abrirCadastro(acao=null){
+  acaoPendenteCadastro=acao;
+  abrirPainel('perfil',false);
+  toastLobby('Cadastre-se para guardar e evoluir suas cartas neste aparelho.');
+}
+
+function conteudoCartas(){
+  const cards=BARALHO.map(id=>{
+    const c=CARTAS[id],estado=progresso.cartas[id],nivel=estado.nivel;
+    const atual=atributosCarta(id,nivel),proximo=nivel<NIVEL_MAXIMO_CARTA?atributosCarta(id,nivel+1):null;
+    const precisa=nivel<NIVEL_MAXIMO_CARTA?FRAGMENTOS_PARA_SUBIR[nivel]:0;
+    const frags=nivel>=NIVEL_MAXIMO_CARTA?'<i class="on"></i>'.repeat(5):
+      Array.from({length:precisa},(_,i)=>`<i class="${i<estado.fragmentos?'on':''}"></i>`).join('');
+    const ganho=(rotulo,agora,depois)=>agora===null?'':`<div>${rotulo}<b>${agora}${depois&&depois>agora?` <span class="ganho">→ ${depois} (+${depois-agora})</span>`:''}</b></div>`;
+    return `<article class="carta-evolucao evo-${nivel}" data-carta-evolucao="${id}">
+      <canvas width="150" height="130" data-carta-canvas="${id}"></canvas>
+      <h3>${c.nome}</h3>
+      <div class="meta"><span class="estrelas">${estrelasNivel(nivel)}</span><br>Nível ${nivel}/${NIVEL_MAXIMO_CARTA} · custo ${c.custo} de forró</div>
+      <div class="fragmentos" aria-label="Progresso de fragmentos">${frags}</div>
+      <div class="meta">${nivel>=NIVEL_MAXIMO_CARTA?'Evolução completa':`${estado.fragmentos}/${precisa} fragmentos para o nível ${nivel+1}`}</div>
+      <div class="atributos">${ganho('Vida',atual.vida,proximo?.vida)}${ganho('Dano',atual.dano,proximo?.dano)}</div>
+      <button class="btn-video" data-evoluir="${id}" ${nivel>=NIVEL_MAXIMO_CARTA?'disabled':''}>
+        ${nivel>=NIVEL_MAXIMO_CARTA?'★ Nível máximo':'▶ Assistir vídeo e evoluir'}</button>
+    </article>`;
+  }).join('');
+  return `<div class="aviso-demo"><b>Evolução gratuita:</b> cada vídeo recompensado concluído dá 1 fragmento. Subir de nível aumenta vida e dano em +6% por nível, até +24% no nível 5. Nesta demo, o vídeo é demonstrativo e o progresso fica só neste aparelho.</div>
+    <div class="grade-cartas">${cards}</div>`;
+}
+function conteudoGuardioes(){
+  return `<div class="aviso-demo">Os Guardiões da Fé protegem e abençoam sua cidade — eles não entram como lutadores caricatos. A escolha fica salva e vale na batalha.</div>
+  <div class="lista-lobby">${Object.entries(GUARDIOES).map(([id,g])=>`
+    <div class="item-lobby">
+      <div class="icone" style="overflow:hidden;padding:0;background:radial-gradient(circle at 50% 28%,#ffe6a8,#b96a1e 75%)">${svgGuardiao(id,true)}</div>
+      <div><h3>${g.nome}</h3><p>${g.origem}<br><b>${g.bencao}:</b> ${g.descricao}<br>Recarga de ${g.recarga}s na batalha.</p></div>
+      <button class="${id===progresso.guardiao?'':'btn-secundario'}" data-escolher-guardiao="${id}" style="margin-left:auto;padding:10px 13px;border-radius:13px">
+        ${id===progresso.guardiao?'Escolhido':'Escolher'}</button>
+    </div>`).join('')}</div>`;
+}
+function conteudoBau(){
+  const cheio=progresso.bau>=progresso.bauMeta;
+  return `<div class="bau-grande"><div class="bau">🧰</div><h3>Baú da Feira</h3>
+    <p style="color:#ffd9a0;font-weight:800;margin-top:4px">${progresso.bau}/${progresso.bauMeta} para abrir</p></div>
+    <div class="barra-progresso"><i style="width:${progresso.bau/progresso.bauMeta*100}%"></i></div>
+    <div class="aviso-demo" style="margin-top:13px">Progresso demonstrativo local: batalhas enchem o baú. Ao abrir, ele concede 3 fragmentos para a carta menos evoluída e 150 moedas demo. Não é compra nem recompensa real.</div>
+    <button class="btn-largo" data-acao-painel="abrir-bau" ${cheio?'':'disabled'}>${cheio?'Abrir baú demo':'Continue batalhando para encher o baú'}</button>`;
+}
+function abrirBau(){
+  if(progresso.bau<progresso.bauMeta){toastLobby('O baú ainda não está cheio.');return false;}
+  if(!perfilAtivo()){abrirCadastro({tipo:'bau'});return false;}
+  const alvo=BARALHO.filter(id=>nivelCarta(id)<NIVEL_MAXIMO_CARTA)
+    .sort((a,b)=>nivelCarta(a)-nivelCarta(b)||progresso.cartas[a].fragmentos-progresso.cartas[b].fragmentos)[0];
+  progresso.bau=0;progresso.moedas+=150;salvarProgresso();
+  const r=alvo?concederFragmento(alvo,3):null;
+  som(r?.subiu?'evolucao':'fragmento');renderLobby();abrirPainel('bau',false);
+  toastLobby(alvo?`Baú aberto: +3 fragmentos de ${CARTAS[alvo].nome} e +150 moedas demo.`:'Baú aberto: +150 moedas demo.');
+  return true;
+}
+function conteudoTemporada(){
+  const e=progresso.estatisticas;
+  const missao=(icone,titulo,atual,meta)=>`<div class="item-lobby"><div class="icone">${icone}</div>
+    <div style="flex:1"><h3>${titulo}</h3><div class="barra-progresso" style="margin-top:7px"><i style="width:${Math.min(100,atual/meta*100)}%"></i></div></div>
+    <div class="valor">${Math.min(atual,meta)}/${meta}</div></div>`;
+  return `<div class="aviso-demo"><b>Temporada de São João — demonstração.</b> Missões e progresso são locais; ainda não há passe, compra ou recompensa real ligados.</div>
+  <div class="lista-lobby">
+    ${missao('⚔️','Jogue batalhas demo',e.batalhas,5)}
+    ${missao('🏆','Vença batalhas',e.vitorias,3)}
+    ${missao('🕊️','Use a bênção do guardião',e.bencaos,5)}
+    ${missao('▶️','Conclua vídeos de evolução',e.videos,5)}
+    ${missao('⭐','Suba níveis de cartas',e.evolucoes,3)}
+  </div>`;
+}
+function conteudoCidade(){
+  const nome=nomeSocialAtual();
+  const cidades=[['Juazeiro do Norte',12840],['Cajazeiras',11980],['Sousa',10420],['Crato',9870],['Salvador',9320]];
+  return `<div class="aviso-demo"><b>Cidade/Clã em demonstração.</b> O online e o ranking entre cidades ainda não estão ligados; abaixo é uma prévia local, sem jogadores reais.</div>
+  <div class="perfil-resumo"><div class="avatar">${escaparHTML(iniciaisNome(nome))}</div>
+    <div><h3>${escaparHTML(nome)}</h3><p>${escaparHTML(progresso.cidade)} · Guardião: ${guardiaoAtual().nome}<br>${formatarNumero(progresso.trofeus)} troféus demo</p></div></div>
+  <div class="lista-lobby">${cidades.map(([cidade,pontos],i)=>`
+    <div class="item-lobby"><div class="icone">${i===0?'👑':'🛡️'}</div>
+    <div><h3>${cidade}${cidade===progresso.cidade?' · sua cidade':''}</h3><p>Prévia demonstrativa da temporada</p></div>
+    <div class="valor">${formatarNumero(pontos)}</div></div>`).join('')}</div>`;
+}
+function conteudoMenu(){
+  return `<div class="lista-lobby">
+    <div class="item-lobby"><div class="icone">⚔️</div><div><h3>Como jogar</h3><p>Escolha um Guardião da Fé, toque em Batalha, selecione uma carta e toque na sua metade da arena. O botão redondo com o guardião usa a bênção quando estiver pronto.</p></div></div>
+    <div class="item-lobby"><div class="icone">🃏</div><div><h3>Evolução das cartas</h3><p>Na aba Cartas, assista ao vídeo recompensado demonstrativo até o fim para ganhar fragmentos e subir o nível.</p></div></div>
+    <div class="item-lobby"><div class="icone">🔒</div><div><h3>Privacidade da demo</h3><p>Cadastro, evolução e progresso ficam somente neste aparelho. Nada é enviado para servidor e não há verificação por e-mail ou SMS nesta etapa.</p></div></div>
+  </div>
+  <button class="btn-largo btn-secundario" data-acao-painel="perfil">Meu perfil local</button>
+  <button class="btn-largo btn-secundario" data-acao-painel="som">${somLigado?'Desligar som':'Ligar som'}</button>`;
+}
+function formularioCadastroHTML(modo='cadastro',valores={}){
+  const editar=modo==='editar';
+  const v={nomeSocial:'',nomeCompleto:'',email:'',telefone:'',consentimento:false,...valores};
+  const campo=(id,rotulo,tipo,placeholder,extra='')=>`
+    <div class="campo" data-campo="${id}">
+      <label for="cad-${id}">${rotulo}</label>
+      <input id="cad-${id}" name="${id}" type="${tipo}" value="${escaparHTML(v[id]||'')}" placeholder="${placeholder}" ${extra}>
+      <div class="erro" data-erro="${id}"></div>
+    </div>`;
+  return `<form class="form-cadastro" id="form-cadastro" data-modo="${modo}" novalidate>
+    ${campo('nomeSocial','Nome social no jogo','text','Como a galera vai te ver','maxlength="24" autocomplete="nickname"')}
+    ${campo('nomeCompleto','Nome completo','text','Nome e sobrenome','maxlength="80" autocomplete="name"')}
+    ${campo('email','E-mail','email','voce@email.com','maxlength="120" autocomplete="email" inputmode="email"')}
+    ${campo('telefone','Telefone / WhatsApp','tel','(83) 99999-9999','maxlength="16" autocomplete="tel" inputmode="tel"')}
+    <label class="consentimento"><input type="checkbox" name="consentimento" ${v.consentimento?'checked':''}>
+      <span>Autorizo guardar meu cadastro e o progresso das cartas <b>somente neste aparelho</b> para evoluir no jogo.</span></label>
+    <div class="campo" data-campo="consentimento"><div class="erro" data-erro="consentimento"></div></div>
+    <p class="privacidade"><b>Privacidade:</b> nesta demo não pedimos senha, não enviamos seus dados para nenhum servidor e não fazemos verificação por e-mail ou SMS. O lobby mostra só seu nome social; o nome completo fica no cadastro. Depois, este perfil poderá migrar para conta online.</p>
+    <button class="btn-largo" type="submit">${editar?'Salvar alterações':'Cadastrar e guardar progresso'}</button>
+  </form>`;
+}
+function conteudoPerfil(){
+  const p=progresso.perfil;
+  if(p&&progresso.sessaoAtiva){
+    return `<div class="perfil-resumo"><div class="avatar">${escaparHTML(iniciaisNome(p.nomeSocial))}</div>
+      <div><h3>${escaparHTML(p.nomeSocial)}</h3><p>${escaparHTML(progresso.cidade)} · perfil salvo neste aparelho<br>${escaparHTML(p.email)} · ${escaparHTML(p.telefone)}</p></div></div>
+      <div class="aviso-demo">O lobby e a futura tela de cidade/ranking mostram seu <b>nome social</b>. Seu nome completo fica só neste cadastro local.</div>
+      ${formularioCadastroHTML('editar',p)}
+      <button class="btn-largo btn-secundario" data-acao-painel="sair-perfil">Sair do perfil neste aparelho</button>
+      <button class="btn-largo btn-perigo" data-acao-painel="apagar-perfil">Apagar cadastro e progresso local</button>`;
+  }
+  if(p){
+    return `<div class="aviso-demo"><b>Há um perfil salvo neste aparelho.</b> Como esta demo não usa senha nem servidor, continuar apenas reativa o perfil local. O progresso das cartas continua guardado.</div>
+      <button class="btn-largo" data-acao-painel="retomar-perfil">Continuar como ${escaparHTML(p.nomeSocial)}</button>
+      <button class="btn-largo btn-secundario" data-acao-painel="outro-cadastro">Usar outro cadastro neste aparelho</button>
+      <button class="btn-largo btn-perigo" data-acao-painel="apagar-perfil">Apagar cadastro e progresso local</button>`;
+  }
+  return `<div class="aviso-demo"><b>Cadastro para evoluir cartas.</b> A batalha demo continua liberada como visitante. Para assistir ao vídeo e guardar fragmentos/níveis, cadastre-se neste aparelho.</div>
+    ${formularioCadastroHTML('cadastro')}`;
+}
+const PAINEIS={
+  bau:['Baú da Feira','Progresso demonstrativo local',conteudoBau],
+  cartas:['Suas cartas','Evolua assistindo a vídeos recompensados',conteudoCartas],
+  temporada:['Temporada de São João','Missões demonstrativas locais',conteudoTemporada],
+  cidade:['Cidade / Clã','Prévia local do duelo de cidades',conteudoCidade],
+  guardioes:['Guardiões da Fé','Escolha quem abençoa sua cidade',conteudoGuardioes],
+  perfil:['Meu perfil','Cadastro local, sem senha e sem servidor',conteudoPerfil],
+  menu:['Menu','Ajuda, som e privacidade da demo',conteudoMenu]
+};
+function abrirPainel(tipo,comSom=true){
+  const def=PAINEIS[tipo];if(!def)return false;
+  painelAtual=tipo;
+  document.getElementById('painel-titulo').textContent=def[0];
+  document.getElementById('painel-subtitulo').textContent=def[1];
+  const conteudo=document.getElementById('painel-conteudo');
+  conteudo.innerHTML=def[2]();
+  conteudo.querySelectorAll('[data-carta-canvas]').forEach(cv2=>desenhaCartaCanvas(cv2,cv2.dataset.cartaCanvas));
+  document.getElementById('painel-lobby').classList.add('aberto');
+  document.querySelectorAll('.lobby-nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.painel===tipo));
+  if(comSom){audio();som('clique');}
+  return true;
+}
+function fecharPainel(){
+  painelAtual=null;
+  document.getElementById('painel-lobby')?.classList.remove('aberto');
+  document.querySelectorAll('.lobby-nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.acao==='batalha'));
+}
+function pedirConfirmacao(titulo,texto,aoConfirmar){
+  confirmacaoAtual=aoConfirmar;
+  document.getElementById('confirmacao-titulo').textContent=titulo;
+  document.getElementById('confirmacao-texto').textContent=texto;
+  document.getElementById('confirmacao-demo').classList.add('aberto');
+}
+function iniciarBatalha(){
+  audio();som('clique');fecharPainel();
+  telaAtual='batalha';
+  document.getElementById('lobby').classList.add('oculto');
+  novaPartida();atualizarHUD();ajustarTamanho();
+  dica(`${guardiaoAtual().nome} guarda sua cidade. Bênção pronta em 8s.`);
+}
+function voltarAoLobby(){
+  telaAtual='lobby';
+  document.getElementById('msg').style.display='none';
+  document.getElementById('lobby').classList.remove('oculto');
+  fecharPainel();renderLobby();ajustarTamanho();som('clique');
+}
+function aplicarRecompensaPartida(vencedor){
+  if(S.recompensaAplicada)return;
+  S.recompensaAplicada=true;
+  progresso.estatisticas.batalhas++;
+  if(vencedor==='voce'){progresso.estatisticas.vitorias++;progresso.trofeus+=30;progresso.moedas+=120;}
+  else if(vencedor==='empate'){progresso.trofeus+=8;progresso.moedas+=60;}
+  else{progresso.trofeus=Math.max(0,progresso.trofeus-12);progresso.moedas+=40;}
+  progresso.bau=Math.min(progresso.bauMeta,progresso.bau+1);
+  salvarProgresso();renderLobby();
+}
+function alternarSom(){
+  somLigado=!somLigado;
+  if(somLigado){audio();som('clique');}
+  else if(elSilencioso)elSilencioso.pause();
+  atualizarBtnSom();
+  if(painelAtual==='menu')abrirPainel('menu',false);
+  dica(somLigado?'Som ligado.':'Som desligado.');
+}
+function inicializarLobby(){
+  renderLobby();
+  document.getElementById('btn-batalha').onclick=iniciarBatalha;
+  document.getElementById('perfil-topo').onclick=()=>abrirPainel('perfil');
+  document.getElementById('btn-fechar-painel').onclick=()=>{som('clique');fecharPainel();};
+  document.getElementById('btn-som-lobby').onclick=alternarSom;
+  document.querySelectorAll('[data-painel]').forEach(b=>b.onclick=()=>abrirPainel(b.dataset.painel));
+  document.querySelector('[data-acao="batalha"]').onclick=()=>{fecharPainel();som('clique');};
+  document.getElementById('seletor-guardioes').addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-guardiao]');if(b)selecionarGuardiao(b.dataset.guardiao);
+  });
+  const conteudo=document.getElementById('painel-conteudo');
+  conteudo.addEventListener('click',ev=>{
+    const evoluir=ev.target.closest('[data-evoluir]');
+    if(evoluir){iniciarVideoEvolucao(evoluir.dataset.evoluir);return;}
+    const guardiao=ev.target.closest('[data-escolher-guardiao]');
+    if(guardiao){selecionarGuardiao(guardiao.dataset.escolherGuardiao);return;}
+    const acao=ev.target.closest('[data-acao-painel]')?.dataset.acaoPainel;
+    if(!acao)return;
+    audio();
+    if(acao==='abrir-bau')abrirBau();
+    else if(acao==='perfil')abrirPainel('perfil');
+    else if(acao==='som')alternarSom();
+    else if(acao==='sair-perfil'){sairPerfil();abrirPainel('perfil',false);}
+    else if(acao==='retomar-perfil'){retomarPerfil();if(!acaoPendenteCadastro)abrirPainel('perfil',false);}
+    else if(acao==='outro-cadastro'){
+      conteudo.innerHTML=`<div class="aviso-demo"><b>Outro cadastro neste aparelho.</b> O progresso das cartas continua local; só os dados do perfil serão substituídos ao salvar.</div>`+
+        formularioCadastroHTML('cadastro');
+    }
+    else if(acao==='apagar-perfil'){
+      pedirConfirmacao('Apagar tudo deste aparelho?',
+        'Isso apaga cadastro, nome social, níveis, fragmentos, recursos e progresso local da Arena do Nordeste. Não há cópia em servidor para recuperar.',
+        apagarCadastroEProgresso);
+    }
+  });
+  conteudo.addEventListener('input',ev=>{
+    if(ev.target.name==='telefone')ev.target.value=formatarTelefoneBR(ev.target.value);
+    const campo=ev.target.closest('[data-campo]');if(campo)campo.classList.remove('invalido');
+  });
+  conteudo.addEventListener('submit',ev=>{
+    if(ev.target.id!=='form-cadastro')return;
+    ev.preventDefault();audio();
+    const fd=new FormData(ev.target);
+    const dados={nomeSocial:fd.get('nomeSocial'),nomeCompleto:fd.get('nomeCompleto'),
+      email:fd.get('email'),telefone:fd.get('telefone'),consentimento:fd.get('consentimento')==='on'};
+    const resultado=salvarCadastro(dados);
+    conteudo.querySelectorAll('[data-campo]').forEach(c=>c.classList.remove('invalido'));
+    if(!resultado.valido){
+      for(const [campo,msg] of Object.entries(resultado.erros)){
+        const wrap=conteudo.querySelector(`[data-campo="${campo}"]`);
+        if(wrap){wrap.classList.add('invalido');const erro=wrap.querySelector('[data-erro]');if(erro)erro.textContent=msg;}
+      }
+      som('erro');toastLobby('Confira os campos destacados do cadastro.');
+      return;
+    }
+    som('evolucao');toastLobby(`Perfil salvo neste aparelho, ${resultado.perfil.nomeSocial}.`);
+    if(acaoPendenteCadastro)executarAcaoPendenteCadastro();
+    else abrirPainel('perfil',false);
+  });
+  document.getElementById('btn-cancelar-video').onclick=cancelarVideoEvolucao;
+  document.getElementById('btn-receber-fragmento').onclick=concluirVideoEvolucao;
+  document.getElementById('btn-confirmacao-nao').onclick=()=>{
+    confirmacaoAtual=null;document.getElementById('confirmacao-demo').classList.remove('aberto');som('clique');
+  };
+  document.getElementById('btn-confirmacao-sim').onclick=()=>{
+    const fn=confirmacaoAtual;confirmacaoAtual=null;
+    document.getElementById('confirmacao-demo').classList.remove('aberto');
+    if(fn)fn();
+  };
+}
+
 // ===== Som profissional sintetizado: cada personagem e poder tem o seu =====
 let AC=null,master=null,somLigado=true,ruidoBuf=null,ultimaTentativaAudio=0,elSilencioso=null;
 const ultimoSom={},janelaSom=[],sonsPendentes=[];
@@ -130,9 +1072,11 @@ function audioSilencioso(){
   return elSilencioso;
 }
 function atualizarBtnSom(){
-  const b=document.getElementById('btn-som');if(!b)return;
-  b.textContent=!somLigado?'🔇':(AC&&AC.state==='running'?'🔊':'🔈');
-  b.title=somLigado?'Som ligado':'Som desligado';
+  const txt=!somLigado?'🔇':(AC&&AC.state==='running'?'🔊':'🔈');
+  for(const id of['btn-som','btn-som-lobby']){
+    const b=document.getElementById(id);if(!b)continue;
+    b.textContent=txt;b.title=somLigado?'Som ligado':'Som desligado';
+  }
 }
 function tocaSonsPendentes(){
   if(!AC||AC.state!=='running')return;
@@ -306,6 +1250,12 @@ function som(nome,vol=1,daFila=false){
       for(let i=0;i<5;i++)triangulo(i*.17,.045);break;
     case 'derrota':[440,369.99,293.66,220].forEach((f,i)=>sanfona(f,i*.24,.55,.13));
       zabumbaSom(.72,.2);break;
+    case 'bencao-padre-cicero':[392,523.25,659.25].forEach((f,i)=>sanfona(f,i*.13,.55,.13));triangulo(.1,.04);break;
+    case 'bencao-frei-damiao':[329.63,440,587.33].forEach((f,i)=>sanfona(f,i*.11,.48,.13));zabumbaSom(0,.16);break;
+    case 'bencao-irma-dulce':[523.25,659.25,783.99].forEach((f,i)=>tom(f,.55,{tipo:'triangle',vol:.11*v,atraso:i*.12}));triangulo(.16,.035);break;
+    case 'fragmento':tom(880,.14,{tipo:'triangle',vol:.12*v});tom(1318.5,.22,{tipo:'triangle',vol:.1*v,atraso:.09});break;
+    case 'evolucao':[523.25,659.25,783.99,1046.5].forEach((f,i)=>sanfona(f,i*.12,.55,.15));
+      zabumbaSom(0,.18);zabumbaSom(.36,.22);for(let i=0;i<5;i++)triangulo(i*.12,.04);break;
   }
 }
 const SOM_ATAQUE={vaqueiro:'laço',cangaceiro:'tiro',rendeira:'renda',zabumba:'batida',
@@ -313,7 +1263,7 @@ const SOM_ATAQUE={vaqueiro:'laço',cangaceiro:'tiro',rendeira:'renda',zabumba:'b
 
 let S;
 function novaPartida(){
-  S={t:0,restam:180,prorrogacao:false,fim:false,unidades:[],tiros:[],efeitos:[],particulas:[],tremor:0,arrastaAvisado:false,proximoEstalo:0,sel:null,
+  S={t:0,restam:180,prorrogacao:false,fim:false,unidades:[],tiros:[],efeitos:[],particulas:[],tremor:0,arrastaAvisado:false,proximoEstalo:0,sel:null,guardiao:progresso.guardiao,bencaoProntaEm:8,bencaoRecargaTotal:guardiaoAtual().recarga,forroAceleradoAte:0,recompensaAplicada:false,
      voce:{forro:5,mao:[],fila:embaralha(BARALHO.slice())},
      ia:{forro:5,mao:[],fila:embaralha(BARALHO.slice()),pensar:2},
      torres:[]};
@@ -323,7 +1273,7 @@ function novaPartida(){
   T('ia','igreja',210,74);T('ia','caixa',92,152);T('ia','caixa',328,152);
   T('voce','igreja',210,566);T('voce','caixa',92,488);T('voce','caixa',328,488);
   document.getElementById('msg').style.display='none';
-  desenhaMao();
+  atualizarGuardiaoHUD();desenhaMao();
 }
 function embaralha(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -335,15 +1285,16 @@ function jogarCarta(jogador,idx,x,y){
   jogador.forro-=c.custo;
   jogador.mao[idx]=jogador.fila.shift();jogador.fila.push(id);
   const lado=jogador===S.voce?'voce':'ia';
+  const nivel=lado==='voce'?nivelCarta(id):1,atributos=atributosCarta(id,nivel);
   if(c.tipo==='feitico'){
-    S.efeitos.push({tipo:'fogos',lado,x,y,r:c.raio,dano:c.dano,em:S.t+c.atraso});
+    S.efeitos.push({tipo:'fogos',lado,x,y,r:c.raio,dano:atributos.dano,em:S.t+c.atraso});
   }else if(c.tipo==='construcao'){
-    S.unidades.push({carta:id,lado,x,y,hp:c.hp,hpMax:c.hp,raio:c.raio,construcao:true,morreEm:S.t+c.vida,cd:0,nasceu:S.t,fase:Math.random()*6.28,dir:1,andando:false,ataqueEm:-9,flashAte:0});
+    S.unidades.push({carta:id,lado,x,y,hp:atributos.vida,hpMax:atributos.vida,dano:atributos.dano,nivel,raio:c.raio,construcao:true,morreEm:S.t+c.vida,cd:0,nasceu:S.t,fase:Math.random()*6.28,dir:1,andando:false,ataqueEm:-9,flashAte:0});
     S.efeitos.push({tipo:'anel',x,y,r:8,max:34,em:S.t,cor:'#ffb03a'});
   }else{
     for(let i=0;i<c.qtd;i++){
       const a=(i/c.qtd)*Math.PI*2,ox=c.qtd>1?Math.cos(a)*20:0,oy=c.qtd>1?Math.sin(a)*16:0;
-      S.unidades.push({carta:id,lado,x:x+ox,y:y+oy,hp:c.hp,hpMax:c.hp,raio:c.raio,cd:.4,presoAte:0,imuneAte:0,nasceu:S.t,fase:Math.random()*6.28,dir:lado==='voce'?-1:1,andando:false,ataqueEm:-9,flashAte:0});
+      S.unidades.push({carta:id,lado,x:x+ox,y:y+oy,hp:atributos.vida,hpMax:atributos.vida,dano:atributos.dano,nivel,raio:c.raio,cd:.4,presoAte:0,imuneAte:0,nasceu:S.t,fase:Math.random()*6.28,dir:lado==='voce'?-1:1,andando:false,ataqueEm:-9,flashAte:0});
     }
     S.efeitos.push({tipo:'anel',x,y,r:8,max:36,em:S.t,cor:lado==='voce'?'#ffb03a':'#ff6a5e'});
   }
@@ -490,7 +1441,8 @@ function passo(dt){
   S.tremor*=Math.pow(.0018,dt);if(S.tremor<.05)S.tremor=0;
   S.particulas=S.particulas.filter(pt=>S.t-pt.nasce<pt.vida);
   for(const pt of S.particulas){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=190*dt;pt.vx*=.92;}
-  for(const j of[S.voce,S.ia])j.forro=Math.min(10,j.forro+dt/2.8*ritmo);
+  S.voce.forro=Math.min(10,S.voce.forro+dt/2.8*ritmo*(S.t<S.forroAceleradoAte?2:1));
+  S.ia.forro=Math.min(10,S.ia.forro+dt/2.8*ritmo);
   if(S.restam<=0){
     const cv=coroas('voce'),ci=coroas('ia');
     if(cv!==ci)return encerrar(cv>ci?'voce':'ia');
@@ -517,7 +1469,7 @@ function passo(dt){
   for(const u of S.unidades){
     if(u.construcao&&u.hp>0){
       const c=CARTAS[u.carta];
-      for(const e of S.unidades)if(e.lado!==u.lado&&podeAcertar(u,e)&&dist(u,e)<=c.alc+e.raio)ferir(e,c.dano*dt);
+      for(const e of S.unidades)if(e.lado!==u.lado&&podeAcertar(u,e)&&dist(u,e)<=c.alc+e.raio)ferir(e,(u.dano||c.dano)*dt);
       if(S.t>u.morreEm)u.hp=0;
     }
   }
@@ -534,13 +1486,13 @@ function passo(dt){
       if(u.cd<=0){
         u.cd=c.ritmo;u.ataqueEm=S.t;if(Math.abs(alvo.x-u.x)>4)u.dir=alvo.x>u.x?1:-1;
         if(SOM_ATAQUE[u.carta])som(SOM_ATAQUE[u.carta],u.lado==='voce'?1:.5);
-        if(c.tiro)S.tiros.push({x:u.x,y:u.y-14,alvo,lado:u.lado,dano:c.dano,prende:c.prende||0,vel:u.carta==='rendeira'?250:420,cor:c.cor,forma:u.carta==='rendeira'?'renda':'bala',giro:0});
+        if(c.tiro)S.tiros.push({x:u.x,y:u.y-14,alvo,lado:u.lado,dano:u.dano||c.dano,prende:c.prende||0,vel:u.carta==='rendeira'?250:420,cor:c.cor,forma:u.carta==='rendeira'?'renda':'bala',giro:0});
         else if(c.area&&c.poderArea){
           // só poder em área (batida do Zabumba) acerta todo mundo ao redor;
           // Carcará, Asa-Branca e demais ataques comuns ferem UM alvo por vez
           S.efeitos.push({tipo:'anel',x:alvo.x,y:alvo.y,r:8,max:c.area,em:S.t,cor:'#ffb03a'});
-          danoEmArea(u.lado,alvo.x,alvo.y,c.area,c.dano,{somenteChao:true,torres:true});
-        }else ferir(alvo,c.dano);
+          danoEmArea(u.lado,alvo.x,alvo.y,c.area,u.dano||c.dano,{somenteChao:true,torres:true});
+        }else ferir(alvo,u.dano||c.dano);
       }
     }else mover(u,alvo,dt);
   }
@@ -612,6 +1564,7 @@ function encerrar(vencedor){
   if(vencedor==='empate'){t.textContent='Empate no sertão';p.textContent='Ninguém derrubou a cidade do outro. Bora de novo?';}
   else if(vencedor==='voce'){t.textContent='🏆 Sua cidade venceu!';p.textContent=`${coroas('voce')} × ${coroas('ia')} em torres. O forró tocou mais alto do seu lado.`;}
   else{t.textContent='A máquina levou essa';p.textContent=`${coroas('voce')} × ${coroas('ia')} em torres. Ajusta o baralho e tenta de novo.`;}
+  aplicarRecompensaPartida(vencedor);
   document.getElementById('msg').style.display='flex';
   som(vencedor==='voce'?'vitoria':vencedor==='ia'?'derrota':'arrasta');
   if(vencedor==='voce')for(let i=0;i<5;i++)poeira(60+i*75,180+((i*53)%160),['#ffb03a','#e84e9b','#57c84d','#57a8cf','#ffd23c'][i],26,1.6);
@@ -1058,6 +2011,11 @@ function desenhaUnidade(u){
   // anel do time no chão
   ctx.strokeStyle=sua?'rgba(47,143,232,.95)':'rgba(232,74,60,.95)';ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(0,12,u.raio+3,(u.raio+3)*.38,0,0,7);ctx.stroke();
+  if(sua&&(u.nivel||1)>=3){
+    ctx.save();ctx.globalAlpha=.32+.12*Math.sin(S.t*5+(u.fase||0));
+    ctx.strokeStyle=u.nivel>=5?'#fff0a8':'#ffd36b';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.ellipse(0,10,u.raio+8,(u.raio+8)*.42,0,0,7);ctx.stroke();ctx.restore();
+  }
   ctx.translate(0,-alturaPulo-alturaVoo+(sua?-1:1)*atkK*6);ctx.scale(esc*(1+atkK*.07),esc*(1+atkK*.07));
   if(S.t<u.flashAte){ctx.globalAlpha=.55;}
   desenhaSprite(ctx,u.carta,{t:S.t,fase:u.fase||0,andando:!!u.andando,ataque:atkK,vista:sua?'costas':'frente'});
@@ -1074,6 +2032,11 @@ function desenhaUnidade(u){
     ctx.restore();
   }
   barra(u.x,u.y-u.raio-34-alturaVoo,36,u.hp/u.hpMax,sua?'#57c84d':'#ff6a5e');
+  if(sua&&(u.nivel||1)>1){
+    ctx.save();ctx.fillStyle='#ffd36b';ctx.font='900 9px Inter,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=3;
+    ctx.fillText('★'.repeat(u.nivel),u.x,u.y-u.raio-39-alturaVoo);ctx.restore();
+  }
 }
 
 function desenhaCartaCanvas(cv2,id){
@@ -1093,8 +2056,9 @@ function desenhaMao(){
   maoEl.innerHTML='';
   S.voce.mao.forEach((id,i)=>{
     const c=CARTAS[id],d=document.createElement('div');
-    d.className='carta'+(S.sel===i?' sel':'')+(S.voce.forro<c.custo?' sem':'');
-    d.innerHTML=`<span class="custo"><b>${c.custo}</b></span><canvas class="ico" width="116" height="100"></canvas><span class="nome">${c.nome}</span>`;
+    const nivel=nivelCarta(id);
+    d.className='carta evo-'+nivel+(S.sel===i?' sel':'')+(S.voce.forro<c.custo?' sem':'');
+    d.innerHTML=`<span class="custo"><b>${c.custo}</b></span><span class="nivel">Nv ${nivel}</span><canvas class="ico" width="116" height="100"></canvas><span class="estrelas">${estrelasNivel(nivel)}</span><span class="nome">${c.nome}</span>`;
     desenhaCartaCanvas(d.querySelector('canvas'),id);
     d.onclick=()=>{
       audio();
@@ -1128,6 +2092,7 @@ function atualizarHUD(){
   [...maoEl.querySelectorAll('.carta')].forEach((el,i)=>{
     el.classList.toggle('sem',S.voce.forro<CARTAS[S.voce.mao[i]].custo);
   });
+  atualizarBotaoBencao();
 }
 cv.addEventListener('pointerdown',ev=>{
   if(S.sel===null||S.fim)return;
@@ -1138,14 +2103,10 @@ cv.addEventListener('pointerdown',ev=>{
   if(jogarCarta(S.voce,S.sel,Math.max(24,Math.min(W-24,x)),Math.max(24,Math.min(H-24,y))))
     dica('Boa! Defenda sua cidade.');
 });
-document.getElementById('btn-denovo').onclick=()=>{audio();som('clique');novaPartida();};
-document.getElementById('btn-som').onclick=()=>{
-  somLigado=!somLigado;
-  if(somLigado){audio();som('clique');}
-  else if(elSilencioso)elSilencioso.pause();
-  atualizarBtnSom();
-  dica(somLigado?'Som ligado.':'Som desligado.');
-};
+document.getElementById('btn-denovo').onclick=iniciarBatalha;
+document.getElementById('btn-lobby-msg').onclick=voltarAoLobby;
+document.getElementById('btn-bencao').onclick=()=>{audio();usarBencao();};
+document.getElementById('btn-som').onclick=alternarSom;
 atualizarBtnSom();
 
 function ajustarTamanho(){
@@ -1168,10 +2129,10 @@ if(window.visualViewport){visualViewport.addEventListener('resize',ajustarTamanh
 let ultimo=performance.now();
 function loop(agora){
   const dt=Math.min(.05,(agora-ultimo)/1000);ultimo=agora;
-  passo(dt);desenhar();
+  if(telaAtual==='batalha'){passo(dt);desenhar();}
   requestAnimationFrame(loop);
 }
-novaPartida();atualizarHUD();ajustarTamanho();requestAnimationFrame(()=>{ajustarTamanho();loop(performance.now());});setTimeout(ajustarTamanho,300);
+novaPartida();inicializarLobby();atualizarHUD();ajustarTamanho();requestAnimationFrame(()=>{ajustarTamanho();loop(performance.now());});setTimeout(ajustarTamanho,300);
 </script>
 </body>
 </html>
