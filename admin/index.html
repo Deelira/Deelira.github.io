@@ -182,6 +182,22 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .audio-controles .gravando-label{color:#ffb4ab;font-size:13px;font-weight:700;margin-right:auto}
 .msg .btn{margin-top:10px;padding:8px 14px;display:block}
 .msg .tempo{display:block;margin-top:6px;font-size:11px;color:var(--mut);font-family:"IBM Plex Mono",monospace}
+.mic-popup-fundo{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:#000a;backdrop-filter:blur(5px)}
+.mic-popup-fundo[hidden]{display:none}
+.mic-popup{width:min(440px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:linear-gradient(160deg,#2a1a10,#171512 58%);border:1px solid #ff6a2666;border-radius:24px;padding:22px;box-shadow:0 28px 80px #000c;color:var(--txt)}
+.mic-popup-topo{display:flex;gap:14px;align-items:flex-start}
+.mic-popup-icone{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#ffb27a,#ff6a26 58%,#9a3400);color:#161310}
+.mic-popup-icone svg{width:23px;height:23px}
+.mic-popup h3{margin:2px 0 6px;font-size:22px;line-height:1.15}
+.mic-popup p{color:var(--mut);line-height:1.55;margin:0}
+.mic-popup ol{color:var(--mut);line-height:1.55;margin:16px 0 0;padding-left:22px}
+.mic-popup li+li{margin-top:7px}
+.mic-popup strong{color:var(--txt)}
+.mic-popup-aviso{margin-top:16px!important;padding:12px 14px;border:1px solid #ff6a2644;border-radius:14px;background:#12111088}
+.mic-popup-acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.mic-popup-acoes .btn{flex:1 1 160px;padding:12px 16px}
+.mic-popup-acoes .btn:disabled{opacity:.62;cursor:wait}
+.mic-popup-fechar{margin-left:auto;width:38px;height:38px;padding:0;flex:none;font-size:20px;line-height:1}
 @media(max-width:640px){.corujeta-widget{right:10px;bottom:10px}.corujeta-panel{width:calc(100vw - 20px);max-height:calc(100vh - 88px)}.corujeta-pill small{max-width:190px}}
 /* Barra de rolagem do mini chat: fina, arredondada e discreta */
 .corujeta-panel,.corujeta-acoes,#corujeta-chat{scrollbar-width:thin;scrollbar-color:#ff6a26aa transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -350,6 +366,29 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     </div>
     <p class="note" id="corujeta-config" style="margin-top:10px"></p>
   </section>
+  <div class="mic-popup-fundo" id="corujeta-mic-popup" hidden>
+    <section class="mic-popup" role="dialog" aria-modal="true" aria-labelledby="corujeta-mic-popup-titulo" aria-describedby="corujeta-mic-popup-texto">
+      <div class="mic-popup-topo">
+        <span class="mic-popup-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path></svg></span>
+        <div>
+          <span class="tag">Permissão necessária</span>
+          <h3 id="corujeta-mic-popup-titulo">Microfone bloqueado</h3>
+          <p id="corujeta-mic-popup-texto">Chefe, o navegador não liberou o microfone para o painel. Este aviso é meu; quem concede a permissão é o navegador.</p>
+        </div>
+        <button class="btn mic-popup-fechar" type="button" id="corujeta-mic-popup-fechar" aria-label="Fechar aviso do microfone">×</button>
+      </div>
+      <ol>
+        <li>Toque em <strong>Permitir microfone</strong> e aceite o aviso do navegador.</li>
+        <li>Se o aviso não aparecer, ele já bloqueou de vez: abra os <strong>ajustes do site</strong> — <strong>aA</strong> no Safari ou <strong>⋯</strong> no Chrome — e escolha <strong>Microfone &gt; Permitir</strong>.</li>
+        <li>Volte aqui e toque em <strong>Permitir microfone</strong> de novo. Se ainda travar, confira em <strong>Ajustes do iPhone &gt; Privacidade e Segurança &gt; Microfone</strong> se o navegador está ligado.</li>
+      </ol>
+      <p class="mic-popup-aviso" id="corujeta-mic-popup-aviso" role="status">Ao liberar, eu começo a gravar na hora. A gravação só para no botão Parar, aí transcrevo para você revisar — nada é enviado automaticamente.</p>
+      <div class="mic-popup-acoes">
+        <button class="btn gold" type="button" id="corujeta-mic-permitir">Permitir microfone</button>
+        <button class="btn" type="button" id="corujeta-mic-agora-nao">Agora não</button>
+      </div>
+    </section>
+  </div>
   <button class="corujeta-pill" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel">
     <span class="corujeta-avatar" aria-hidden="true">🦉</span>
     <span><b>Corujeta</b><small id="corujeta-pill-status">De olho no evento</small></span>
@@ -1284,6 +1323,31 @@ function ligarComando(){
   setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)renderComando()},1000);
 }
 var gravador=null,pedacosAudio=[],reconhecimentoAtual=null,audioCancelado=false,audioGravando=false,audioPararSolicitado=false;
+var audioPermissaoBloqueada=false,audioUltimoErroPermissao="",audioFocoAnterior=null;
+function erroPermissaoMicrofone(erro){
+  var nome=String((erro&&erro.name)||erro||"");
+  return nome==="NotAllowedError"||nome==="PermissionDeniedError"||nome==="SecurityError"||
+    nome==="not-allowed"||nome==="service-not-allowed";
+}
+function mostrarPopupMicrofone(mensagem){
+  var popup=$("corujeta-mic-popup");if(!popup)return;
+  var aviso=$("corujeta-mic-popup-aviso"),permitir=$("corujeta-mic-permitir");
+  if(aviso&&mensagem)aviso.textContent=mensagem;
+  if(permitir){permitir.disabled=false;permitir.textContent="Permitir microfone"}
+  if(popup.hidden){
+    audioFocoAnterior=document.activeElement;
+    popup.hidden=false;
+  }
+  statusCorujeta("Microfone bloqueado","erro","Toca em Permitir microfone no aviso. Nada foi gravado nem enviado.");
+  if(permitir)setTimeout(function(){try{permitir.focus()}catch(e){}},0);
+}
+function fecharPopupMicrofone(devolverFoco){
+  var popup=$("corujeta-mic-popup");if(!popup||popup.hidden)return;
+  popup.hidden=true;
+  var alvo=devolverFoco===false?null:(audioFocoAnterior||$("corujeta-mic"));
+  audioFocoAnterior=null;
+  if(alvo&&document.contains(alvo))setTimeout(function(){try{alvo.focus()}catch(e){}},0);
+}
 function mostrarControlesAudio(mostrar){
   var c=$("corujeta-audio-controles");if(c)c.hidden=!mostrar;
   var btn=$("corujeta-mic");
@@ -1318,11 +1382,16 @@ function ligarMicrofone(){
   var btnParar=$("corujeta-audio-parar"),btnCancelar=$("corujeta-audio-cancelar");
   if(btnParar)btnParar.addEventListener("click",pararAudio);
   if(btnCancelar)btnCancelar.addEventListener("click",cancelarAudio);
-  btn.addEventListener("click",async function(){
-    if(audioGravando||reconhecimentoAtual||(gravador&&gravador.state==="recording"))return;
-    audioCancelado=false;audioPararSolicitado=false;
+  async function iniciarGravacao(opcoes){
+    opcoes=opcoes||{};
+    if(audioGravando||reconhecimentoAtual||(gravador&&gravador.state==="recording")){
+      if(opcoes.stream)opcoes.stream.getTracks().forEach(function(t){t.stop()});
+      return;
+    }
+    audioCancelado=false;audioPararSolicitado=false;audioPermissaoBloqueada=false;
     var Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(Reconhecimento){
+    if(Reconhecimento&&!opcoes.usarMediaRecorder){
+      if(opcoes.stream)opcoes.stream.getTracks().forEach(function(t){t.stop()});
       var partes=[],falhasSeguidas=0;
       audioGravando=true;
       mostrarControlesAudio(true);
@@ -1342,14 +1411,19 @@ function ligarMicrofone(){
           rec.onerror=function(e){
             var erro=e&&e.error;
             if(audioCancelado||erro==="aborted")return;
-            if(erro==="not-allowed"||erro==="service-not-allowed"){
-              audioGravando=false;reconhecimentoAtual=null;mostrarControlesAudio(false);
-              statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando. Nada foi enviado.");
+            if(erroPermissaoMicrofone(erro)){
+              audioUltimoErroPermissao=erro;
+              audioPermissaoBloqueada=true;
+              audioGravando=false;mostrarControlesAudio(false);
+              mostrarPopupMicrofone("O navegador negou o microfone. Toca em Permitir microfone para ele pedir a permissão de novo; se o aviso não aparecer, libera em ajustes do site > Microfone > Permitir e volta aqui.");
             }
             /* no-speech/network/audio-capture: onend reinicia enquanto Gravando */
           };
           rec.onend=function(){
             if(reconhecimentoAtual===rec)reconhecimentoAtual=null;
+            if(audioPermissaoBloqueada){
+              audioGravando=false;mostrarControlesAudio(false);return;
+            }
             if(audioCancelado){
               audioGravando=false;mostrarControlesAudio(false);
               statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");return;
@@ -1366,6 +1440,13 @@ function ligarMicrofone(){
           rec.start();
         }catch(e){
           reconhecimentoAtual=null;
+          if(erroPermissaoMicrofone(e)){
+            audioUltimoErroPermissao=String(e.name||e);
+            audioPermissaoBloqueada=true;
+            audioGravando=false;mostrarControlesAudio(false);
+            mostrarPopupMicrofone("O navegador negou o microfone. Toca em Permitir microfone para ele pedir a permissão de novo; se o aviso não aparecer, libera em ajustes do site > Microfone > Permitir e volta aqui.");
+            return;
+          }
           if(audioGravando&&!audioCancelado&&!audioPararSolicitado){
             falhasSeguidas++;
             setTimeout(iniciarReconhecimento,Math.min(250*falhasSeguidas,1500));
@@ -1374,13 +1455,14 @@ function ligarMicrofone(){
       };
       iniciarReconhecimento();return;
     }
-    if(!navigator.mediaDevices||!window.MediaRecorder){
+    if(!window.MediaRecorder||(!opcoes.stream&&(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia))){
+      if(opcoes.stream)opcoes.stream.getTracks().forEach(function(t){t.stop()});
       statusCorujeta("Microfone não disponível aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
       return;
     }
     audioGravando=true;
     try{
-      var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      var stream=opcoes.stream||await navigator.mediaDevices.getUserMedia({audio:true});
       if(audioCancelado||audioPararSolicitado){
         stream.getTracks().forEach(function(t){t.stop()});
         audioGravando=false;mostrarControlesAudio(false);
@@ -1414,8 +1496,84 @@ function ligarMicrofone(){
       };
       gravador.start();mostrarControlesAudio(true);
       statusCorujeta("Ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
-    }catch(e){audioGravando=false;mostrarControlesAudio(false);
-      statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando.")}
+    }catch(e){
+      if(typeof stream!=="undefined"&&stream)stream.getTracks().forEach(function(t){t.stop()});
+      audioGravando=false;mostrarControlesAudio(false);
+      if(erroPermissaoMicrofone(e)){
+        audioUltimoErroPermissao=String(e.name||e);
+        audioPermissaoBloqueada=true;
+        mostrarPopupMicrofone("O navegador negou o microfone. Toca em Permitir microfone para ele pedir a permissão de novo; se o aviso não aparecer, libera em ajustes do site > Microfone > Permitir e volta aqui.");
+      }else{
+        statusCorujeta("Não consegui abrir o microfone","erro","Nada foi gravado nem enviado. Tenta de novo ou escreve o comando.");
+      }
+    }
+  }
+  var popup=$("corujeta-mic-popup"),btnPermitir=$("corujeta-mic-permitir"),
+      btnAgoraNao=$("corujeta-mic-agora-nao"),btnFecharPopup=$("corujeta-mic-popup-fechar");
+  if(btnPermitir)btnPermitir.addEventListener("click",async function(){
+    if(btnPermitir.disabled)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      mostrarPopupMicrofone("Este navegador não oferece a solicitação de microfone nesta página. Confere se estás no endereço seguro do painel e libera em ajustes do site > Microfone > Permitir; depois volta e tenta de novo.");
+      return;
+    }
+    btnPermitir.disabled=true;btnPermitir.textContent="Pedindo permissão…";
+    try{
+      /* Solicitação real ao navegador, disparada neste toque. O pop-up do
+         painel não concede nada sozinho. */
+      var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      var usarMediaRecorder=audioUltimoErroPermissao==="service-not-allowed"&&!!window.MediaRecorder;
+      audioUltimoErroPermissao="";
+      fecharPopupMicrofone(false);
+      await iniciarGravacao({stream:stream,usarMediaRecorder:usarMediaRecorder});
+    }catch(e){
+      btnPermitir.disabled=false;btnPermitir.textContent="Permitir microfone";
+      if(erroPermissaoMicrofone(e)){
+        audioUltimoErroPermissao=String(e.name||e);
+        audioPermissaoBloqueada=true;
+        mostrarPopupMicrofone("O navegador continua negando e pode não mostrar o aviso de novo. Abre os ajustes do site — aA no Safari ou ⋯ no Chrome — escolhe Microfone > Permitir, volta aqui e toca em Permitir microfone outra vez.");
+      }else{
+        mostrarPopupMicrofone("Não consegui pedir o microfone agora. Confere se nenhum outro app está usando ele, volta aqui e toca em Permitir microfone de novo.");
+      }
+    }
+  });
+  function dispensarPopupMicrofone(){
+    fecharPopupMicrofone(true);
+    statusCorujeta("Microfone não liberado","erro","Quando quiser, toca no microfone de novo. Nada foi gravado nem enviado.");
+  }
+  if(btnAgoraNao)btnAgoraNao.addEventListener("click",dispensarPopupMicrofone);
+  if(btnFecharPopup)btnFecharPopup.addEventListener("click",dispensarPopupMicrofone);
+  if(popup){
+    popup.addEventListener("click",function(e){if(e.target===popup)dispensarPopupMicrofone()});
+    popup.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){e.preventDefault();dispensarPopupMicrofone();return}
+      if(e.key!=="Tab")return;
+      var focaveis=Array.prototype.filter.call(
+        popup.querySelectorAll("button:not([disabled])"),
+        function(el){return el.offsetParent!==null}
+      );
+      if(!focaveis.length)return;
+      var primeiro=focaveis[0],ultimo=focaveis[focaveis.length-1];
+      if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus()}
+      else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus()}
+    });
+  }
+  btn.addEventListener("click",async function(){
+    if(audioGravando||reconhecimentoAtual||(gravador&&gravador.state==="recording"))return;
+    /* Se o navegador já sabe que está negado, abre direto o aviso com o
+       botão que faz a nova solicitação real. Safari pode não suportar
+       esta consulta; nesse caso o erro do reconhecimento/getUserMedia
+       abre o mesmo pop-up. */
+    try{
+      if(navigator.permissions&&navigator.permissions.query){
+        var permissao=await navigator.permissions.query({name:"microphone"});
+        if(permissao&&permissao.state==="denied"){
+          audioPermissaoBloqueada=true;
+          mostrarPopupMicrofone("O microfone está bloqueado para este site. Toca em Permitir microfone para o navegador pedir de novo; se o aviso não aparecer, libera em ajustes do site > Microfone > Permitir e volta aqui.");
+          return;
+        }
+      }
+    }catch(e){}
+    iniciarGravacao();
   });
 }
 
