@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Jogos | Alisson Lira — BugArena</title>
-<meta name="description" content="Jogue o BugArena, quiz de programação com duelos online, XP e ranking. Jogos gratuitos criados por Alisson Lira.">
+<title>Jogos | Alisson Lira — BugArena e Arena do Nordeste</title>
+<meta name="description" content="Jogue o BugArena, quiz de programação com duelos online, e teste a Arena do Nordeste em modo demo. Jogos gratuitos criados por Alisson Lira.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -18,17 +18,19 @@ nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}nav a{text-deco
 .kicker{font-family:"IBM Plex Mono",monospace;color:#ff6a26;text-transform:uppercase;letter-spacing:.09em;font-size:12.5px}
 h1{font-size:clamp(48px,9vw,96px);line-height:.92;letter-spacing:-.055em;margin:16px 0 20px;max-width:9ch}h1 em{color:#ff6a26;font-style:normal}
 .lead{font-size:clamp(18px,2.4vw,22px);color:#c9c3b6;max-width:62ch;margin:0}
-.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:24px;padding:26px 0 76px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:26px 0 76px}
 .card{background:#1a1917;border:1px solid #33302a;border-radius:24px;padding:clamp(26px,4vw,42px)}
-.game{border:2px solid #ff6a26;position:relative;overflow:hidden}.game:after{content:"</>";position:absolute;right:18px;top:8px;font-family:"IBM Plex Mono",monospace;font-size:110px;font-weight:500;color:rgba(255,106,38,.1);letter-spacing:-.15em}
-.badge{display:inline-flex;gap:8px;align-items:center;background:#ff6a26;color:#161310;border-radius:999px;padding:7px 13px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.game{border:2px solid #ff6a26;position:relative;overflow:hidden;display:flex;flex-direction:column}.game:after{content:"</>";position:absolute;right:18px;top:8px;font-family:"IBM Plex Mono",monospace;font-size:110px;font-weight:500;color:rgba(255,106,38,.1);letter-spacing:-.15em}
+.game.arena{border-color:#ffb25e}.game.arena:after{content:"NE";color:rgba(255,178,94,.12)}
+.badge{display:inline-flex;gap:8px;align-items:center;align-self:flex-start;background:#ff6a26;color:#161310;border-radius:999px;padding:7px 13px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.badge.demo{background:#ffb25e}.badge.demo .dot{background:#161310}
 .dot{width:8px;height:8px;border-radius:50%;background:#161310;animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.25}}
 h2{font-size:clamp(36px,6vw,58px);letter-spacing:-.045em;line-height:1;margin:22px 0 14px}.card p{color:#b9b3a6;font-size:17px;max-width:58ch}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.tag{border:1px solid #3a372f;background:#24221e;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:650}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid #ff6a26;background:#ff6a26;color:#161310}.btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;color:#f2efe7;border-color:#454139}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.note{font-size:13.5px!important;color:#8f897d!important}
-.ad{display:flex;flex-direction:column}.ad h3,.how h3{font-size:25px;letter-spacing:-.03em;margin:0 0 10px}
-.slot{margin:22px 0;border:1.5px dashed #55483d;border-radius:18px;min-height:190px;display:grid;place-items:center;text-align:center;padding:28px;background:linear-gradient(145deg,#211d19,#171512)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto}.note{font-size:13.5px!important;color:#8f897d!important}
+.ad{display:flex;flex-direction:column;grid-column:1/-1}.ad h3,.how h3{font-size:25px;letter-spacing:-.03em;margin:0 0 10px}
+.slot{margin:22px 0;border:1.5px dashed #55483d;border-radius:18px;min-height:170px;display:grid;place-items:center;text-align:center;padding:28px;background:linear-gradient(145deg,#211d19,#171512)}
 .slot strong{font-size:19px}.slot span{display:block;color:#9b9588;font-size:14px;margin-top:6px}
 .slot button{margin-top:18px;border:0;border-radius:999px;padding:12px 19px;font:inherit;font-weight:800;background:#37332d;color:#b9b3a6;cursor:not-allowed}
 .how{grid-column:1/-1}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}.step{background:#24221e;border:1px solid #33302a;border-radius:18px;padding:24px}.step b{color:#ff6a26;font-family:"IBM Plex Mono",monospace}.step h4{margin:12px 0 7px;font-size:18px}.step p{font-size:15px;margin:0}
@@ -40,7 +42,7 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 <body>
 <header><div class="wrap nav"><a class="brand" href="/">Alisson Lira<span>.</span></a><nav aria-label="Navegação"><a href="/">Portfólio</a><a class="on" href="/jogos/">Jogos</a><a href="/#contato">Contato</a></nav></div></header>
 <main>
-<section class="hero"><div class="wrap"><span class="kicker">Jogos gratuitos · sem instalar</span><h1>Entre. Jogue. <em>Suba no ranking.</em></h1><p class="lead">Uma página para se divertir com os jogos que eu crio — começando pelo BugArena, meu quiz de programação com duelos online.</p></div></section>
+<section class="hero"><div class="wrap"><span class="kicker">Jogos gratuitos · sem instalar</span><h1>Entre. Jogue. <em>Suba no ranking.</em></h1><p class="lead">Uma página para se divertir com os jogos que eu crio — o BugArena, meu quiz de programação com duelos online, e a Arena do Nordeste, já liberada em modo demo para testar.</p></div></section>
 <section class="wrap grid">
 <article class="card game">
 <span class="badge"><span class="dot"></span> Em destaque</span>
@@ -49,6 +51,14 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 <div class="tags"><span class="tag">100 desafios</span><span class="tag">Duelo online</span><span class="tag">XP e ranking</span><span class="tag">Grátis</span></div>
 <div class="actions"><a class="btn" href="https://bugarena-yxdo.onrender.com" target="_blank" rel="noopener">Jogar agora ↗</a><a class="btn ghost" href="#como-funciona">Como funciona</a></div>
 <p class="note">Se demorar um pouquinho para abrir, é o servidor acordando.</p>
+</article>
+<article class="card game arena">
+<span class="badge demo"><span class="dot"></span> Modo demo</span>
+<h2>Arena do Nordeste</h2>
+<p>Batalha de cartas em arena, no estilo Clash, com identidade nordestina: Igreja Matriz e Caixas d'Água como torres, forró como energia, Carcará e Asa-Branca voando. Nesta demo, você joga contra a máquina.</p>
+<div class="tags"><span class="tag">Modo demo</span><span class="tag">Contra a máquina</span><span class="tag">Partida de 3 min</span><span class="tag">PC e celular</span></div>
+<div class="actions"><a class="btn" href="/jogos/arena-do-nordeste/">Testar a demo →</a></div>
+<p class="note">Versão de teste para a galera jogar e dar opinião — o online vem na evolução do jogo.</p>
 </article>
 <aside class="card ad" aria-label="Espaço de anúncio recompensado">
 <span class="kicker">Anúncio recompensado</span>
@@ -64,7 +74,7 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 <div class="steps">
 <div class="step"><b>01</b><h4>Você joga de graça</h4><p>Sem pagar para entrar, competir e subir no ranking.</p></div>
 <div class="step"><b>02</b><h4>Bônus opcional</h4><p>Quando o anúncio recompensado entrar, assistir será escolha sua — e valerá bônus no jogo.</p></div>
-<div class="step"><b>03</b><h4>Novos jogos chegam aqui</h4><p>O BugArena abre a arena. Os próximos jogos entram nesta mesma página.</p></div>
+<div class="step"><b>03</b><h4>Novos jogos chegam aqui</h4><p>BugArena e Arena do Nordeste já estão no ar — ela em modo demo. Os próximos entram nesta mesma página.</p></div>
 </div>
 </section>
 </section>
