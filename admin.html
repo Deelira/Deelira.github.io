@@ -1007,7 +1007,7 @@ function respostaLocalCorujeta(pergunta){
   if(/\b(por ?que|como (corrig|corrij|resolv|fac)|analis|explic|detalh|testa|forca|sincroniza agora|corrig|corrij|apaga|exclui|cria|altera|muda|troca)/.test(t))return null;
   var ev=comando.evento,info=ultimaFotoInfo();
   if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( corujeta| corujita)?$/.test(t))
-    return "Fala, Alisson! "+resumoEventoCorujeta();
+    return "Fala, chefe! "+resumoEventoCorujeta();
   if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t))
     return resumoEventoCorujeta();
   if(/\b(fotografos?|pastas?|drive)\b/.test(t)){
