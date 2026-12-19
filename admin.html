@@ -131,6 +131,55 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   .live .thumbs{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
   .live .thumbs img{height:72px}
 }
+
+/* Sala de controle ao vivo + assistente pessoal do painel */
+.comando{margin-top:16px;border-color:#ff6a2644}
+.comando-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.mini{background:#121110cc;border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.mini b{display:block;font-size:clamp(19px,2.4vw,28px);letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+.mini span{display:block;margin-top:4px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);line-height:1.35}
+.comando-cols{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.painel-box{background:#12111088;border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.painel-box h3{margin:0 0 10px}
+.saude-lista,.alertas,.registro{display:grid;gap:8px}
+.saude-item,.alerta,.registro-item{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #ffffff10;padding-top:8px;font-size:14px;line-height:1.4}
+.saude-item:first-child,.alerta:first-child,.registro-item:first-child{border-top:0;padding-top:0}
+.saude-item .lat{margin-left:auto;color:var(--mut);font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap}
+.alerta.aviso{color:#ffd9a8}.alerta.erro{color:#ffb3ad}.alerta.ok{color:#b9e7c4}
+.registro{max-height:240px;overflow:auto}
+.registro-item time{color:var(--mut);font-family:"IBM Plex Mono",monospace;font-size:11px;white-space:nowrap;padding-top:2px}
+.acoes-comando{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.acoes-comando .btn{padding:10px 14px}
+.assistente{margin-top:14px;border-color:#ff6a2655;background:linear-gradient(160deg,#24170f,#161310 58%)}
+.chat{display:grid;gap:10px;max-height:420px;overflow:auto;padding:4px 2px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.eu{margin-left:auto;background:var(--gold);color:#161310;font-weight:600}
+.msg.assistente-msg{background:#26241f;border:1px solid var(--line)}
+.chat-form{display:flex;gap:9px;margin-top:12px}
+.chat-form input{flex:1;min-width:0}
+.sugestoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sugestoes button{border:1px solid var(--line);background:#121110;color:var(--txt);border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:700}
+.qr-box{display:none;margin-top:14px;text-align:center}
+.qr-box.aberto{display:block}
+.qr-box img,.qr-box canvas{background:#fff;padding:12px;border-radius:16px;max-width:min(280px,80vw);height:auto}
+@media(max-width:900px){.comando-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.comando-cols{grid-template-columns:1fr}}
+@media(max-width:640px){.comando-grid{gap:9px}.mini{padding:12px}.msg{max-width:94%}.chat-form{align-items:stretch}.acoes-comando .btn{flex:1 1 42%}}
+.corujeta-widget{position:fixed;right:16px;bottom:16px;z-index:60;font-family:"Archivo",system-ui,sans-serif}
+.corujeta-pill{display:flex;align-items:center;gap:10px;border:1px solid #ff6a2677;background:#1d1712f2;color:var(--txt);border-radius:999px;padding:9px 14px 9px 9px;box-shadow:0 16px 42px #0009;cursor:pointer;max-width:min(340px,calc(100vw - 32px))}
+.corujeta-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffb27a,#ff6a26 58%,#9a3400);color:#161310;font-weight:900;flex:none}
+.corujeta-pill b{display:block;font-size:14px;line-height:1.1;text-align:left}
+.corujeta-pill small{display:block;color:var(--mut);font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.corujeta-dot{width:9px;height:9px;border-radius:50%;background:#888;flex:none}
+.corujeta-dot.trabalhando{background:var(--gold);animation:p 1.1s infinite}.corujeta-dot.pronta{background:var(--green)}.corujeta-dot.erro{background:var(--red)}
+.corujeta-panel{position:absolute;right:0;bottom:64px;width:min(430px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 96px));overflow:auto;background:#171512f7;border:1px solid #ff6a2655;border-radius:22px;padding:16px;box-shadow:0 24px 70px #000b;backdrop-filter:blur(14px)}
+.corujeta-panel h3{margin:0;font-size:20px}
+.corujeta-status{margin:8px 0 0;color:#ffd9a8;line-height:1.45}
+.corujeta-detalhes{margin-top:10px;color:var(--mut);font-size:13px;line-height:1.5}
+.corujeta-acoes{display:grid;gap:7px;margin-top:12px;max-height:150px;overflow:auto}
+.corujeta-acao{display:flex;gap:8px;font-size:13px;color:var(--mut);line-height:1.4}
+.corujeta-acao time{font-family:"IBM Plex Mono",monospace;font-size:11px;white-space:nowrap;padding-top:1px}
+.mic-btn.gravando{background:#ff3b30;color:#fff;border-color:#ff3b30}
+@media(max-width:640px){.corujeta-widget{right:10px;bottom:10px}.corujeta-panel{width:calc(100vw - 20px);max-height:calc(100vh - 88px)}.corujeta-pill small{max-width:190px}}
 </style>
 </head>
 <body>
@@ -230,13 +279,77 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
+<section class="card comando" id="sala-controle">
+  <div class="row">
+    <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px">Diagnóstico ao vivo</h2>
+    <p class="note" id="comando-resumo">Conferindo sistemas, sincronização e ritmo do evento…</p></div>
+    <span class="spacer"></span><span class="badge" id="comando-selo"><span class="pulse"></span> MONITORANDO</span>
+  </div>
+  <div class="comando-grid">
+    <div class="mini"><b id="c-latencia">—</b><span>latência da última leitura</span></div>
+    <div class="mini"><b id="c-fotos-min">—</b><span>fotos / minuto</span></div>
+    <div class="mini"><b id="c-acessos-min">—</b><span>acessos / minuto</span></div>
+    <div class="mini"><b id="c-downloads-min">—</b><span>downloads / minuto</span></div>
+    <div class="mini"><b id="c-ultima-idade">—</b><span>tempo desde a última foto</span></div>
+    <div class="mini"><b id="c-comentarios">—</b><span>comentários pendentes</span></div>
+    <div class="mini"><b id="c-favoritos">—</b><span>favoritos para story</span></div>
+    <div class="mini"><b id="c-atualizado">—</b><span>última atualização</span></div>
+  </div>
+  <div class="comando-cols">
+    <div class="painel-box"><h3>Saúde dos sistemas</h3><div class="saude-lista" id="saude-lista"><p class="note">Conferindo…</p></div>
+      <h3 style="margin-top:18px">Fotógrafos e pastas</h3><div class="saude-lista" id="fotografos-lista"><p class="note">Lendo o evento…</p></div></div>
+    <div class="painel-box"><h3>Alertas inteligentes</h3><div class="alertas" id="alertas-lista"><p class="note">Sem alerta por enquanto.</p></div>
+      <h3 style="margin-top:18px">Registro da sessão</h3><div class="registro" id="registro-lista"></div></div>
+  </div>
+  <div class="acoes-comando">
+    <button class="btn gold" id="cmd-atualizar">Forçar atualização</button>
+    <button class="btn" id="cmd-testar-sync">Testar sincronização</button>
+    <button class="btn" id="cmd-forcar-sync">Sincronizar agora</button>
+    <button class="btn" id="cmd-copiar-evento">Copiar link do evento</button>
+    <button class="btn" id="cmd-qr">Mostrar QR</button>
+    <a class="btn" id="cmd-abrir-evento" target="_blank" rel="noopener">Abrir evento</a>
+    <a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Admin do Jobs</a>
+    <button class="btn" id="cmd-exportar">Exportar relatório</button>
+    <button class="btn" id="cmd-limpar-cache">Limpar cache do painel</button>
+  </div>
+  <p class="note" id="cmd-feedback" role="status" style="margin-top:12px"></p>
+  <div class="qr-box" id="qr-box"><div id="qr-code"></div><p class="note" id="qr-link"></p></div>
+</section>
   </div>
 </div>
 <footer><b>Central administrativa — Alisson Lira</b>Todos os sistemas num só lugar.</footer>
 </div>
+<div class="corujeta-widget" id="corujeta-widget" hidden>
+  <section class="corujeta-panel" id="corujeta-panel" hidden aria-label="Corujeta, assistente pessoal do painel">
+    <div class="row"><div><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div><span class="spacer"></span>
+      <button class="btn" id="corujeta-voz-toggle" aria-pressed="true">Voz ligada</button>
+      <button class="btn" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
+    <p class="corujeta-status" id="corujeta-status">Estou de olho no evento.</p>
+    <p class="corujeta-detalhes" id="corujeta-detalhes">Toque numa sugestão ou me peça um diagnóstico. Eu mostro aqui o que estou conferindo, sem fingir ação que não aconteceu.</p>
+    <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações da Corujeta"></div>
+    <div class="chat" id="corujeta-chat" style="margin-top:14px"></div>
+    <div class="sugestoes">
+      <button type="button" data-pergunta="Como está o evento agora? Resume os números e qualquer risco.">Como está o evento?</button>
+      <button type="button" data-pergunta="Confere a sincronização pelas estatísticas: as fotos estão entrando no ritmo certo?">Conferir sincronização</button>
+      <button type="button" data-pergunta="Se a foto nova parar de entrar, qual é o passo a passo seguro para corrigir ao vivo?">Se travar, o que faço?</button>
+    </div>
+    <form class="chat-form" id="corujeta-form">
+      <button class="btn mic-btn" type="button" id="corujeta-mic" aria-label="Falar com a Corujeta">🎙</button>
+      <input id="corujeta-input" autocomplete="off" placeholder="Pergunta pra Corujeta…" aria-label="Mensagem para a Corujeta">
+      <button class="btn gold">Enviar</button>
+    </form>
+    <p class="note" id="corujeta-config" style="margin-top:10px"></p>
+  </section>
+  <button class="corujeta-pill" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel">
+    <span class="corujeta-avatar" aria-hidden="true">🦉</span>
+    <span><b>Corujeta</b><small id="corujeta-pill-status">De olho no evento</small></span>
+    <span class="corujeta-dot pronta" id="corujeta-dot"></span>
+  </button>
+</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 "use strict";
 /* Login de verdade no servidor (Supabase Auth do projeto jobs-fotografias):
@@ -279,7 +392,7 @@ var entrou=false;
 function entrar(){
   if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);
+  montarLista();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
 /* Modos da tela de login: entrar e recuperar (regra de todos os
@@ -564,7 +677,9 @@ function renderThumbs(fotos){
 function atualizarLive(){
   if(!codigoAtual)return;
   var codigo=codigoAtual;
+  var leituraInicio=performance.now();
   $("abrir-evento").href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigo);
+  if($("cmd-abrir-evento"))$("cmd-abrir-evento").href=$("abrir-evento").href;
   Promise.allSettled([
     sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
     sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
@@ -631,6 +746,391 @@ function atualizarLive(){
       desenharGrafico();
     }
     renderThumbs(fotos);
+    alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
+  }).catch(function(e){
+    registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
+    statusCorujeta("Leitura do evento falhou","erro","Vou tentar de novo na próxima atualização automática.");
+  });
+}
+
+
+/* ---------- Sala de controle + Corujeta ----------
+   Diagnóstico somente leitura por padrão. Correções que mexem no
+   servidor pedem confirmação; nada destrutivo é executado daqui. */
+var AGENTE_PAINEL_URL="https://agente-corujeta.onrender.com";
+var comando={
+  inicio:Date.now(),ultimaLeitura:null,latencia:null,evento:null,manifesto:{},
+  fotos:[],acessos:null,downloads:null,online:null,pico:null,
+  comentariosPendentes:null,comentariosErro:"",saude:{},alertas:[],
+  registro:[],acoesCorujeta:[],voz:true,assistenteConfig:null
+};
+function horaCurta(t){return new Date(t||Date.now()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function registrar(tipo,texto){
+  comando.registro.unshift({quando:Date.now(),tipo:tipo,texto:String(texto||"")});
+  comando.registro=comando.registro.slice(0,80);
+  var el=$("registro-lista");
+  if(el)el.innerHTML=comando.registro.map(function(r){
+    return '<div class="registro-item"><time>'+horaCurta(r.quando)+'</time><span>'+esc(r.texto)+'</span></div>';
+  }).join("");
+}
+function statusCorujeta(texto,estado,detalhe){
+  var pill=$("corujeta-pill-status"),status=$("corujeta-status"),dot=$("corujeta-dot");
+  if(pill)pill.textContent=texto;
+  if(status)status.textContent=texto;
+  if(dot)dot.className="corujeta-dot "+(estado||"pronta");
+  if(detalhe&&$("corujeta-detalhes"))$("corujeta-detalhes").textContent=detalhe;
+  comando.acoesCorujeta.unshift({quando:Date.now(),texto:texto,detalhe:detalhe||""});
+  comando.acoesCorujeta=comando.acoesCorujeta.slice(0,40);
+  var el=$("corujeta-acoes");
+  if(el)el.innerHTML=comando.acoesCorujeta.map(function(a){
+    return '<div class="corujeta-acao"><time>'+horaCurta(a.quando)+'</time><span><b>'+esc(a.texto)+'</b>'+(a.detalhe?' — '+esc(a.detalhe):"")+'</span></div>';
+  }).join("");
+}
+window.addEventListener("error",function(e){registrar("erro","Erro na página: "+(e.message||"desconhecido"))});
+window.addEventListener("unhandledrejection",function(e){registrar("erro","Falha assíncrona: "+String(e.reason&&e.reason.message||e.reason||"desconhecida"))});
+
+function ritmo(campo){
+  var agora=Date.now(),janela=historico.filter(function(p){return agora-p.t<=90000});
+  if(janela.length<2)return null;
+  var a=janela[0],b=janela[janela.length-1],min=(b.t-a.t)/60000;
+  if(min<0.15)return null;
+  return Math.max(0,(b[campo]-a[campo])/min);
+}
+function fmtRitmo(v){return v==null?"—":(v<10?v.toFixed(1).replace(".",","):fmt(Math.round(v)))}
+function idadeTexto(ms){
+  if(ms==null||isNaN(ms))return "—";
+  var s=Math.max(0,Math.floor(ms/1000));
+  if(s<60)return s+"s";
+  var m=Math.floor(s/60);if(m<60)return m+"min "+String(s%60).padStart(2,"0")+"s";
+  return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"min";
+}
+function ultimaFotoInfo(){
+  var f=comando.fotos.length?comando.fotos[comando.fotos.length-1]:null;
+  var q=f&&(f.criadaEm||f.criada_em||f.createdTime);
+  var t=q?Date.parse(q):NaN;
+  return {foto:f,quando:isNaN(t)?null:t};
+}
+function fotografosDoEvento(){
+  var m=comando.manifesto||{},lista=[];
+  if(Array.isArray(m.fotografos))lista=m.fotografos.map(function(f){
+    return typeof f==="string"?{nome:f,pasta:""}:{nome:f.nome||"Fotógrafo",pasta:f.pasta||f.pastaDrive||""};
+  });
+  if(!lista.length&&comando.evento)lista=[{nome:"Pasta principal",pasta:comando.evento.pasta_drive||""}];
+  return lista.map(function(f){
+    var n=comando.fotos.filter(function(foto){
+      return String(foto.fotografo||"").toLowerCase()===String(f.nome||"").toLowerCase();
+    }).length;
+    return {nome:f.nome,pastaConfigurada:!!f.pasta,fotos:n};
+  });
+}
+function calcularAlertas(){
+  var alertas=[],ev=comando.evento,info=ultimaFotoInfo(),agora=Date.now();
+  if(!ev)alertas.push({nivel:"aviso",texto:"Evento ainda não carregado nesta sessão."});
+  else if(!ev.ativo)alertas.push({nivel:"aviso",texto:"Evento encerrado: sincronização e presença não devem crescer."});
+  if(comando.ultimaLeitura&&agora-comando.ultimaLeitura>15000)
+    alertas.push({nivel:"erro",texto:"Leitura das métricas atrasada há "+idadeTexto(agora-comando.ultimaLeitura)+". Confira conexão e Supabase."});
+  if(ev&&ev.ativo&&info.quando&&agora-info.quando>10*60000)
+    alertas.push({nivel:"aviso",texto:"Nenhuma foto nova há "+idadeTexto(agora-info.quando)+". Se o fotógrafo está enviando, teste a sincronização e confira a pasta do Drive."});
+  if(ev&&ev.ativo&&!comando.fotos.length)
+    alertas.push({nivel:"aviso",texto:"Evento ativo ainda sem fotos publicadas."});
+  if(comando.comentariosPendentes>0)
+    alertas.push({nivel:"aviso",texto:comando.comentariosPendentes+" comentário(s) aguardando aprovação no painel do Jobs."});
+  if(comando.online===0&&comando.acessos>0)
+    alertas.push({nivel:"ok",texto:"Ninguém online neste instante, mas já houve acessos ao evento."});
+  Object.keys(comando.saude).forEach(function(nome){
+    if(comando.saude[nome]&&comando.saude[nome].ok===false)
+      alertas.push({nivel:"erro",texto:nome+" não respondeu na última conferência."});
+  });
+  if(!alertas.length)alertas.push({nivel:"ok",texto:"Tudo respirando: leitura recente, sem alerta crítico agora."});
+  return alertas;
+}
+function renderComando(){
+  if(!$("sala-controle"))return;
+  var info=ultimaFotoInfo();
+  $("c-latencia").textContent=comando.latencia==null?"—":fmt(comando.latencia)+"ms";
+  $("c-fotos-min").textContent=fmtRitmo(ritmo("fotos"));
+  $("c-acessos-min").textContent=fmtRitmo(ritmo("acessos"));
+  $("c-downloads-min").textContent=fmtRitmo(ritmo("downloads"));
+  $("c-ultima-idade").textContent=info.quando?idadeTexto(Date.now()-info.quando):"—";
+  $("c-comentarios").textContent=comando.comentariosPendentes==null?"—":fmt(comando.comentariosPendentes);
+  var fav=comando.manifesto&&Array.isArray(comando.manifesto.favoritosStory)?comando.manifesto.favoritosStory.length:null;
+  $("c-favoritos").textContent=fav==null?"—":fmt(fav);
+  $("c-atualizado").textContent=comando.ultimaLeitura?horaCurta(comando.ultimaLeitura):"—";
+  var ev=comando.evento;
+  $("comando-resumo").textContent=ev
+    ?(ev.nome||ev.codigo)+" · "+(ev.ativo?"evento ativo":"evento encerrado")+" · "+fmt(comando.fotos.length)+" fotos · "+fmt(comando.online)+" online · pico "+fmt(comando.pico)
+    :"Conferindo sistemas, sincronização e ritmo do evento…";
+  comando.alertas=calcularAlertas();
+  $("alertas-lista").innerHTML=comando.alertas.map(function(a){
+    return '<div class="alerta '+a.nivel+'"><span>'+(a.nivel==="erro"?"●":a.nivel==="aviso"?"▲":"✓")+'</span><span>'+esc(a.texto)+'</span></div>';
+  }).join("");
+  var fotogs=fotografosDoEvento();
+  $("fotografos-lista").innerHTML=fotogs.length?fotogs.map(function(f){
+    return '<div class="saude-item"><span class="dot '+(f.pastaConfigurada?"on":"off")+'"></span><span><b>'+esc(f.nome)+'</b><br><span class="note">'+(f.pastaConfigurada?"pasta do Drive configurada":"pasta não configurada")+'</span></span><span class="lat">'+fmt(f.fotos)+' fotos</span></div>';
+  }).join(""):'<p class="note">Nenhum fotógrafo lido ainda.</p>';
+  ajustarKpis();
+}
+async function conferirSaude(){
+  var principais=TODOS.filter(function(s){return s.grupo==="principais"});
+  await Promise.all(principais.map(async function(s){
+    var t0=performance.now(),ok=false;
+    try{ok=await pingUma(s.url)}catch(e){ok=false}
+    comando.saude[s.nome]={ok:ok,latencia:Math.round(performance.now()-t0),quando:Date.now()};
+  }));
+  var el=$("saude-lista");
+  if(el)el.innerHTML=principais.map(function(s){
+    var r=comando.saude[s.nome]||{};
+    return '<div class="saude-item"><span class="dot '+(r.ok?"on":"off")+'"></span><span><b>'+esc(s.nome)+'</b><br><span class="note">'+(r.ok?"respondendo":"sem resposta")+'</span></span><span class="lat">'+(r.latencia==null?"—":fmt(r.latencia)+"ms")+'</span></div>';
+  }).join("");
+  renderComando();
+}
+var comentariosUltima=0;
+async function conferirComentarios(codigo){
+  if(Date.now()-comentariosUltima<15000)return;
+  comentariosUltima=Date.now();
+  if(!sbAuth){comando.comentariosErro="sem sessão";return}
+  try{
+    var r=await sbAuth.rpc("listar_comentarios_admin",{p_codigo:codigo});
+    if(r.error)throw r.error;
+    var linhas=Array.isArray(r.data)?r.data:[];
+    comando.comentariosPendentes=linhas.filter(function(c){return c.status==="pendente"}).length;
+    comando.comentariosErro="";
+  }catch(e){
+    comando.comentariosPendentes=null;
+    comando.comentariosErro=String(e&&e.message||e||"não legível");
+  }
+}
+function alimentarComando(ev,manifesto,fotos,acessos,downloads,online,pico,latencia){
+  var antes=comando.fotos.length;
+  comando.evento=ev;comando.manifesto=manifesto||{};comando.fotos=fotos||[];
+  comando.acessos=acessos;comando.downloads=downloads;comando.online=online;comando.pico=pico;
+  comando.latencia=latencia;comando.ultimaLeitura=Date.now();
+  if(antes&&comando.fotos.length>antes)registrar("foto",(comando.fotos.length-antes)+" foto(s) nova(s) entraram. Total: "+fmt(comando.fotos.length)+".");
+  if(antes&&comando.fotos.length<antes)registrar("foto",(antes-comando.fotos.length)+" foto(s) saíram da página, seguindo o Drive. Total: "+fmt(comando.fotos.length)+".");
+  conferirComentarios(ev.codigo).then(renderComando);
+  renderComando();
+}
+function feedbackComando(texto){var el=$("cmd-feedback");if(el)el.textContent=texto}
+function linkEventoAtual(){return codigoAtual?"https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigoAtual):""}
+async function chamarSincronizacao(dryRun){
+  if(!codigoAtual){feedbackComando("Escolhe um evento primeiro.");return}
+  if(!dryRun&&!confirm("Sincronizar agora o evento "+codigoAtual+"? Isso lê a pasta do Drive e atualiza a página, incluindo remover foto excluída do Drive."))return;
+  statusCorujeta(dryRun?"Conferindo a sincronização…":"Vou corrigir isso agora","trabalhando",dryRun?"Teste sem gravar: lendo a pasta e comparando com a página.":"Sincronização forçada deste evento, com confirmação sua.");
+  feedbackComando(dryRun?"Testando sincronização sem gravar…":"Sincronizando agora…");
+  var t0=performance.now();
+  try{
+    var r=await fetch(SB_URL+"/functions/v1/live-fotos-sincronizar",{
+      method:"POST",cache:"no-store",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({codigo:codigoAtual,dryRun:!!dryRun,laco:false})
+    });
+    var dados=await r.json().catch(function(){return{}});
+    if(!r.ok||dados.ok===false)throw new Error(dados.erro||("HTTP "+r.status));
+    var res=Array.isArray(dados.resultado)?dados.resultado[0]:dados.resultado;
+    var detalhe=res?("Fotos na leitura: "+fmt(res.fotos)+(res.mudou?" · houve mudança":" · sem mudança")+(res.fontesComErro?" · pasta com erro":"")):"Resposta recebida.";
+    feedbackComando((dryRun?"Teste concluído. ":"Sincronização concluída. ")+detalhe+" ("+fmt(Math.round(performance.now()-t0))+"ms)");
+    registrar("sync",(dryRun?"Teste de sincronização":"Sincronização forçada")+": "+detalhe);
+    statusCorujeta("Pronto","pronta",detalhe);
+    atualizarLive();
+  }catch(e){
+    feedbackComando("Não consegui sincronizar: "+String(e.message||e));
+    registrar("erro","Falha na sincronização: "+String(e.message||e));
+    statusCorujeta("Preciso da sua ajuda aqui","erro","A Edge Function não respondeu como esperado: "+String(e.message||e));
+  }
+}
+function contextoCorujeta(){
+  var info=ultimaFotoInfo();
+  return {
+    agora:new Date().toISOString(),
+    evento:comando.evento?{codigo:comando.evento.codigo,nome:comando.evento.nome,ativo:comando.evento.ativo}:null,
+    metricas:{online:comando.online,pico:comando.pico,acessos:comando.acessos,downloads:comando.downloads,
+      fotos:comando.fotos.length,fotosPorMinuto:ritmo("fotos"),acessosPorMinuto:ritmo("acessos"),
+      downloadsPorMinuto:ritmo("downloads"),ultimaFotoHaSegundos:info.quando?Math.round((Date.now()-info.quando)/1000):null,
+      comentariosPendentes:comando.comentariosPendentes,latenciaMs:comando.latencia},
+    fotografos:fotografosDoEvento(),
+    saude:comando.saude,alertas:comando.alertas,
+    registroRecente:comando.registro.slice(0,12)
+  };
+}
+async function tokenPainel(){
+  if(!sbAuth)return "";
+  var r=await sbAuth.auth.getSession();
+  return r&&r.data&&r.data.session?r.data.session.access_token:"";
+}
+function msgChat(texto,classe){
+  var chat=$("corujeta-chat"),div=document.createElement("div");
+  div.className="msg "+classe;div.textContent=texto;chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;return div;
+}
+async function falarCorujeta(texto){
+  if(!comando.voz)return;
+  statusCorujeta("Respondendo em áudio…","trabalhando","Gerando a voz da resposta; o texto completo fica no chat.");
+  try{
+    var token=await tokenPainel();
+    var r=await fetch(AGENTE_PAINEL_URL+"/painel/voz",{method:"POST",
+      headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({texto:texto})});
+    if(!r.ok)throw new Error("voz HTTP "+r.status);
+    var url=URL.createObjectURL(await r.blob());
+    var audio=new Audio(url);await audio.play();
+    audio.onended=function(){URL.revokeObjectURL(url);statusCorujeta("Pronto","pronta","Resposta entregue em texto e áudio.")};
+  }catch(e){
+    if("speechSynthesis" in window){
+      var u=new SpeechSynthesisUtterance(String(texto).slice(0,900));
+      u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u);
+      statusCorujeta("Pronto","pronta","Áudio pela voz do navegador; o servidor de voz não respondeu.");
+    }else statusCorujeta("Respondi em texto","pronta","Não consegui gerar áudio neste aparelho.");
+  }
+}
+async function perguntarCorujeta(pergunta){
+  pergunta=String(pergunta||"").trim();if(!pergunta)return;
+  msgChat(pergunta,"eu");
+  var espera=msgChat("Conferindo…","assistente-msg");
+  statusCorujeta("Conferindo o evento…","trabalhando","Lendo métricas, alertas e registro da sessão antes de responder.");
+  try{
+    var token=await tokenPainel();
+    if(!token)throw new Error("sessão do painel não encontrada");
+    var r=await fetch(AGENTE_PAINEL_URL+"/painel/chat",{method:"POST",
+      headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})});
+    var dados=await r.json().catch(function(){return{}});
+    if(!r.ok||!dados.ok)throw new Error(dados.erro||("HTTP "+r.status));
+    espera.textContent=dados.resposta;
+    registrar("assistente","Corujeta respondeu uma consulta do painel.");
+    statusCorujeta("Pronto","pronta","Resposta pronta no chat.");
+    falarCorujeta(dados.resposta);
+  }catch(e){
+    espera.textContent="Não consegui responder pelo servidor agora ("+String(e.message||e)+"). Pelos números da sala de controle, confere os alertas e, se a foto parou, usa “Testar sincronização”.";
+    statusCorujeta("Aguardando o servidor da Corujeta","erro","O painel continua monitorando; a conversa depende do agente publicado e configurado.");
+    registrar("erro","Assistente indisponível: "+String(e.message||e));
+  }
+}
+async function conferirAssistente(){
+  try{
+    var r=await fetch(AGENTE_PAINEL_URL+"/painel/saude",{cache:"no-store"});
+    var d=await r.json().catch(function(){return{}});
+    comando.assistenteConfig=d;
+    $("corujeta-config").textContent=d.configurado
+      ?"Conectada ao seu agente pessoal. A sessão deste painel é conferida no servidor."
+      :"Servidor do agente ainda sem configuração de autenticação do painel. O monitoramento local continua funcionando.";
+    if(!d.configurado)statusCorujeta("Monitorando; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
+  }catch(e){
+    $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. O monitoramento local continua.";
+    statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
+  }
+}
+function ligarComando(){
+  if(!$("sala-controle"))return;
+  registrar("sessao","Sala de controle aberta nesta sessão.");
+  statusCorujeta("De olho no evento","pronta","Monitorando métricas, sincronização e saúde dos sistemas.");
+  $("cmd-atualizar").addEventListener("click",function(){
+    statusCorujeta("Atualizando tudo…","trabalhando","Relendo evento, métricas e saúde dos sistemas.");
+    atualizarLive();conferirSaude();conferirStatus();
+    setTimeout(function(){statusCorujeta("Pronto","pronta","Atualização forçada concluída.")},900);
+  });
+  $("cmd-testar-sync").addEventListener("click",function(){chamarSincronizacao(true)});
+  $("cmd-forcar-sync").addEventListener("click",function(){chamarSincronizacao(false)});
+  $("cmd-copiar-evento").addEventListener("click",async function(){
+    var link=linkEventoAtual();if(!link)return;
+    try{await navigator.clipboard.writeText(link);feedbackComando("Link do evento copiado: "+link)}
+    catch(e){feedbackComando(link)}
+  });
+  $("cmd-qr").addEventListener("click",function(){
+    var link=linkEventoAtual(),box=$("qr-box"),alvo=$("qr-code");
+    if(!link)return;
+    box.classList.toggle("aberto");$("qr-link").textContent=link;
+    if(box.classList.contains("aberto")){
+      alvo.innerHTML="";
+      if(window.QRCode)new QRCode(alvo,{text:link,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+      else alvo.innerHTML='<p class="note">QR não carregou neste aparelho. Usa o link abaixo.</p>';
+    }
+  });
+  $("cmd-exportar").addEventListener("click",function(){
+    var relatorio={geradoEm:new Date().toISOString(),contexto:contextoCorujeta(),historico:historico,registro:comando.registro};
+    var blob=new Blob([JSON.stringify(relatorio,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="relatorio-live-fotos-"+(codigoAtual||"evento")+".json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    registrar("acao","Relatório da sessão exportado.");
+  });
+  $("cmd-limpar-cache").addEventListener("click",function(){
+    if(!confirm("Limpar só o cache local desta central neste aparelho? O login continua."))return;
+    Object.keys(localStorage).filter(function(k){return k.indexOf("central-")===0}).forEach(function(k){localStorage.removeItem(k)});
+    historico=[];fotosBase=null;thumbsAssinatura="";
+    registrar("acao","Cache local da central limpo; login preservado.");
+    atualizarLive();conferirSaude();
+  });
+  var pill=$("corujeta-pill"),panel=$("corujeta-panel");
+  pill.addEventListener("click",function(){
+    var abrir=panel.hidden;panel.hidden=!abrir;
+    pill.setAttribute("aria-expanded",abrir?"true":"false");
+    if(abrir){conferirAssistente();$("corujeta-input").focus()}
+  });
+  $("corujeta-fechar").addEventListener("click",function(){panel.hidden=true;pill.setAttribute("aria-expanded","false")});
+  $("corujeta-voz-toggle").addEventListener("click",function(){
+    comando.voz=!comando.voz;
+    this.textContent=comando.voz?"Voz ligada":"Voz desligada";
+    this.setAttribute("aria-pressed",comando.voz?"true":"false");
+    if(!comando.voz&&"speechSynthesis" in window)speechSynthesis.cancel();
+  });
+  document.querySelectorAll("[data-pergunta]").forEach(function(b){
+    b.addEventListener("click",function(){perguntarCorujeta(b.dataset.pergunta)});
+  });
+  $("corujeta-form").addEventListener("submit",function(e){
+    e.preventDefault();var input=$("corujeta-input"),v=input.value;input.value="";perguntarCorujeta(v);
+  });
+  ligarMicrofone();
+  conferirSaude();
+  setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)renderComando()},1000);
+  setInterval(conferirSaude,30000);
+}
+var gravador=null,pedacosAudio=[];
+function ligarMicrofone(){
+  var btn=$("corujeta-mic");if(!btn)return;
+  btn.addEventListener("click",async function(){
+    if(gravador&&gravador.state==="recording"){gravador.stop();return}
+    var Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(Reconhecimento){
+      try{
+        var rec=new Reconhecimento();rec.lang="pt-BR";rec.interimResults=false;
+        btn.classList.add("gravando");btn.textContent="●";
+        statusCorujeta("Ouvindo você…","trabalhando","Fala o comando; eu transcrevo aqui no aparelho.");
+        rec.onresult=function(e){perguntarCorujeta(e.results[0][0].transcript)};
+        rec.onerror=function(){statusCorujeta("Não ouvi direito","erro","Tenta de novo ou escreve o comando.")};
+        rec.onend=function(){btn.classList.remove("gravando");btn.textContent="🎙"};
+        rec.start();return;
+      }catch(e){}
+    }
+    if(!navigator.mediaDevices||!window.MediaRecorder){
+      statusCorujeta("Microfone não disponível aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
+      return;
+    }
+    try{
+      var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      pedacosAudio=[];gravador=new MediaRecorder(stream);
+      gravador.ondataavailable=function(e){if(e.data.size)pedacosAudio.push(e.data)};
+      gravador.onstop=async function(){
+        stream.getTracks().forEach(function(t){t.stop()});
+        btn.classList.remove("gravando");btn.textContent="🎙";
+        statusCorujeta("Transcrevendo seu áudio…","trabalhando","Enviando a gravação ao seu agente para virar texto.");
+        try{
+          var blob=new Blob(pedacosAudio,{type:gravador.mimeType||"audio/webm"});
+          var base64=await new Promise(function(resolve,reject){
+            var leitor=new FileReader();leitor.onload=function(){resolve(String(leitor.result).split(",")[1]||"")};
+            leitor.onerror=reject;leitor.readAsDataURL(blob);
+          });
+          var token=await tokenPainel();
+          var r=await fetch(AGENTE_PAINEL_URL+"/painel/transcrever",{method:"POST",
+            headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+            body:JSON.stringify({audioBase64:base64,mimeType:blob.type,nomeArquivo:"comando.webm"})});
+          var d=await r.json().catch(function(){return{}});
+          if(!r.ok||!d.ok)throw new Error(d.erro||("HTTP "+r.status));
+          perguntarCorujeta(d.texto);
+        }catch(e){statusCorujeta("Não consegui transcrever","erro",String(e.message||e))}
+      };
+      gravador.start();btn.classList.add("gravando");btn.textContent="●";
+      statusCorujeta("Ouvindo você…","trabalhando","Toca no microfone de novo para enviar.");
+    }catch(e){statusCorujeta("Microfone bloqueado","erro","Libera o microfone para este site ou escreve o comando.")}
   });
 }
 
