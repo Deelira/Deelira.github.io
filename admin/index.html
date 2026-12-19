@@ -177,6 +177,8 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .corujeta-acao{display:flex;gap:8px;font-size:13px;color:var(--mut);line-height:1.4}
 .corujeta-acao time{font-family:"IBM Plex Mono",monospace;font-size:11px;white-space:nowrap;padding-top:1px}
 .mic-btn.gravando{background:#ff3b30;color:#fff;border-color:#ff3b30}
+.msg .btn{margin-top:10px;padding:8px 14px;display:block}
+.msg .tempo{display:block;margin-top:6px;font-size:11px;color:var(--mut);font-family:"IBM Plex Mono",monospace}
 @media(max-width:640px){.corujeta-widget{right:10px;bottom:10px}.corujeta-panel{width:calc(100vw - 20px);max-height:calc(100vh - 88px)}.corujeta-pill small{max-width:190px}}
 </style>
 </head>
@@ -754,7 +756,7 @@ var comando={
   inicio:Date.now(),ultimaLeitura:null,latencia:null,evento:null,manifesto:{},
   fotos:[],acessos:null,downloads:null,online:null,pico:null,
   comentariosPendentes:null,comentariosErro:"",alertas:[],
-  registro:[],acoesCorujeta:[],vozProximaResposta:false,assistenteConfig:null
+  registro:[],acoesCorujeta:[],vozProximaResposta:false,assistenteConfig:null,aquecimentoEm:0,assistenteAquecido:false
 };
 function horaCurta(t){return new Date(t||Date.now()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 function registrar(tipo,texto){
@@ -922,8 +924,8 @@ function contextoCorujeta(){
       downloadsPorMinuto:ritmo("downloads"),ultimaFotoHaSegundos:info.quando?Math.round((Date.now()-info.quando)/1000):null,
       comentariosPendentes:comando.comentariosPendentes,latenciaMs:comando.latencia},
     fotografos:fotografosDoEvento(),
-    alertas:comando.alertas,
-    registroRecente:comando.registro.slice(0,12)
+    alertas:(comando.alertas||[]).slice(0,5),
+    registroRecente:comando.registro.slice(0,5)
   };
 }
 async function tokenPainel(){
@@ -951,9 +953,9 @@ async function falarCorujeta(texto){
   statusCorujeta("Respondendo em áudio…","trabalhando","Gerando a voz da resposta; o texto completo fica no chat.");
   try{
     var token=await tokenPainel();
-    var r=await fetch(AGENTE_PAINEL_URL+"/painel/voz",{method:"POST",
+    var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/voz",{method:"POST",
       headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-      body:JSON.stringify({texto:texto})});
+      body:JSON.stringify({texto:texto})},20000);
     if(!r.ok)throw new Error("voz HTTP "+r.status);
     var url=URL.createObjectURL(await r.blob());
     var audio=new Audio(url);await audio.play();
@@ -966,49 +968,166 @@ async function falarCorujeta(texto){
     }else statusCorujeta("Respondi em texto","pronta","Não consegui gerar áudio neste aparelho.");
   }
 }
-async function perguntarCorujeta(pergunta){
+
+/* Respostas locais instantâneas: comando simples de status sai dos
+   números que a sala de controle já tem, sem chamar o servidor/LLM.
+   Pergunta complexa (por quê, como corrigir, analisa) vai ao agente. */
+function normalizarCorujeta(texto){
+  return String(texto||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+}
+function resumoEventoCorujeta(){
+  var ev=comando.evento,info=ultimaFotoInfo();
+  if(!ev)return "Ainda estou carregando o evento selecionado. Me pergunta de novo em alguns segundos.";
+  var alertas=calcularAlertas().filter(function(a){return a.nivel!=="ok"});
+  var partes=[(ev.nome||ev.codigo)+" · "+(ev.ativo?"ativo":"encerrado"),
+    fmt(comando.fotos.length)+" fotos",
+    fmt(comando.online)+" online (pico "+fmt(comando.pico)+")",
+    fmt(comando.acessos)+" acessos · "+fmt(comando.downloads)+" downloads"];
+  if(info.quando)partes.push("última foto há "+idadeTexto(Date.now()-info.quando));
+  var txt=partes.join(" · ")+".";
+  txt+=alertas.length?" Atenção: "+alertas.map(function(a){return a.texto}).join(" ")
+                     :" Tá tudo certo por aqui, sem alerta agora.";
+  if(comando.ultimaLeitura&&Date.now()-comando.ultimaLeitura>15000)
+    txt+=" (leitura atrasada há "+idadeTexto(Date.now()-comando.ultimaLeitura)+" — confere a conexão)";
+  return txt;
+}
+function respostaLocalCorujeta(pergunta){
+  var t=normalizarCorujeta(pergunta);
+  if(!t)return null;
+  // Ação ou pergunta complexa: agente/servidor, não chute local.
+  if(/\b(por ?que|como (corrig|corrij|resolv|fac)|analis|explic|detalh|testa|forca|sincroniza agora|corrig|corrij|apaga|exclui|cria|altera|muda|troca)/.test(t))return null;
+  var ev=comando.evento,info=ultimaFotoInfo();
+  if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( corujeta| corujita)?$/.test(t))
+    return "Fala, Alisson! "+resumoEventoCorujeta();
+  if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t))
+    return resumoEventoCorujeta();
+  if(/\b(fotografos?|pastas?|drive)\b/.test(t)){
+    var fs=fotografosDoEvento();
+    if(!fs.length)return "Ainda não li os fotógrafos deste evento.";
+    return fs.map(function(f){return f.nome+": "+fmt(f.fotos)+" fotos, pasta "+(f.pastaConfigurada?"configurada":"NÃO configurada")}).join(" · ")+".";
+  }
+  if(/\b(alertas?|problema|erro|atencao)\b/.test(t)){
+    var al=calcularAlertas();
+    return al.map(function(a){return (a.nivel==="ok"?"✓ ":"▲ ")+a.texto}).join(" ");
+  }
+  if(/\b(ultima foto|foto nova|entrou foto|chegou foto)\b/.test(t))
+    return info.quando?("Última foto há "+idadeTexto(Date.now()-info.quando)+" · total de "+fmt(comando.fotos.length)+" fotos publicadas.")
+                      :"Ainda não entrou foto neste evento.";
+  if(/\b(fotos? por minuto|ritmo)\b/.test(t))
+    return "Ritmo agora: "+fmtRitmo(ritmo("fotos"))+" fotos/min · "+fmtRitmo(ritmo("acessos"))+" acessos/min · "+fmtRitmo(ritmo("downloads"))+" downloads/min.";
+  if(/\b(quantas fotos|total de fotos|fotos publicadas|numero de fotos|fotos)\b/.test(t))
+    return fmt(comando.fotos.length)+" fotos publicadas"+(info.quando?", última há "+idadeTexto(Date.now()-info.quando):"")+".";
+  if(/\bonline\b/.test(t))
+    return fmt(comando.online)+" pessoas online agora · pico de "+fmt(comando.pico)+" ao mesmo tempo.";
+  if(/\bpico\b/.test(t))return "Máximo simultâneo neste evento: "+fmt(comando.pico)+" pessoas.";
+  if(/\bacessos?\b/.test(t))return fmt(comando.acessos)+" acessos à página do evento até agora.";
+  if(/\bdownloads?\b/.test(t)){
+    var taxa=comando.acessos?Math.round(comando.downloads/comando.acessos*100):null;
+    return fmt(comando.downloads)+" downloads"+(taxa==null?"":" · taxa de "+taxa+"% sobre os acessos")+".";
+  }
+  if(/\b(comentarios?)\b/.test(t))
+    return comando.comentariosPendentes==null?"Não consegui ler os comentários pendentes agora."
+      :fmt(comando.comentariosPendentes)+" comentário(s) aguardando aprovação.";
+  if(/\bfavoritos?\b/.test(t)){
+    var fav=comando.manifesto&&Array.isArray(comando.manifesto.favoritosStory)?comando.manifesto.favoritosStory.length:null;
+    return fav==null?"Favoritos para story ainda não lidos.":fmt(fav)+" favorito(s) para story registrados.";
+  }
+  if(/\b(latencia|atualizado|atualizacao|leitura)\b/.test(t))
+    return "Última leitura às "+(comando.ultimaLeitura?horaCurta(comando.ultimaLeitura):"—")+
+      (comando.latencia==null?"":", latência de "+fmt(comando.latencia)+"ms")+".";
+  if(/\b(evento|qual evento)\b/.test(t)&&ev)
+    return "Evento selecionado: "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+(ev.ativo?"ativo":"encerrado")+".";
+  return null;
+}
+function fetchComTimeout(url,opcoes,ms){
+  opcoes=opcoes||{};
+  if(window.AbortController){
+    var ctrl=new AbortController();opcoes.signal=ctrl.signal;
+    var timer=setTimeout(function(){ctrl.abort()},ms);
+    return fetch(url,opcoes).finally(function(){clearTimeout(timer)});
+  }
+  return fetch(url,opcoes);
+}
+async function perguntarCorujeta(pergunta,opcoes){
   pergunta=String(pergunta||"").trim();if(!pergunta)return;
-  var gerarAudio=pedidoExplicitoAudioCorujeta(pergunta)||comando.vozProximaResposta;
+  opcoes=opcoes||{};
+  var gerarAudio=opcoes.gerarAudio!=null?opcoes.gerarAudio
+    :(pedidoExplicitoAudioCorujeta(pergunta)||comando.vozProximaResposta);
   comando.vozProximaResposta=false;atualizarBotaoVozCorujeta();
-  msgChat(pergunta,"eu");
-  var espera=msgChat("Conferindo…","assistente-msg");
-  statusCorujeta("Conferindo o evento…","trabalhando","Lendo métricas, alertas e registro da sessão antes de responder.");
+  if(!opcoes.repetir)msgChat(pergunta,"eu");
+  // 1) Comando simples: resposta local, na hora, sem servidor.
+  var local=respostaLocalCorujeta(pergunta);
+  if(local){
+    msgChat(local,"assistente-msg");
+    registrar("assistente","Corujeta respondeu localmente (sem servidor).");
+    statusCorujeta("Pronto","pronta","Respondi pelos números da sala de controle, sem esperar o servidor.");
+    if(gerarAudio)falarCorujeta(local);
+    return;
+  }
+  // 2) Pergunta do agente: tempo decorrido visível e teto de 15s.
+  var espera=msgChat("Conferindo no servidor… 0s","assistente-msg");
+  statusCorujeta("Conferindo no servidor…","trabalhando","Pergunta do agente; status simples eu respondo aqui mesmo, na hora.");
+  var t0=Date.now();
+  var relogio=setInterval(function(){
+    var seg=Math.floor((Date.now()-t0)/1000);
+    espera.textContent=seg<6?("Conferindo no servidor… "+seg+"s")
+      :("Servidor demorando — pode estar acordando… "+seg+"s (paro aos 15s)");
+  },250);
   try{
     var token=await tokenPainel();
     if(!token)throw new Error("sessão do painel não encontrada");
-    var r=await fetch(AGENTE_PAINEL_URL+"/painel/chat",{method:"POST",
+    var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/chat",{method:"POST",
       headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-      body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})});
+      body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})},15000);
     var dados=await r.json().catch(function(){return{}});
     if(!r.ok||!dados.ok)throw new Error(dados.erro||("HTTP "+r.status));
+    clearInterval(relogio);
+    var segTotal=((Date.now()-t0)/1000).toFixed(1).replace(".",",");
     espera.textContent=dados.resposta;
-    registrar("assistente","Corujeta respondeu uma consulta do painel.");
-    statusCorujeta("Pronto","pronta","Resposta pronta no chat.");
+    var tempo=document.createElement("span");tempo.className="tempo";
+    tempo.textContent="respondido em "+segTotal+"s";espera.appendChild(tempo);
+    registrar("assistente","Corujeta respondeu pelo servidor em "+segTotal+"s.");
+    statusCorujeta("Pronto","pronta","Resposta pronta no chat ("+segTotal+"s).");
     if(gerarAudio)falarCorujeta(dados.resposta);
   }catch(e){
-    espera.textContent="Não consegui responder pelo servidor agora ("+String(e.message||e)+"). Pelos números da sala de controle, confere os alertas e, se a foto parou, usa “Testar sincronização”.";
-    statusCorujeta("Aguardando o servidor da Corujeta","erro","O painel continua monitorando; a conversa depende do agente publicado e configurado.");
-    registrar("erro","Assistente indisponível: "+String(e.message||e));
+    clearInterval(relogio);
+    var estourou=e&&(e.name==="AbortError");
+    espera.textContent=estourou
+      ?"Parei aos 15s para não travar o painel — o servidor não respondeu a tempo (pode estar acordando). O monitoramento continua; tenta de novo que a próxima costuma vir rápida."
+      :"Não consegui responder pelo servidor agora ("+String(e.message||e)+"). Pelos números da sala de controle, confere os alertas e, se a foto parou, usa “Testar sincronização”.";
+    var btn=document.createElement("button");btn.className="btn gold";btn.type="button";
+    btn.textContent="Tentar de novo";
+    btn.addEventListener("click",function(){btn.remove();perguntarCorujeta(pergunta,{repetir:true,gerarAudio:gerarAudio})});
+    espera.appendChild(btn);
+    statusCorujeta("Servidor não respondeu a tempo","erro","Painel segue monitorando; comando simples de status eu respondo localmente, sem servidor.");
+    registrar("erro","Assistente indisponível: "+(estourou?"timeout de 15s":String(e.message||e)));
   }
 }
-async function conferirAssistente(){
+async function conferirAssistente(silencioso){
+  // Aquecimento sem spam: no máximo 1 chamada a cada 60s. Acorda o
+  // servidor (Render) ao logar e ao abrir o widget, antes da pergunta.
+  if(Date.now()-comando.aquecimentoEm<60000)return;
+  comando.aquecimentoEm=Date.now();
   try{
-    var r=await fetch(AGENTE_PAINEL_URL+"/painel/saude",{cache:"no-store"});
+    var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/saude",{cache:"no-store"},25000);
     var d=await r.json().catch(function(){return{}});
-    comando.assistenteConfig=d;
+    comando.assistenteConfig=d;comando.assistenteAquecido=!!d.ok;
     $("corujeta-config").textContent=d.configurado
-      ?"Conectada ao seu agente pessoal. A sessão deste painel é conferida no servidor."
+      ?"Conectada ao seu agente pessoal. Status simples eu respondo aqui mesmo, na hora."
       :"Servidor do agente ainda sem configuração de autenticação do painel. O monitoramento local continua funcionando.";
-    if(!d.configurado)statusCorujeta("Monitorando; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
+    if(!d.configurado&&!silencioso)statusCorujeta("Monitorando; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
   }catch(e){
-    $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. O monitoramento local continua.";
-    statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
+    comando.assistenteAquecido=false;
+    $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. Status simples eu respondo aqui mesmo.";
+    if(!silencioso)statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
   }
 }
 function ligarComando(){
   if(!$("sala-controle"))return;
   registrar("sessao","Sala de controle aberta nesta sessão.");
   statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
+  conferirAssistente(true);
   $("cmd-atualizar").addEventListener("click",function(){
     statusCorujeta("Atualizando tudo…","trabalhando","Relendo o evento selecionado e suas métricas.");
     atualizarLive();
@@ -1101,9 +1220,9 @@ function ligarMicrofone(){
             leitor.onerror=reject;leitor.readAsDataURL(blob);
           });
           var token=await tokenPainel();
-          var r=await fetch(AGENTE_PAINEL_URL+"/painel/transcrever",{method:"POST",
+          var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/transcrever",{method:"POST",
             headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-            body:JSON.stringify({audioBase64:base64,mimeType:blob.type,nomeArquivo:"comando.webm"})});
+            body:JSON.stringify({audioBase64:base64,mimeType:blob.type,nomeArquivo:"comando.webm"})},30000);
           var d=await r.json().catch(function(){return{}});
           if(!r.ok||!d.ok)throw new Error(d.erro||("HTTP "+r.status));
           perguntarCorujeta(d.texto);
