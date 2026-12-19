@@ -169,7 +169,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .corujeta-widget{position:fixed;right:16px;bottom:16px;z-index:60;font-family:"Archivo",system-ui,sans-serif}
 .corujeta-pill{display:flex;align-items:center;gap:10px;border:1px solid #ff6a2677;background:#1d1712f2;color:var(--txt);border-radius:999px;padding:9px 14px 9px 9px;box-shadow:0 16px 42px #0009;cursor:pointer;max-width:min(340px,calc(100vw - 32px))}
 .corujeta-avatar{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block;background:radial-gradient(circle at 35% 30%,#ffb27a,#ff6a26 58%,#9a3400);border:2px solid #ff6a26;box-shadow:0 0 0 2px #ff6a2633,0 8px 22px #0008;flex:none}
-.corujeta-avatar img,.corujeta-avatar video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.corujeta-avatar img{object-position:55% 24%;transform:scale(1.62);transform-origin:55% 30%}.corujeta-avatar video{object-position:55% 32%;transform:scale(1.38);transform-origin:55% 34%}
+.corujeta-avatar img,.corujeta-avatar video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.corujeta-avatar img,.corujeta-avatar video{object-position:50% 42%;transform:scale(1.08);transform-origin:50% 45%}
 .corujeta-avatar.grande{width:48px;height:48px}
 .corujeta-pill b{display:block;font-size:14px;line-height:1.1;text-align:left}
 .corujeta-pill small{display:block;color:var(--mut);font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
@@ -359,18 +359,18 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 <footer><b>Central administrativa — Alisson Lira</b>Todos os sistemas num só lugar.</footer>
 </div>
 <div class="corujeta-widget" id="corujeta-widget" hidden>
-  <section class="corujeta-panel" id="corujeta-panel" hidden aria-label="Deelira, assistente pessoal do painel">
-    <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="deelira-avatar-video" src="/deelira-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Deelira</h3></div>
+  <section class="corujeta-panel" id="corujeta-panel" hidden aria-label="Corujeta, assistente pessoal do painel">
+    <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div>
       <button class="btn" type="button" id="corujeta-voz-toggle" aria-pressed="false" title="Gerar áudio somente da próxima resposta">Áudio desligado</button>
-      <button class="btn" type="button" id="corujeta-fechar" aria-label="Fechar Deelira">×</button></div>
+      <button class="btn" type="button" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
     <p class="corujeta-status" id="corujeta-status">Estou de olho no evento.</p>
     <p class="corujeta-detalhes" id="corujeta-detalhes">Digite ou fale pelo microfone. Eu respondo em texto e só gero áudio quando você pedir explicitamente.</p>
-    <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações do Deelira"></div>
+    <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações da Corujeta"></div>
     <div class="chat" id="corujeta-chat" style="margin-top:14px"></div>
     <div class="corujeta-composer">
       <form class="chat-form" id="corujeta-form">
-        <button class="btn mic-btn" type="button" id="corujeta-mic" aria-label="Falar com o Deelira">🎙</button>
-        <input id="corujeta-input" autocomplete="off" enterkeyhint="send" placeholder="Pergunta pro Deelira…" aria-label="Mensagem para o Deelira">
+        <button class="btn mic-btn" type="button" id="corujeta-mic" aria-label="Falar com a Corujeta">🎙</button>
+        <input id="corujeta-input" autocomplete="off" enterkeyhint="send" placeholder="Pergunta pra Corujeta" aria-label="Mensagem para a Corujeta">
         <button class="btn gold" type="button" id="corujeta-enviar">Enviar</button>
       </form>
       <div class="audio-controles" id="corujeta-audio-controles" hidden>
@@ -404,9 +404,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
       </div>
     </section>
   </div>
-  <button class="corujeta-pill" type="button" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel" aria-label="Deelira, assistente pessoal do painel">
-    <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="deelira-avatar-video" src="/deelira-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
-    <span><b>Deelira</b><small id="corujeta-pill-status">De olho no evento</small></span>
+  <button class="corujeta-pill" type="button" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel" aria-label="Corujeta, assistente pessoal do painel">
+    <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
+    <span><b>Corujeta</b><small id="corujeta-pill-status">De olho no evento</small></span>
     <span class="corujeta-dot pronta" id="corujeta-dot"></span>
   </button>
 </div>
@@ -1070,7 +1070,7 @@ function respostaLocalCorujeta(pergunta){
   var ev=comando.evento,info=ultimaFotoInfo();
   var paraSeguidores=/\b(seguidores?|story|stories|galera|pessoal|publico|auditorio)\b/.test(t)||
     /\b(fala|mostra|apresenta|conta)\b[^.]{0,40}\b(aqui|pra|para)\b/.test(t);
-  if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( deelira| corujeta| corujita)?$/.test(t))
+  if(/^(oi|ola|fala|e ai|bom dia|boa tarde|boa noite)( corujeta| corujita)?$/.test(t))
     return "Fala, chefe! "+resumoEventoCorujeta();
 
   var intencoes=[];
@@ -1240,21 +1240,21 @@ async function perguntarCorujeta(pergunta,opcoes){
   var local=respostaLocalCorujeta(pergunta);
   if(local){
     msgChat(local,"assistente-msg");
-    registrar("assistente","Deelira respondeu localmente (sem servidor).");
+    registrar("assistente","Corujeta respondeu localmente (sem servidor).");
     statusCorujeta("Pronto","pronta","Respondi pelos números da sala de controle, sem esperar o servidor.");
     if(gerarAudio)falarCorujeta(local);
     return true;
   }
-  // 2) Comando complexo: primeiro a ponte para a Deelira principal
+  // 2) Comando complexo: primeiro a ponte para a Corujeta principal
   // (fila no servidor + hook acorda a principal). Indisponível ou
   // timeout de 40s: fallback para o agente/Spark/Groq, sem travar.
-  var espera=msgChat("Deelira principal trabalhando… 0s","assistente-msg");
-  statusCorujeta("Deelira principal trabalhando…","trabalhando","Comando complexo enviado pela ponte; status simples eu respondo aqui mesmo, na hora.");
+  var espera=msgChat("Corujeta principal trabalhando… 0s","assistente-msg");
+  statusCorujeta("Corujeta principal trabalhando…","trabalhando","Comando complexo enviado pela ponte; status simples eu respondo aqui mesmo, na hora.");
   var t0=Date.now(),viaPonte=false;
   var relogio=setInterval(function(){
     var seg=Math.floor((Date.now()-t0)/1000);
     espera.textContent=viaPonte?("Conferindo no servidor… "+seg+"s")
-      :("Deelira principal trabalhando… "+seg+"s");
+      :("Corujeta principal trabalhando… "+seg+"s");
   },250);
   try{
     var token=await tokenPainel();
@@ -1284,9 +1284,9 @@ async function perguntarCorujeta(pergunta,opcoes){
       var segPonte=((Date.now()-t0)/1000).toFixed(1).replace(".",",");
       espera.textContent=respostaPonte;
       var tempoP=document.createElement("span");tempoP.className="tempo";
-      tempoP.textContent="Deelira principal · "+segPonte+"s";espera.appendChild(tempoP);
-      registrar("assistente","Deelira principal respondeu pela ponte em "+segPonte+"s.");
-      statusCorujeta("Pronto","pronta","Resposta do Deelira principal no chat ("+segPonte+"s).");
+      tempoP.textContent="Corujeta principal · "+segPonte+"s";espera.appendChild(tempoP);
+      registrar("assistente","Corujeta principal respondeu pela ponte em "+segPonte+"s.");
+      statusCorujeta("Pronto","pronta","Resposta da Corujeta principal no chat ("+segPonte+"s).");
       if(gerarAudio)falarCorujeta(respostaPonte);
       return true;
     }
@@ -1303,7 +1303,7 @@ async function perguntarCorujeta(pergunta,opcoes){
     espera.textContent=dados.resposta;
     var tempo=document.createElement("span");tempo.className="tempo";
     tempo.textContent="respondido em "+segTotal+"s";espera.appendChild(tempo);
-    registrar("assistente","Deelira respondeu pelo servidor em "+segTotal+"s.");
+    registrar("assistente","Corujeta respondeu pelo servidor em "+segTotal+"s.");
     statusCorujeta("Pronto","pronta","Resposta pronta no chat ("+segTotal+"s).");
     if(gerarAudio)falarCorujeta(dados.resposta);
     return true;
@@ -1332,17 +1332,17 @@ async function conferirAssistente(silencioso){
     var d=await r.json().catch(function(){return{}});
     comando.assistenteConfig=d;comando.assistenteAquecido=!!d.ok;
     $("corujeta-config").textContent=d.configurado
-      ?"Conectado ao seu agente pessoal. Status simples eu respondo aqui mesmo, na hora."
+      ?"Conectada ao seu agente pessoal. Status simples eu respondo aqui mesmo, na hora."
       :"Servidor do agente ainda sem configuração de autenticação do painel. O monitoramento local continua funcionando.";
     if(!d.configurado&&!silencioso)statusCorujeta("Monitorando; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
   }catch(e){
     comando.assistenteAquecido=false;
-    $("corujeta-config").textContent="Servidor do Deelira não respondeu agora — pode estar acordando. Status simples eu respondo aqui mesmo.";
+    $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. Status simples eu respondo aqui mesmo.";
     if(!silencioso)statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
   }
 }
-function tocarAvatarDeelira(){
-  document.querySelectorAll(".deelira-avatar-video").forEach(function(v){
+function tocarAvatarCorujeta(){
+  document.querySelectorAll(".corujeta-avatar-video").forEach(function(v){
     v.muted=true;v.defaultMuted=true;v.playsInline=true;
     if(!v.dataset.fallbackLigado){v.dataset.fallbackLigado="1";v.addEventListener("error",function(){v.remove()},true)}
     try{var promessa=v.play&&v.play();if(promessa&&promessa.catch)promessa.catch(function(){})}catch(e){}
@@ -1351,7 +1351,7 @@ function tocarAvatarDeelira(){
 function ligarComando(){
   if(ligarComandoFeito||!$("sala-controle"))return;
   ligarComandoFeito=true;
-  tocarAvatarDeelira();
+  tocarAvatarCorujeta();
   registrar("sessao","Sala de controle aberta nesta sessão.");
   statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
   conferirAssistente(true);
@@ -1396,7 +1396,7 @@ function ligarComando(){
   pill.addEventListener("click",function(){
     var abrir=panel.hidden;panel.hidden=!abrir;
     pill.setAttribute("aria-expanded",abrir?"true":"false");
-    if(abrir){tocarAvatarDeelira();conferirAssistente();$("corujeta-input").focus()}
+    if(abrir){tocarAvatarCorujeta();conferirAssistente();$("corujeta-input").focus()}
   });
   $("corujeta-fechar").addEventListener("click",function(){panel.hidden=true;pill.setAttribute("aria-expanded","false")});
   atualizarBotaoVozCorujeta();
@@ -1457,7 +1457,7 @@ function mostrarControlesAudio(mostrar,rotulo){
   if(btnCancelar)btnCancelar.disabled=!!mostrar&&audioEstado==="cancelando";
   var btn=$("corujeta-mic");
   if(btn){btn.classList.toggle("gravando",!!mostrar);btn.textContent=mostrar?"●":"🎙";
-    btn.setAttribute("aria-label",mostrar?"Gravando. Use Parar, Cancelar ou Enviar":"Falar com o Deelira");}
+    btn.setAttribute("aria-label",mostrar?"Gravando. Use Parar, Cancelar ou Enviar":"Falar com a Corujeta");}
 }
 function preencherTranscricao(texto){
   texto=String(texto||"").trim();
