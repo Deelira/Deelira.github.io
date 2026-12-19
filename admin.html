@@ -1073,18 +1073,54 @@ async function perguntarCorujeta(pergunta,opcoes){
     if(gerarAudio)falarCorujeta(local);
     return;
   }
-  // 2) Pergunta do agente: tempo decorrido visível e teto de 15s.
-  var espera=msgChat("Conferindo no servidor… 0s","assistente-msg");
-  statusCorujeta("Conferindo no servidor…","trabalhando","Pergunta do agente; status simples eu respondo aqui mesmo, na hora.");
-  var t0=Date.now();
+  // 2) Comando complexo: primeiro a ponte para a Corujeta principal
+  // (fila no servidor + hook acorda a principal). Indisponível ou
+  // timeout de 40s: fallback para o agente/Spark/Groq, sem travar.
+  var espera=msgChat("Corujeta principal trabalhando… 0s","assistente-msg");
+  statusCorujeta("Corujeta principal trabalhando…","trabalhando","Comando complexo enviado pela ponte; status simples eu respondo aqui mesmo, na hora.");
+  var t0=Date.now(),viaPonte=false;
   var relogio=setInterval(function(){
     var seg=Math.floor((Date.now()-t0)/1000);
-    espera.textContent=seg<6?("Conferindo no servidor… "+seg+"s")
-      :("Servidor demorando — pode estar acordando… "+seg+"s (paro aos 15s)");
+    espera.textContent=viaPonte?("Conferindo no servidor… "+seg+"s")
+      :("Corujeta principal trabalhando… "+seg+"s");
   },250);
   try{
     var token=await tokenPainel();
     if(!token)throw new Error("sessão do painel não encontrada");
+    var respostaPonte=null;
+    try{
+      var rc=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/ponte/comandos",{method:"POST",
+        headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+        body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})},6000);
+      var dc=await rc.json().catch(function(){return{}});
+      if(rc.ok&&dc.ok&&dc.comando&&dc.comando.id){
+        var limitePonte=Date.now()+40000;
+        while(Date.now()<limitePonte){
+          await new Promise(function(res){setTimeout(res,2000)});
+          var rp=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/ponte/comandos/"+encodeURIComponent(dc.comando.id),
+            {headers:{Authorization:"Bearer "+token},cache:"no-store"},5000);
+          var dp=await rp.json().catch(function(){return{}});
+          if(rp.ok&&dp.ok&&dp.comando&&dp.comando.status==="pronto"&&dp.comando.resposta){
+            respostaPonte=dp.comando.resposta;break;
+          }
+          if(rp.status===404)break;
+        }
+      }
+    }catch(ePonte){/* ponte indisponível: cai para o fallback abaixo */}
+    if(respostaPonte){
+      clearInterval(relogio);
+      var segPonte=((Date.now()-t0)/1000).toFixed(1).replace(".",",");
+      espera.textContent=respostaPonte;
+      var tempoP=document.createElement("span");tempoP.className="tempo";
+      tempoP.textContent="Corujeta principal · "+segPonte+"s";espera.appendChild(tempoP);
+      registrar("assistente","Corujeta principal respondeu pela ponte em "+segPonte+"s.");
+      statusCorujeta("Pronto","pronta","Resposta da Corujeta principal no chat ("+segPonte+"s).");
+      if(gerarAudio)falarCorujeta(respostaPonte);
+      return;
+    }
+    viaPonte=true;t0=Date.now();
+    espera.textContent="Ponte não respondeu — conferindo no servidor… 0s";
+    statusCorujeta("Conferindo no servidor…","trabalhando","Ponte indisponível ou demorou; usando o agente do painel como reserva.");
     var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/chat",{method:"POST",
       headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})},15000);
