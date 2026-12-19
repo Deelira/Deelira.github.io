@@ -169,7 +169,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .corujeta-widget{position:fixed;right:16px;bottom:16px;z-index:60;font-family:"Archivo",system-ui,sans-serif}
 .corujeta-pill{display:flex;align-items:center;gap:10px;border:1px solid #ff6a2677;background:#1d1712f2;color:var(--txt);border-radius:999px;padding:9px 14px 9px 9px;box-shadow:0 16px 42px #0009;cursor:pointer;max-width:min(340px,calc(100vw - 32px))}
 .corujeta-avatar{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block;background:radial-gradient(circle at 35% 30%,#ffb27a,#ff6a26 58%,#9a3400);border:2px solid #ff6a26;box-shadow:0 0 0 2px #ff6a2633,0 8px 22px #0008;flex:none}
-.corujeta-avatar img,.corujeta-avatar video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.corujeta-avatar img,.corujeta-avatar video{object-position:50% 42%;transform:scale(1.08);transform-origin:50% 45%}
+.corujeta-avatar img,.corujeta-avatar video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.corujeta-avatar img,.corujeta-avatar video{object-position:50% 42%;transform:scale(1.08);transform-origin:50% 45%}.corujeta-avatar video{opacity:0;transition:opacity .18s ease}.corujeta-avatar.animando video{opacity:1}
 .corujeta-avatar.grande{width:48px;height:48px}
 .corujeta-pill b{display:block;font-size:14px;line-height:1.1;text-align:left}
 .corujeta-pill small{display:block;color:var(--mut);font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
@@ -360,7 +360,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 </div>
 <div class="corujeta-widget" id="corujeta-widget" hidden>
   <section class="corujeta-panel" id="corujeta-panel" hidden aria-label="Corujeta, assistente pessoal do painel">
-    <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div>
+    <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div>
       <button class="btn" type="button" id="corujeta-voz-toggle" aria-pressed="false" title="Gerar áudio somente da próxima resposta">Áudio desligado</button>
       <button class="btn" type="button" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
     <p class="corujeta-status" id="corujeta-status">Estou de olho no evento.</p>
@@ -405,7 +405,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     </section>
   </div>
   <button class="corujeta-pill" type="button" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel" aria-label="Corujeta, assistente pessoal do painel">
-    <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted autoplay loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
+    <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
     <span><b>Corujeta</b><small id="corujeta-pill-status">De olho no evento</small></span>
     <span class="corujeta-dot pronta" id="corujeta-dot"></span>
   </button>
@@ -837,6 +837,67 @@ function registrar(tipo,texto){
     return '<div class="registro-item"><time>'+horaCurta(r.quando)+'</time><span>'+esc(r.texto)+'</span></div>';
   }).join("");
 }
+
+/* Avatar da Corujeta: parado mostra o poster. O vídeo só roda durante
+   interação real (ouvir, transcrever, pensar, responder, falar) e por
+   alguns segundos após a resposta com o painel aberto. Motivos se somam:
+   um terminar não pausa enquanto outro continua. */
+var avatarInteracoesCorujeta={},avatarTimerPararCorujeta=null,avatarGeracaoCorujeta=0;
+function avatarTemInteracaoCorujeta(){
+  return Object.keys(avatarInteracoesCorujeta).some(function(k){return avatarInteracoesCorujeta[k]>0});
+}
+function prepararAvatarCorujeta(){
+  document.querySelectorAll(".corujeta-avatar").forEach(function(a){a.classList.remove("animando")});
+  document.querySelectorAll(".corujeta-avatar-video").forEach(function(v){
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;
+    if(!v.dataset.fallbackLigado){v.dataset.fallbackLigado="1";v.addEventListener("error",function(){v.remove()},true)}
+    try{v.pause()}catch(e){}
+  });
+}
+function iniciarInteracaoAvatarCorujeta(motivo){
+  motivo=motivo||"interacao";
+  avatarInteracoesCorujeta[motivo]=(avatarInteracoesCorujeta[motivo]||0)+1;
+  avatarGeracaoCorujeta++;
+  if(avatarTimerPararCorujeta){clearTimeout(avatarTimerPararCorujeta);avatarTimerPararCorujeta=null}
+  document.querySelectorAll(".corujeta-avatar").forEach(function(a){a.classList.add("animando")});
+  document.querySelectorAll(".corujeta-avatar-video").forEach(function(v){
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;
+    if(!v.dataset.fallbackLigado){v.dataset.fallbackLigado="1";v.addEventListener("error",function(){v.remove()},true)}
+    try{
+      var promessa=v.play&&v.play();
+      if(promessa&&promessa.catch)promessa.catch(function(){
+        /* Sem play (autoplay recusado), fica o poster, sem piscar. */
+        if(!avatarTemInteracaoCorujeta())prepararAvatarCorujeta();
+      });
+    }catch(e){}
+  });
+}
+function pausarAvatarCorujetaSeParado(atraso){
+  if(avatarTemInteracaoCorujeta())return;
+  if(avatarTimerPararCorujeta)clearTimeout(avatarTimerPararCorujeta);
+  var geracao=++avatarGeracaoCorujeta;
+  avatarTimerPararCorujeta=setTimeout(function(){
+    avatarTimerPararCorujeta=null;
+    if(geracao!==avatarGeracaoCorujeta||avatarTemInteracaoCorujeta())return;
+    document.querySelectorAll(".corujeta-avatar").forEach(function(a){a.classList.remove("animando")});
+    /* Espera o fade para o poster antes de pausar: sem piscar. */
+    setTimeout(function(){
+      if(geracao!==avatarGeracaoCorujeta||avatarTemInteracaoCorujeta())return;
+      document.querySelectorAll(".corujeta-avatar-video").forEach(function(v){try{v.pause()}catch(e){}});
+    },190);
+  },Math.max(0,atraso||0));
+}
+function encerrarInteracaoAvatarCorujeta(motivo,atraso){
+  motivo=motivo||"interacao";
+  if(avatarInteracoesCorujeta[motivo]>0)avatarInteracoesCorujeta[motivo]--;
+  if(!avatarInteracoesCorujeta[motivo])delete avatarInteracoesCorujeta[motivo];
+  pausarAvatarCorujetaSeParado(atraso);
+}
+function animarAvatarCorujetaBrevemente(duracao){
+  iniciarInteracaoAvatarCorujeta("breve");
+  setTimeout(function(){encerrarInteracaoAvatarCorujeta("breve",0)},duracao||2600);
+}
+function painelCorujetaAberto(){var p=$("corujeta-panel");return !!(p&&!p.hidden)}
 function statusCorujeta(texto,estado,detalhe){
   var pill=$("corujeta-pill-status"),status=$("corujeta-status"),dot=$("corujeta-dot");
   if(pill)pill.textContent=texto;
@@ -1020,6 +1081,12 @@ function pedidoExplicitoAudioCorujeta(texto){
     || /\b(audio|voz)\b[^.!?]{0,25}\b(por favor|agora|nessa resposta|nesta resposta)\b/.test(t);
 }
 async function falarCorujeta(texto){
+  iniciarInteracaoAvatarCorujeta("voz");
+  var vozEncerrada=false;
+  function encerrarVoz(atraso){
+    if(vozEncerrada)return;vozEncerrada=true;
+    encerrarInteracaoAvatarCorujeta("voz",atraso==null?(painelCorujetaAberto()?2500:400):atraso);
+  }
   statusCorujeta("Respondendo em áudio…","trabalhando","Gerando a voz da resposta; o texto completo fica no chat.");
   try{
     var token=await tokenPainel();
@@ -1028,14 +1095,17 @@ async function falarCorujeta(texto){
       body:JSON.stringify({texto:texto})},20000);
     if(!r.ok)throw new Error("voz HTTP "+r.status);
     var url=URL.createObjectURL(await r.blob());
-    var audio=new Audio(url);await audio.play();
-    audio.onended=function(){URL.revokeObjectURL(url);statusCorujeta("Pronto","pronta","Resposta entregue em texto e áudio.")};
+    var audio=new Audio(url);
+    audio.onended=function(){URL.revokeObjectURL(url);statusCorujeta("Pronto","pronta","Resposta entregue em texto e áudio.");encerrarVoz()};
+    audio.onerror=function(){URL.revokeObjectURL(url);encerrarVoz()};
+    await audio.play();
   }catch(e){
     if("speechSynthesis" in window){
       var u=new SpeechSynthesisUtterance(String(texto).slice(0,900));
-      u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u);
+      u.lang="pt-BR";u.onend=function(){encerrarVoz()};u.onerror=function(){encerrarVoz()};
+      speechSynthesis.cancel();speechSynthesis.speak(u);
       statusCorujeta("Pronto","pronta","Áudio pela voz do navegador; o servidor de voz não respondeu.");
-    }else statusCorujeta("Respondi em texto","pronta","Não consegui gerar áudio neste aparelho.");
+    }else{statusCorujeta("Respondi em texto","pronta","Não consegui gerar áudio neste aparelho.");encerrarVoz()}
   }
 }
 
@@ -1193,6 +1263,7 @@ async function enviarMensagemCorujeta(){
     return false;
   }
   corujetaEnviando=true;atualizarBotaoEnviarCorujeta();
+  iniciarInteracaoAvatarCorujeta("envio");
   var aceito=false,textoFinal=textoCampo;
   try{
     if(ocupado){
@@ -1224,9 +1295,16 @@ async function enviarMensagemCorujeta(){
     return false;
   }finally{
     corujetaEnviando=false;atualizarBotaoEnviarCorujeta();
+    encerrarInteracaoAvatarCorujeta("envio",painelCorujetaAberto()?3500:500);
   }
 }
 async function perguntarCorujeta(pergunta,opcoes){
+  if(!String(pergunta||"").trim())return false;
+  iniciarInteracaoAvatarCorujeta("pergunta");
+  try{return await perguntarCorujetaInterna(pergunta,opcoes)}
+  finally{encerrarInteracaoAvatarCorujeta("pergunta",painelCorujetaAberto()?4000:600)}
+}
+async function perguntarCorujetaInterna(pergunta,opcoes){
   pergunta=String(pergunta||"").trim();if(!pergunta)return false;
   opcoes=opcoes||{};
   var gerarAudio=opcoes.gerarAudio!=null?opcoes.gerarAudio
@@ -1341,17 +1419,10 @@ async function conferirAssistente(silencioso){
     if(!silencioso)statusCorujeta("Monitorando o evento","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
   }
 }
-function tocarAvatarCorujeta(){
-  document.querySelectorAll(".corujeta-avatar-video").forEach(function(v){
-    v.muted=true;v.defaultMuted=true;v.playsInline=true;
-    if(!v.dataset.fallbackLigado){v.dataset.fallbackLigado="1";v.addEventListener("error",function(){v.remove()},true)}
-    try{var promessa=v.play&&v.play();if(promessa&&promessa.catch)promessa.catch(function(){})}catch(e){}
-  });
-}
 function ligarComando(){
   if(ligarComandoFeito||!$("sala-controle"))return;
   ligarComandoFeito=true;
-  tocarAvatarCorujeta();
+  prepararAvatarCorujeta();
   registrar("sessao","Sala de controle aberta nesta sessão.");
   statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
   conferirAssistente(true);
@@ -1396,9 +1467,10 @@ function ligarComando(){
   pill.addEventListener("click",function(){
     var abrir=panel.hidden;panel.hidden=!abrir;
     pill.setAttribute("aria-expanded",abrir?"true":"false");
-    if(abrir){tocarAvatarCorujeta();conferirAssistente();$("corujeta-input").focus()}
+    if(abrir){animarAvatarCorujetaBrevemente(2600);conferirAssistente();$("corujeta-input").focus()}
+    else pausarAvatarCorujetaSeParado(0);
   });
-  $("corujeta-fechar").addEventListener("click",function(){panel.hidden=true;pill.setAttribute("aria-expanded","false")});
+  $("corujeta-fechar").addEventListener("click",function(){panel.hidden=true;pill.setAttribute("aria-expanded","false");pausarAvatarCorujetaSeParado(0)});
   atualizarBotaoVozCorujeta();
   $("corujeta-voz-toggle").addEventListener("click",function(){
     comando.vozProximaResposta=!comando.vozProximaResposta;
@@ -1489,6 +1561,7 @@ function novaSessaoAudio(tipo){
   audioCancelado=false;audioPararSolicitado=false;audioPermissaoBloqueada=false;
   audioGravando=true;audioTranscrevendo=false;audioEstado="gravando";
   mostrarControlesAudio(true,"● Gravando…");
+  iniciarInteracaoAvatarCorujeta("audio");
   return sessao;
 }
 function encerrarSessaoAudio(sessao,resultado){
@@ -1526,6 +1599,7 @@ function encerrarSessaoAudio(sessao,resultado){
     var resolver=sessao.resolverParada;sessao.resolverParada=null;resolver(resultado);
   }
   if(resultado.popupMensagem)mostrarPopupMicrofone(resultado.popupMensagem);
+  encerrarInteracaoAvatarCorujeta("audio",sessao.enviarAoParar?0:(painelCorujetaAberto()?1800:400));
   return resultado;
 }
 function finalizarReconhecimentoAudio(sessao){
