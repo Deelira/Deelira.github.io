@@ -363,7 +363,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <div class="corujeta-topo"><span class="corujeta-avatar grande" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span><div class="corujeta-titulo"><span class="tag">Assistente pessoal</span><h3>Corujeta</h3></div>
       <button class="btn" type="button" id="corujeta-voz-toggle" aria-pressed="false" title="Gerar áudio somente da próxima resposta">Áudio desligado</button>
       <button class="btn" type="button" id="corujeta-fechar" aria-label="Fechar Corujeta">×</button></div>
-    <p class="corujeta-status" id="corujeta-status">De olho nos sistemas</p>
+    <p class="corujeta-status" id="corujeta-status">Estou de olho nos sistemas</p>
     <p class="corujeta-detalhes" id="corujeta-detalhes">Acompanhando o status geral dos seus sistemas.</p>
     <div class="corujeta-acoes" id="corujeta-acoes" aria-label="Histórico de ações da Corujeta"></div>
     <div class="chat" id="corujeta-chat" style="margin-top:14px"></div>
@@ -406,7 +406,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   </div>
   <button class="corujeta-pill" type="button" id="corujeta-pill" aria-expanded="false" aria-controls="corujeta-panel" aria-label="Corujeta, assistente pessoal do painel">
     <span class="corujeta-avatar" aria-hidden="true"><img src="/corujeta-avatar.jpg" alt="" draggable="false" onerror="this.remove()"><video class="corujeta-avatar-video" src="/corujeta-avatar.mp4" poster="/corujeta-avatar.jpg" muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true" onerror="this.remove()"></video></span>
-    <span><b>Corujeta</b><small id="corujeta-pill-status">De olho nos sistemas</small></span>
+    <span><b>Corujeta</b><small id="corujeta-pill-status">Estou de olho nos sistemas</small></span>
     <span class="corujeta-dot pronta" id="corujeta-dot"></span>
   </button>
 </div>
@@ -818,7 +818,7 @@ function atualizarLive(){
     return{ok:true,codigo:codigo,evento:ev};
   }).catch(function(e){
     registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
-    if(jobsAbertoCorujeta())statusCorujeta("Leitura do evento falhou","erro","Vou tentar de novo na próxima atualização automática.");
+    if(jobsAbertoCorujeta())statusCorujeta("Não consegui ler o evento","erro","Vou tentar de novo na próxima atualização automática.");
     return{ok:false,codigo:codigo,erro:String(e&&e.message||e)};
   });
 }
@@ -942,11 +942,11 @@ function atualizarStatusContextualCorujeta(forcar){
   contextoStatusCorujetaAtual=assinatura;
   if(jobs&&!salaControleRegistrada){
     salaControleRegistrada=true;
-    registrar("sessao","Sala de controle do Jobs aberta nesta sessão.");
+    registrar("sessao","Entrei na Sala de controle do Jobs.");
   }
-  if(ev)statusCorujeta("De olho no evento","pronta","Monitorando métricas e sincronização do evento selecionado.");
-  else if(jobs)statusCorujeta("Abrindo o Jobs…","trabalhando","Carregando o evento selecionado na Sala de controle.");
-  else statusCorujeta("De olho nos sistemas","pronta","Acompanhando o status geral dos seus sistemas.");
+  if(ev)statusCorujeta("Estou de olho no evento","pronta","Estou acompanhando as métricas e a sincronização do evento selecionado.");
+  else if(jobs)statusCorujeta("Estou entrando no Jobs…","trabalhando","Estou carregando o evento selecionado na Sala de controle.");
+  else statusCorujeta("Estou de olho nos sistemas","pronta","Estou acompanhando o status geral dos seus sistemas.");
 }
 window.addEventListener("error",function(e){registrar("erro","Erro na página: "+(e.message||"desconhecido"))});
 window.addEventListener("unhandledrejection",function(e){registrar("erro","Falha assíncrona: "+String(e.reason&&e.reason.message||e.reason||"desconhecida"))});
@@ -1017,7 +1017,7 @@ function renderComando(){
   var ev=comando.evento;
   $("comando-resumo").textContent=ev
     ?(ev.nome||ev.codigo)+" · "+(ev.ativo?"evento ativo":"evento encerrado")+" · "+fmt(comando.fotos.length)+" fotos · "+fmt(comando.online)+" online · pico "+fmt(comando.pico)
-    :"Conferindo a sincronização e o ritmo do evento selecionado…";
+    :"Estou conferindo a sincronização e o ritmo do evento selecionado…";
   comando.alertas=calcularAlertas();
   $("alertas-lista").innerHTML=comando.alertas.map(function(a){
     return '<div class="alerta '+a.nivel+'"><span>'+(a.nivel==="erro"?"●":a.nivel==="aviso"?"▲":"✓")+'</span><span>'+esc(a.texto)+'</span></div>';
@@ -1062,7 +1062,7 @@ async function chamarSincronizacao(dryRun,opcoes){
   if(!codigoAtual){feedbackComando("Escolhe um evento primeiro.");return{ok:false,detalhe:"nenhum evento selecionado"}}
   if(!dryRun&&!opcoes.confirmado&&!confirm("Sincronizar agora o evento "+codigoAtual+"? Isso lê a pasta do Drive e atualiza a página, incluindo remover foto excluída do Drive."))
     return{ok:false,cancelado:true,detalhe:"sincronização cancelada"};
-  statusCorujeta(dryRun?"Conferindo a sincronização…":"Vou corrigir isso agora","trabalhando",dryRun?"Teste sem gravar: lendo a pasta e comparando com a página.":"Sincronização forçada deste evento, com confirmação sua.");
+  statusCorujeta(dryRun?"Estou conferindo a sincronização…":"Estou corrigindo isso agora…","trabalhando",dryRun?"Estou testando sem gravar: lendo a pasta e comparando com a página.":"Estou sincronizando este evento, com a sua confirmação.");
   feedbackComando(dryRun?"Testando sincronização sem gravar…":"Sincronizando agora…");
   var t0=performance.now();
   try{
@@ -1077,13 +1077,13 @@ async function chamarSincronizacao(dryRun,opcoes){
     var detalhe=res?("Fotos na leitura: "+fmt(res.fotos)+(res.mudou?" · houve mudança":" · sem mudança")+(res.fontesComErro?" · pasta com erro":"")):"Resposta recebida.";
     feedbackComando((dryRun?"Teste concluído. ":"Sincronização concluída. ")+detalhe+" ("+fmt(Math.round(performance.now()-t0))+"ms)");
     registrar("sync",(dryRun?"Teste de sincronização":"Sincronização forçada")+": "+detalhe);
-    statusCorujeta("Pronto","pronta",detalhe);
+    statusCorujeta("Pronto, chefe","pronta",detalhe);
     atualizarLive();
     return{ok:true,detalhe:detalhe};
   }catch(e){
     feedbackComando("Não consegui sincronizar: "+String(e.message||e));
     registrar("erro","Falha na sincronização: "+String(e.message||e));
-    statusCorujeta("Preciso da sua ajuda aqui","erro","A Edge Function não respondeu como esperado: "+String(e.message||e));
+    statusCorujeta("Preciso da sua ajuda aqui, chefe","erro","A Edge Function não respondeu como esperado: "+String(e.message||e));
     return{ok:false,detalhe:String(e.message||e)};
   }
 }
@@ -1132,7 +1132,7 @@ async function falarCorujeta(texto){
     if(vozEncerrada)return;vozEncerrada=true;
     encerrarInteracaoAvatarCorujeta("voz",atraso==null?(painelCorujetaAberto()?2500:400):atraso);
   }
-  statusCorujeta("Respondendo em áudio…","trabalhando","Gerando a voz da resposta; o texto completo fica no chat.");
+  statusCorujeta("Estou preparando o áudio…","trabalhando","Estou gerando a voz da resposta; o texto completo fica no chat.");
   try{
     var token=await tokenPainel();
     var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/voz",{method:"POST",
@@ -1141,7 +1141,7 @@ async function falarCorujeta(texto){
     if(!r.ok)throw new Error("voz HTTP "+r.status);
     var url=URL.createObjectURL(await r.blob());
     var audio=new Audio(url);
-    audio.onended=function(){URL.revokeObjectURL(url);statusCorujeta("Pronto","pronta","Resposta entregue em texto e áudio.");encerrarVoz()};
+    audio.onended=function(){URL.revokeObjectURL(url);statusCorujeta("Pronto, chefe","pronta","Entreguei a resposta em texto e áudio.");encerrarVoz()};
     audio.onerror=function(){URL.revokeObjectURL(url);encerrarVoz()};
     await audio.play();
   }catch(e){
@@ -1149,8 +1149,8 @@ async function falarCorujeta(texto){
       var u=new SpeechSynthesisUtterance(String(texto).slice(0,900));
       u.lang="pt-BR";u.onend=function(){encerrarVoz()};u.onerror=function(){encerrarVoz()};
       speechSynthesis.cancel();speechSynthesis.speak(u);
-      statusCorujeta("Pronto","pronta","Áudio pela voz do navegador; o servidor de voz não respondeu.");
-    }else{statusCorujeta("Respondi em texto","pronta","Não consegui gerar áudio neste aparelho.");encerrarVoz()}
+      statusCorujeta("Pronto, chefe","pronta","Falei pela voz do navegador; o servidor de voz não respondeu.");
+    }else{statusCorujeta("Respondi em texto, chefe","pronta","Não consegui gerar áudio neste aparelho.");encerrarVoz()}
   }
 }
 
@@ -1192,10 +1192,46 @@ function indiceSistemaCorujeta(id){
   for(var i=0;i<TODOS.length;i++)if(TODOS[i].id===id)return i;
   return -1;
 }
+function acaoEmCursoCorujeta(pergunta){
+  var t=normalizarCorujeta(pergunta);
+  if(/\b(corrig|corrij|consert|resolv|arrum)/.test(t))return "Estou corrigindo isso agora…";
+  if(/\b(sincroniz)/.test(t))return "Estou conferindo a sincronização…";
+  if(/\b(download|baixad|baixaram|baixou)/.test(t))return "Estou conferindo os downloads…";
+  if(/\b(favorit)/.test(t))return "Estou conferindo os favoritos…";
+  if(/\b(acesso|acessaram|visita)/.test(t))return "Estou conferindo os acessos…";
+  if(/\b(online|assistindo|vendo agora)/.test(t))return "Estou conferindo quem está online…";
+  if(/\b(alerta|problema|erro|parou|travou)/.test(t))return "Estou conferindo os alertas…";
+  if(/\b(foto|fotos|imagem|imagens)/.test(t))return "Estou conferindo as fotos…";
+  if(/\b(jobs|live fotos)/.test(t)&&/\b(entra|abre|abrir|entrar|vai|ir)\b/.test(t))return "Estou entrando no Jobs…";
+  if(/\bevento\b/.test(t)&&/\b(troca|seleciona|abre|entra|vai)\b/.test(t))return "Estou trocando de evento…";
+  if(/\b(analis|explic|por ?que|como|detalh|resume|resumo)/.test(t))return "Estou pensando nisso, chefe…";
+  return "Estou pensando nisso, chefe…";
+}
+function acaoExecutandoCorujeta(acao){
+  if(!acao)return "Estou fazendo isso agora…";
+  if(acao.tipo==="abrirSistema"){
+    var i=indiceSistemaCorujeta(acao.sistemaId);
+    return "Estou entrando em "+(i>=0?TODOS[i].nome:"esse sistema")+"…";
+  }
+  if(acao.tipo==="voltarPrincipal")return "Estou voltando para a lista de sistemas…";
+  if(acao.tipo==="abrirSala")return "Estou abrindo a Sala de controle…";
+  if(acao.tipo==="selecionarEvento")return "Estou trocando para o evento "+(acao.termo||"")+"…";
+  if(acao.tipo==="atualizarStatus"||acao.tipo==="forcarAtualizacao")return "Estou atualizando o status…";
+  if(acao.tipo==="testarSync")return "Estou conferindo a sincronização…";
+  if(acao.tipo==="sincronizar")return "Estou corrigindo isso agora…";
+  if(acao.tipo==="copiarLink")return "Estou copiando o link…";
+  if(acao.tipo==="mostrarQr")return "Estou mostrando o QR…";
+  if(acao.tipo==="abrirEvento")return "Estou abrindo a página do evento…";
+  if(acao.tipo==="abrirAdminJobs")return "Estou abrindo o admin do Jobs…";
+  if(acao.tipo==="exportarRelatorio")return "Estou exportando o relatório…";
+  if(acao.tipo==="limparCache")return "Estou limpando o cache local…";
+  if(acao.tipo==="fecharCorujeta")return "Estou fechando nossa conversa…";
+  return "Estou fazendo isso agora…";
+}
 function tituloContextoCorujeta(){
-  if(eventoSelecionadoCorujeta())return "De olho no evento";
-  if(jobsAbertoCorujeta())return "Abrindo o Jobs…";
-  return "De olho nos sistemas";
+  if(eventoSelecionadoCorujeta())return "Estou de olho no evento";
+  if(jobsAbertoCorujeta())return "Estou entrando no Jobs…";
+  return "Estou de olho nos sistemas";
 }
 function rolarParaCorujeta(el){
   if(el&&el.scrollIntoView)setTimeout(function(){
@@ -1341,18 +1377,18 @@ async function selecionarEventoCorujeta(termo){
     if($("thumbs"))$("thumbs").innerHTML="";
     atualizarStatusContextualCorujeta(true);
   }
-  statusCorujeta("Trocando de evento…","trabalhando","Selecionando "+(escolhido.nome||escolhido.codigo)+" e carregando as métricas dele antes de responder.");
+  statusCorujeta("Estou trocando para o evento "+(escolhido.nome||escolhido.codigo)+"…","trabalhando","Estou carregando as métricas dele antes de responder.");
   var leitura=await atualizarLive();
   var carregou=!!(leitura&&leitura.ok&&codigoAtual===escolhido.codigo&&
     comando.evento&&comando.evento.codigo===escolhido.codigo&&comando.ultimaLeitura);
   if(!carregou&&!(eraMesmoEvento&&comando.evento&&comando.evento.codigo===escolhido.codigo&&comando.ultimaLeitura)){
     atualizarStatusContextualCorujeta(true);
-    registrar("erro","Corujeta não conseguiu trocar para o evento "+(escolhido.nome||escolhido.codigo)+".");
+    registrar("erro","Não consegui trocar para o evento "+(escolhido.nome||escolhido.codigo)+".");
     return{ok:false,erro:true,evento:escolhido,texto:"não consegui trocar para o evento "+
       (escolhido.nome||escolhido.codigo)+" e carregar as métricas dele, então não vou responder com números de outro evento. Tenta de novo em alguns segundos, chefe."};
   }
   atualizarStatusContextualCorujeta(false);
-  registrar("acao","Evento selecionado pela Corujeta: "+(escolhido.nome||escolhido.codigo)+" ("+escolhido.codigo+").");
+  registrar("acao","Selecionei o evento: "+(escolhido.nome||escolhido.codigo)+" ("+escolhido.codigo+").");
   return{ok:true,evento:comando.evento||escolhido,texto:"selecionei o evento "+(escolhido.nome||escolhido.codigo)};
 }
 var ALIASES_SISTEMAS_CORUJETA={
@@ -1609,12 +1645,12 @@ async function executarUmaAcaoCorujeta(acao){
     return sel.texto;
   }
   if(acao.tipo==="atualizarStatus"){
-    statusCorujeta("Atualizando status…","trabalhando","Conferindo os sistemas"+(jobsAbertoCorujeta()?" e relendo o evento":"")+".");
+    statusCorujeta("Estou atualizando o status…","trabalhando","Estou conferindo os sistemas"+(jobsAbertoCorujeta()?" e relendo o evento":"")+".");
     await atualizarStatusGeralCorujeta(false);
     return"atualizei o status";
   }
   if(acao.tipo==="forcarAtualizacao"){
-    statusCorujeta("Atualizando tudo…","trabalhando","Forçando a leitura do status"+(codigoAtual?" e do evento selecionado":"")+".");
+    statusCorujeta("Estou atualizando tudo…","trabalhando","Estou relendo o status"+(codigoAtual?" e do evento selecionado":"")+".");
     await atualizarStatusGeralCorujeta(true);
     return"forcei a atualização";
   }
@@ -1691,10 +1727,10 @@ async function executarAcoesCorujeta(acoes,confirmacaoExplicita,prefixo){
         var pergunta=(feitas.length?"Pronto, chefe: "+feitas.join("; ")+". ":"")+
           "Antes de continuar, confirma: posso "+descricaoConfirmacaoCorujeta(acao)+
           "? Responde “sim” para executar ou “não” para cancelar.";
-        statusCorujeta("Preciso da sua confirmação","trabalhando",pergunta);
+        statusCorujeta("Preciso que você confirme, chefe","trabalhando",pergunta);
         return{texto:pergunta,estado:"confirmacao",fecharPainel:fecharPainel};
       }
-      statusCorujeta("Executando seu comando…","trabalhando","Fazendo na interface, não só respondendo.");
+      statusCorujeta(acaoExecutandoCorujeta(acao),"trabalhando","Estou fazendo na interface, não só respondendo.");
       try{
         var resultado=await executarUmaAcaoCorujeta(acao);
         if(resultado&&typeof resultado==="object"){
@@ -1714,7 +1750,7 @@ async function executarAcoesCorujeta(acoes,confirmacaoExplicita,prefixo){
     var texto=(prefixo?prefixo+" ":"")+"Pronto, chefe: "+feitas.join("; ")+".";
     atualizarStatusContextualCorujeta(false);
     statusCorujeta(tituloContextoCorujeta(),"pronta",texto);
-    registrar("acao","Comando executado pela Corujeta: "+feitas.join("; ")+".");
+    registrar("acao","Executei seu comando: "+feitas.join("; ")+".");
     return{texto:texto,estado:"pronto",fecharPainel:fecharPainel};
   }finally{
     encerrarInteracaoAvatarCorujeta("acao",painelCorujetaAberto()?3000:500);
@@ -1927,7 +1963,7 @@ async function enviarMensagemCorujeta(){
   var textoCampo=input.value.trim();
   var ocupado=typeof audioOcupadoCorujeta==="function"&&audioOcupadoCorujeta();
   if(!textoCampo&&!ocupado){
-    statusCorujeta("Escreve ou fala primeiro","erro","O campo está vazio. Nada foi enviado.");
+    statusCorujeta("Escreve ou fala primeiro, chefe","erro","O campo está vazio. Nada foi enviado.");
     try{input.focus()}catch(e){}
     return false;
   }
@@ -1936,10 +1972,10 @@ async function enviarMensagemCorujeta(){
   var aceito=false,textoFinal=textoCampo;
   try{
     if(ocupado){
-      statusCorujeta("Parando e transcrevendo para enviar…","trabalhando","Você tocou Enviar: vou parar a gravação, juntar a transcrição ao texto do campo e enviar uma vez só.");
+      statusCorujeta("Estou parando e transcrevendo para enviar…","trabalhando","Você tocou Enviar: estou parando a gravação, juntando a transcrição ao texto do campo e enviando uma vez só.");
       var resultado=await pararAudioCorujeta({enviarAoParar:true});
       if(resultado&&resultado.cancelado){
-        statusCorujeta("Envio cancelado","pronta","A gravação foi cancelada e seu texto continua no campo.");
+        statusCorujeta("Cancelei o envio, chefe","pronta","A gravação foi cancelada e seu texto continua no campo.");
         return false;
       }
       var transcricao=String(resultado&&resultado.texto||"").trim();
@@ -1948,10 +1984,10 @@ async function enviarMensagemCorujeta(){
       if(resultado&&resultado.erro&&!textoFinal)throw new Error(resultado.erro);
     }
     if(!textoFinal){
-      statusCorujeta("Não ouvi direito","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");
+      statusCorujeta("Não ouvi direito, chefe","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");
       return false;
     }
-    statusCorujeta("Enviando…","trabalhando","Enviando sua mensagem uma vez só.");
+    statusCorujeta("Estou enviando…","trabalhando","Estou enviando sua mensagem uma vez só.");
     await perguntarCorujeta(textoFinal,{aoAceitar:function(){
       aceito=true;limparCampoAposAceitarCorujeta(textoCampo);
     }});
@@ -1959,7 +1995,7 @@ async function enviarMensagemCorujeta(){
   }catch(e){
     if(!aceito){
       if(textoFinal&&!input.value.trim())input.value=textoFinal;
-      statusCorujeta("Não consegui enviar","erro","Seu texto continua no campo. Toca em Enviar de novo.");
+      statusCorujeta("Não consegui enviar, chefe","erro","Seu texto continua no campo. Toca em Enviar de novo.");
     }
     return false;
   }finally{
@@ -1992,7 +2028,7 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
     if(acaoExecutada.estado==="pronto")extraLocal=respostaLocalCorujeta(pergunta);
     var textoAcao=acaoExecutada.texto+(extraLocal&&acaoExecutada.texto.indexOf(extraLocal)<0?" "+extraLocal:"");
     msgChat(textoAcao,"assistente-msg");
-    registrar("assistente","Corujeta executou comando na central.");
+    registrar("assistente","Executei seu comando na central.");
     if(gerarAudio)falarCorujeta(textoAcao);
     if(acaoExecutada.fecharPainel)setTimeout(function(){
       $("corujeta-panel").hidden=true;
@@ -2005,21 +2041,21 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
   var local=respostaLocalCorujeta(pergunta);
   if(local){
     msgChat(local,"assistente-msg");
-    registrar("assistente","Corujeta respondeu localmente (sem servidor).");
+    registrar("assistente","Respondi aqui mesmo, sem esperar o servidor.");
     statusCorujeta(tituloContextoCorujeta(),"pronta","Respondi aqui mesmo, sem esperar o servidor.");
     if(gerarAudio)falarCorujeta(local);
     return true;
   }
-  // 3) Comando complexo: primeiro a ponte para a Corujeta principal
-  // (fila no servidor + hook acorda a principal). Indisponível ou
-  // timeout de 40s: fallback para o agente/Spark/Groq, sem travar.
-  var espera=msgChat("Corujeta principal trabalhando… 0s","assistente-msg");
-  statusCorujeta("Corujeta principal trabalhando…","trabalhando","Comando complexo enviado pela ponte; status simples eu respondo aqui mesmo, na hora.");
+  // 3) Comando complexo: primeiro a ponte (fila no servidor).
+  // Indisponível ou timeout de 40s: fallback para o agente do
+  // painel, sem travar. Na tela, só o que estou fazendo agora.
+  var acaoCurso=acaoEmCursoCorujeta(pergunta);
+  var espera=msgChat(acaoCurso+" 0s","assistente-msg");
+  statusCorujeta(acaoCurso,"trabalhando","Estou cuidando disso agora, chefe.");
   var t0=Date.now(),viaPonte=false;
   var relogio=setInterval(function(){
     var seg=Math.floor((Date.now()-t0)/1000);
-    espera.textContent=viaPonte?("Conferindo no servidor… "+seg+"s")
-      :("Corujeta principal trabalhando… "+seg+"s");
+    espera.textContent=(viaPonte?"Estou conferindo de outro jeito… ":acaoCurso+" ")+seg+"s";
   },250);
   try{
     var token=await tokenPainel();
@@ -2049,15 +2085,15 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
       var segPonte=((Date.now()-t0)/1000).toFixed(1).replace(".",",");
       espera.textContent=respostaPonte;
       var tempoP=document.createElement("span");tempoP.className="tempo";
-      tempoP.textContent="Corujeta principal · "+segPonte+"s";espera.appendChild(tempoP);
-      registrar("assistente","Corujeta principal respondeu pela ponte em "+segPonte+"s.");
-      statusCorujeta("Pronto","pronta","Resposta da Corujeta principal no chat ("+segPonte+"s).");
+      tempoP.textContent=segPonte+"s";espera.appendChild(tempoP);
+      registrar("assistente","Respondi em "+segPonte+"s.");
+      statusCorujeta("Pronto, chefe","pronta","Respondi no chat em "+segPonte+"s.");
       if(gerarAudio)falarCorujeta(respostaPonte);
       return true;
     }
     viaPonte=true;t0=Date.now();
-    espera.textContent="Ponte não respondeu — conferindo no servidor… 0s";
-    statusCorujeta("Conferindo no servidor…","trabalhando","Ponte indisponível ou demorou; usando o agente do painel como reserva.");
+    espera.textContent="Estou conferindo de outro jeito… 0s";
+    statusCorujeta("Estou conferindo de outro jeito…","trabalhando","O primeiro caminho demorou; estou tentando pelo servidor do painel.");
     var r=await fetchComTimeout(AGENTE_PAINEL_URL+"/painel/chat",{method:"POST",
       headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify({mensagem:pergunta,contexto:contextoCorujeta()})},15000);
@@ -2067,9 +2103,9 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
     var segTotal=((Date.now()-t0)/1000).toFixed(1).replace(".",",");
     espera.textContent=dados.resposta;
     var tempo=document.createElement("span");tempo.className="tempo";
-    tempo.textContent="respondido em "+segTotal+"s";espera.appendChild(tempo);
-    registrar("assistente","Corujeta respondeu pelo servidor em "+segTotal+"s.");
-    statusCorujeta("Pronto","pronta","Resposta pronta no chat ("+segTotal+"s).");
+    tempo.textContent=segTotal+"s";espera.appendChild(tempo);
+    registrar("assistente","Respondi em "+segTotal+"s.");
+    statusCorujeta("Pronto, chefe","pronta","Respondi no chat em "+segTotal+"s.");
     if(gerarAudio)falarCorujeta(dados.resposta);
     return true;
   }catch(e){
@@ -2082,7 +2118,7 @@ async function perguntarCorujetaInterna(pergunta,opcoes){
     btn.textContent="Tentar de novo";
     btn.addEventListener("click",function(){btn.remove();perguntarCorujeta(pergunta,{repetir:true,gerarAudio:gerarAudio})});
     espera.appendChild(btn);
-    statusCorujeta("Servidor não respondeu a tempo","erro","Painel segue monitorando; comando simples de status eu respondo localmente, sem servidor.");
+    statusCorujeta("Não consegui responder a tempo, chefe","erro","Continuo de olho no painel; comando simples de status eu respondo aqui mesmo.");
     registrar("erro","Assistente indisponível: "+(estourou?"timeout de 15s":String(e.message||e)));
     return aceitoPergunta;
   }
@@ -2099,11 +2135,11 @@ async function conferirAssistente(silencioso){
     $("corujeta-config").textContent=d.configurado
       ?"Conectada ao seu agente pessoal. Status simples eu respondo aqui mesmo, na hora."
       :"Servidor do agente ainda sem configuração de autenticação do painel. O monitoramento local continua funcionando.";
-    if(!d.configurado&&!silencioso)statusCorujeta("Monitorando; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
+    if(!d.configurado&&!silencioso)statusCorujeta("Estou de olho; conversa aguardando configuração","erro","Falta configurar a autenticação do painel no servidor do agente.");
   }catch(e){
     comando.assistenteAquecido=false;
     $("corujeta-config").textContent="Servidor da Corujeta não respondeu agora — pode estar acordando. Status simples eu respondo aqui mesmo.";
-    if(!silencioso)statusCorujeta(eventoSelecionadoCorujeta()?"Monitorando o evento":"De olho nos sistemas","trabalhando","Servidor da conversa ainda não respondeu; diagnóstico local ativo.");
+    if(!silencioso)statusCorujeta(eventoSelecionadoCorujeta()?"Estou de olho no evento":"Estou de olho nos sistemas","trabalhando","O servidor da conversa ainda não respondeu; continuo conferindo por aqui.");
   }
 }
 function ligarComando(){
@@ -2114,9 +2150,9 @@ function ligarComando(){
   atualizarStatusContextualCorujeta(true);
   conferirAssistente(true);
   $("cmd-atualizar").addEventListener("click",async function(){
-    statusCorujeta("Atualizando tudo…","trabalhando","Relendo o evento selecionado e suas métricas.");
+    statusCorujeta("Estou atualizando tudo…","trabalhando","Estou relendo o evento selecionado e suas métricas.");
     await atualizarStatusGeralCorujeta(true);
-    statusCorujeta(tituloContextoCorujeta(),"pronta","Atualização forçada concluída.");
+    statusCorujeta(tituloContextoCorujeta(),"pronta","Pronto, chefe: concluí a atualização.");
   });
   $("cmd-testar-sync").addEventListener("click",function(){chamarSincronizacao(true)});
   $("cmd-forcar-sync").addEventListener("click",function(){chamarSincronizacao(false)});
@@ -2198,14 +2234,14 @@ function mostrarControlesAudio(mostrar,rotulo){
 function preencherTranscricao(texto){
   texto=String(texto||"").trim();
   mostrarControlesAudio(false);
-  if(!texto){statusCorujeta("Não ouvi direito","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");return}
+  if(!texto){statusCorujeta("Não ouvi direito, chefe","erro","Nada foi enviado. Tenta de novo ou escreve o comando.");return}
   var input=$("corujeta-input");
   input.value=(input.value.trim()?input.value.trim()+" ":"")+texto;
   /* No celular não abrir o teclado por cima dos botões; o composer fica fixo. */
   if(!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)){
     try{input.focus()}catch(e){}
   }
-  statusCorujeta("Transcrição pronta para revisar","pronta","Confere o texto no campo e aperta Enviar quando quiser. Nada foi enviado ainda.");
+  statusCorujeta("Transcrevi, chefe","pronta","Confere o texto no campo e aperta Enviar quando quiser. Nada foi enviado ainda.");
 }
 function audioOcupadoCorujeta(){
   return !!((audioSessaoAtual&&!audioSessaoAtual.encerrada)||audioGravando||audioTranscrevendo||
@@ -2245,14 +2281,14 @@ function encerrarSessaoAudio(sessao,resultado){
   resultado.texto=texto;
   if(resultado.cancelado||sessao.cancelado){
     resultado.cancelado=true;
-    statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado. Seu texto do campo continua aí.");
+    statusCorujeta("Cancelei a gravação, chefe","pronta","Nada foi transcrito nem enviado. Seu texto do campo continua aí.");
   }else if(resultado.erro){
     if(resultado.popupMensagem){
       /* mostrarPopupMicrofone abaixo registra "Microfone bloqueado". */
     }else if(resultado.permissaoNegada){
       statusCorujeta("Microfone bloqueado","erro",String(resultado.erro)+" Nada foi gravado nem enviado.");
     }else{
-      statusCorujeta("Não consegui transcrever","erro",String(resultado.erro)+" Nada foi enviado automaticamente.");
+      statusCorujeta("Não consegui transcrever, chefe","erro",String(resultado.erro)+" Nada foi enviado automaticamente.");
     }
   }else if(sessao.enviarAoParar){
     /* Quem tocou Enviar recebe a transcrição e junta ao campo. */
@@ -2291,7 +2327,7 @@ function pararAudioCorujeta(opcoes){
   if(sessao.timerReinicio)clearTimeout(sessao.timerReinicio);
   sessao.timerReinicio=null;
   mostrarControlesAudio(true,"Transcrevendo…");
-  statusCorujeta("Transcrevendo…","trabalhando",sessao.enviarAoParar
+  statusCorujeta("Estou transcrevendo…","trabalhando",sessao.enviarAoParar
     ?"Gravação parada. Vou transcrever e enviar uma vez só."
     :"Gravação parada. Vou colocar o texto no campo para você revisar, sem enviar.");
   try{
@@ -2307,7 +2343,7 @@ function cancelarAudioCorujeta(){
   if(!sessao||sessao.encerrada){
     audioGravando=false;audioTranscrevendo=false;audioEstado="parado";audioPararSolicitado=false;
     mostrarControlesAudio(false);
-    statusCorujeta("Gravação cancelada","pronta","Nada foi transcrito nem enviado.");
+    statusCorujeta("Cancelei a gravação, chefe","pronta","Nada foi transcrito nem enviado.");
     return;
   }
   sessao.cancelado=true;audioCancelado=true;audioPararSolicitado=false;
@@ -2315,7 +2351,7 @@ function cancelarAudioCorujeta(){
   if(sessao.timerReinicio)clearTimeout(sessao.timerReinicio);
   sessao.timerReinicio=null;
   mostrarControlesAudio(true,"Cancelando…");
-  statusCorujeta("Cancelando gravação…","trabalhando","Descartando o áudio sem transcrever nem enviar.");
+  statusCorujeta("Estou cancelando a gravação…","trabalhando","Estou descartando o áudio sem transcrever nem enviar.");
   try{if(sessao.cancelarImediato)sessao.cancelarImediato()}catch(e){}
   encerrarSessaoAudio(sessao,{texto:"",cancelado:true});
 }
@@ -2330,7 +2366,7 @@ async function processarParadaMediaCorujeta(sessao){
   if(sessao.cancelado||audioCancelado){
     encerrarSessaoAudio(sessao,{texto:"",cancelado:true});return;
   }
-  statusCorujeta("Transcrevendo seu áudio…","trabalhando",sessao.enviarAoParar
+  statusCorujeta("Estou transcrevendo seu áudio…","trabalhando",sessao.enviarAoParar
     ?"Vou transcrever e enviar uma vez só."
     :"Vou colocar o texto no campo para você revisar, sem enviar.");
   try{
@@ -2399,7 +2435,7 @@ function ligarMicrofone(){
     opcoes=opcoes||{};
     if(audioOcupadoCorujeta()){
       pararTracksAudio(opcoes.stream);
-      statusCorujeta(audioTranscrevendo?"Transcrevendo…":"Já estou gravando","trabalhando",
+      statusCorujeta(audioTranscrevendo?"Estou transcrevendo…":"Já estou gravando","trabalhando",
         "Usa Parar para transcrever, Cancelar para descartar ou Enviar para parar, transcrever e enviar.");
       return;
     }
@@ -2410,7 +2446,7 @@ function ligarMicrofone(){
       pararTracksAudio(opcoes.stream);
       var sessao=novaSessaoAudio("reconhecimento");
       var falhasSeguidas=0;
-      statusCorujeta("Ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
+      statusCorujeta("Estou ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
       sessao.cancelarImediato=function(){
         var rec=sessao.rec;
         if(rec){try{rec.abort()}catch(e){try{rec.stop()}catch(_){}}}
@@ -2495,7 +2531,7 @@ function ligarMicrofone(){
     }
     if(!window.MediaRecorder||(!opcoes.stream&&(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia))){
       pararTracksAudio(opcoes.stream);
-      statusCorujeta("Microfone não disponível aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
+      statusCorujeta("Não consigo usar o microfone aqui","erro","Este navegador não liberou gravação; escreve o comando no chat.");
       return;
     }
     var sessaoMedia=novaSessaoAudio("media");
@@ -2506,7 +2542,7 @@ function ligarMicrofone(){
         try{rec.stop()}catch(e){}
       }
     };
-    statusCorujeta("Ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
+    statusCorujeta("Estou ouvindo você…","trabalhando","Pode pausar sem pressa: a gravação só para quando você tocar em Parar. Aí eu transcrevo para o campo, sem enviar.");
     try{
       var stream=opcoes.stream||await navigator.mediaDevices.getUserMedia({audio:true});
       sessaoMedia.stream=stream;
@@ -2576,7 +2612,7 @@ function ligarMicrofone(){
   });
   function dispensarPopupMicrofone(){
     fecharPopupMicrofone(true);
-    statusCorujeta("Microfone não liberado","erro","Quando quiser, toca no microfone de novo. Nada foi gravado nem enviado.");
+    statusCorujeta("Não consegui liberar o microfone","erro","Quando quiser, toca no microfone de novo. Nada foi gravado nem enviado.");
   }
   if(btnAgoraNao)btnAgoraNao.addEventListener("click",dispensarPopupMicrofone);
   if(btnFecharPopup)btnFecharPopup.addEventListener("click",dispensarPopupMicrofone);
@@ -2597,7 +2633,7 @@ function ligarMicrofone(){
   }
   btn.addEventListener("click",function(){
     if(audioOcupadoCorujeta()){
-      statusCorujeta(audioTranscrevendo?"Transcrevendo…":"Já estou gravando","trabalhando",
+      statusCorujeta(audioTranscrevendo?"Estou transcrevendo…":"Já estou gravando","trabalhando",
         "Usa Parar para transcrever, Cancelar para descartar ou Enviar para parar, transcrever e enviar.");
       return;
     }
