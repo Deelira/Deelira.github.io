@@ -220,6 +220,60 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .corujeta-panel::-webkit-scrollbar-thumb,.corujeta-acoes::-webkit-scrollbar-thumb,#corujeta-chat::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffb27a,#ff6a26);border-radius:999px;border:1px solid transparent;background-clip:padding-box}
 .corujeta-panel::-webkit-scrollbar-thumb:hover,.corujeta-acoes::-webkit-scrollbar-thumb:hover,#corujeta-chat::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffc49a,#ff7d3d);background-clip:padding-box}
 .corujeta-panel::-webkit-scrollbar-corner,.corujeta-acoes::-webkit-scrollbar-corner,#corujeta-chat::-webkit-scrollbar-corner{background:transparent}
+
+/* ===== Painel no computador: menu lateral fixo + função à direita =====
+   Mesmo comportamento do painel do Jobs. Abaixo de 1024px nada muda:
+   o celular mantém cabeçalho empilhado, lista corrida e widget atual. */
+.desktop-sidebar,.desktop-page-head{display:none}
+@media(min-width:1024px){
+  #painel .wrap{max-width:1500px;margin-left:292px;margin-right:auto;padding:28px 34px 118px}
+  .desktop-sidebar{display:flex;position:fixed;inset:0 auto 0 0;width:292px;z-index:40;flex-direction:column;background:linear-gradient(180deg,#1d1a16,#14120f 72%);border-right:1px solid var(--line);box-shadow:18px 0 50px #0005;padding:24px 18px 18px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ff6a26aa transparent}
+  .desktop-sidebar::-webkit-scrollbar{width:6px}.desktop-sidebar::-webkit-scrollbar-track{background:transparent}.desktop-sidebar::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffb27a,#ff6a26);border-radius:999px}
+  .desktop-brand{padding:2px 8px 20px;border-bottom:1px solid #ffffff12}
+  .desktop-brand .brand{font-size:31px}
+  .desktop-brand p{margin:7px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+  .desktop-nav{display:grid;gap:5px;margin-top:18px}
+  .desktop-nav-label{margin:16px 10px 7px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+  .desktop-nav-label:first-child{margin-top:0}
+  .desktop-nav-item{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border:1px solid transparent;border-radius:14px;padding:11px 12px;color:var(--txt);cursor:pointer;font-weight:700;line-height:1.25}
+  .desktop-nav-item:hover{background:#ffffff08;border-color:#ffffff12}
+  .desktop-nav-item:focus-visible,.desktop-nav-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .desktop-nav-item.ativo{background:linear-gradient(135deg,#ff6a2626,#ff6a260d);border-color:#ff6a2655;color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+  .desktop-nav-item svg{width:19px;height:19px;flex:none;color:var(--gold)}
+  .desktop-nav-item .rotulo{min-width:0;flex:1;overflow-wrap:anywhere}
+  .desktop-nav-item .mini-status{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:11px;font-weight:700;white-space:nowrap}
+  .desktop-nav-item.desativada .rotulo{color:var(--mut)}
+  .desktop-nav-toggle{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border:1px solid transparent;border-radius:14px;padding:11px 12px;color:var(--txt);cursor:pointer;font-weight:800}
+  .desktop-nav-toggle:hover{background:#ffffff08;border-color:#ffffff12}
+  .desktop-nav-toggle.ativo{background:linear-gradient(135deg,#ff6a2626,#ff6a260d);border-color:#ff6a2655;box-shadow:inset 3px 0 0 var(--gold)}
+  .desktop-nav-toggle svg{width:19px;height:19px;flex:none;color:var(--gold)}
+  .desktop-nav-toggle .qtd{color:var(--mut);font-size:12px;font-weight:700}
+  .desktop-nav-toggle .chev{margin-left:auto;color:var(--gold);font-size:20px;line-height:1;transition:transform .22s}
+  .desktop-nav-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .desktop-prospectos{display:grid;gap:4px;margin:3px 0 5px 18px;padding-left:10px;border-left:1px solid #ffffff14}
+  .desktop-prospectos .desktop-nav-item{padding:9px 10px;font-size:14px}
+  .desktop-selo{margin-left:auto;background:var(--gold);color:#161310;font-size:11px;font-weight:900;min-width:21px;height:21px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+  .desktop-sidebar-footer{margin-top:auto;padding-top:18px;border-top:1px solid #ffffff12;display:grid;gap:5px}
+  .desktop-sidebar-footer .desktop-nav-item{color:var(--mut)}
+  .desktop-sidebar-footer .desktop-nav-item:hover{color:var(--txt)}
+  header.top{padding:2px 0 24px;align-items:flex-end}
+  header.top .logo,header.top .row{display:none}
+  .desktop-page-head{display:block;min-width:0}
+  .desktop-page-head h1{font-size:clamp(32px,3.2vw,46px);margin-top:5px;overflow-wrap:anywhere}
+  .desktop-page-head p{margin:7px 0 0;color:var(--mut);line-height:1.5}
+  #inicio section:first-child{margin-top:0}
+  #detalhe>section:first-child{margin-top:0}
+  #voltar{display:none}
+  .corujeta-widget{right:22px;bottom:20px}
+}
+/* Com a lateral ocupando 292px, o AO VIVO aprovado mantém KPIs
+   proporcionais: 4+4 até haver largura real para 8 lado a lado. */
+@media(min-width:1024px) and (max-width:1599px){
+  .live .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1600px){
+  .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -238,8 +292,25 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 </div>
 
 <main id="painel" hidden>
+<aside class="desktop-sidebar" aria-label="Menu do painel administrativo">
+  <div class="desktop-brand">
+    <span class="eyebrow">Painel administrativo</span>
+    <div class="brand">Alisson Lira<span>.</span></div>
+    <p>Todos os sistemas, num lugar só.<br><span id="desktop-relogio"></span></p>
+  </div>
+  <nav class="desktop-nav" id="desktop-nav" aria-label="Funções do painel"></nav>
+  <div class="desktop-sidebar-footer">
+    <button class="desktop-nav-item" type="button" id="desktop-trocar-senha"></button>
+    <button class="desktop-nav-item" type="button" id="desktop-sair"></button>
+  </div>
+</aside>
 <div class="wrap">
 <header class="top">
+  <div class="desktop-page-head" aria-live="polite">
+    <span class="eyebrow" id="desktop-pagina-eyebrow">Central administrativa</span>
+    <h1 id="desktop-pagina-titulo">Todos os sistemas</h1>
+    <p id="desktop-pagina-sub">Status e opções dos sistemas num lugar só.</p>
+  </div>
   <div class="logo"><span class="eyebrow">Painel administrativo</span><div class="brand">Alisson Lira<span>.</span></div><p class="sub">Todos os sistemas, num lugar só · <span id="relogio"></span></p></div>
   <div class="row"><button class="btn" id="trocar-senha-btn" aria-expanded="false" aria-controls="trocar-senha">Trocar senha</button><button class="btn sino" id="sino" aria-expanded="false" aria-controls="notificacoes">🔔 Notificações<span class="selo" id="selo-notif" hidden>0</span></button><button class="btn" id="atualizar">Atualizar status</button><button class="btn" id="sair">Sair</button></div>
 </header>
@@ -456,7 +527,7 @@ var entrou=false;
 function entrar(){
   if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();
+  montarLista();montarMenuDesktop();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();aplicarHashDesktop();
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
 /* Modos da tela de login: entrar e recuperar (regra de todos os
@@ -571,7 +642,7 @@ $("trocar-senha-form").addEventListener("submit",async function(e){
    script (abaixo), depois que TODOS e as demais estruturas já foram
    montadas. Chamar entrar() antes quebrava montarLista(). */
 
-setInterval(function(){$("relogio").textContent=new Date().toLocaleTimeString("pt-BR")},1000);
+setInterval(function(){var agora=new Date().toLocaleTimeString("pt-BR");$("relogio").textContent=agora;var dr=$("desktop-relogio");if(dr)dr.textContent=agora},1000);
 
 var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:(["jobs","sl-presents","portfolio"].indexOf(s.id)>=0?"principais":"prospectos"),desativado:!!s.desativado,jobs:s.nome==="Jobs Fotografias",contadores:s.contadores||[]}})
  .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"prospectos",desativado:!!c[4],contadores:c[3]||["visita"]}}));
@@ -607,6 +678,182 @@ $("toggle-prospectos").addEventListener("click",function(){
   $("lista-prospectos").hidden=!abrir;
 });
 var detalheAtual=-1;
+
+/* ---------- Menu lateral do computador ----------
+   Só aparece em telas largas. Ele não cria função nova: chama as
+   mesmas aberturas da lista, do sino e dos botões do cabeçalho.
+   No celular fica escondido e o formato atual não muda. */
+var vistaDesktop="todos";
+var hashDesktopPronto=false;
+var prospectosDesktopMontados=false;
+function iconeDesktop(nome){
+  var caminhos={
+    grade:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    camera:'<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+    presente:'<path d="M4 10h16v10H4zM12 10v10M4 10c-1.8 0-2.6-2.8-.8-4C5 4.8 8.4 6.4 12 10c3.6-3.6 7-5.2 8.8-4 1.8 1.2 1 4-.8 4"/>',
+    portfolio:'<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
+    usuarios:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5M16 5.7a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/>',
+    sala:'<path d="M4 19V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V19M4 19h16M8 15.5l2.5-3 2.2 2L16 10"/>',
+    sino:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/>',
+    atualizar:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>',
+    chave:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l3 3M14 9l2.2 2.2"/>',
+    sair:'<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(caminhos[nome]||caminhos.grade)+'</svg>';
+}
+function nomeMenuDesktop(s){return s.id==="jobs"?"Jobs Fotografia":s.nome}
+function itemSistemaDesktop(s,i){
+  var st=s.desativado?"off":statusAtual[i];
+  var icone=s.id==="jobs"?"camera":s.id==="sl-presents"?"presente":s.id==="portfolio"?"portfolio":"grade";
+  return '<button class="desktop-nav-item'+(s.desativado?" desativada":"")+'" type="button" data-menu-sistema="'+i+'" data-menu-id="'+esc(s.id)+'">'+iconeDesktop(icone)+
+    '<span class="rotulo">'+esc(nomeMenuDesktop(s))+'</span>'+
+    '<span class="mini-status"><span class="dot'+(st==="on"?" on":st==="off"?" off":"")+'" data-dot="'+i+'"></span><span data-st="'+i+'">'+(st==="on"?"no ar":st==="off"?"fora do ar":"conferindo…")+'</span></span></button>';
+}
+function montarMenuDesktop(){
+  var nav=$("desktop-nav");if(!nav)return;
+  var principais=TODOS.map(function(s,i){return s.grupo==="principais"?itemSistemaDesktop(s,i):""}).join("");
+  var q=TODOS.filter(function(s){return s.grupo==="prospectos"}).length;
+  nav.innerHTML=
+    '<p class="desktop-nav-label">Navegação</p>'+
+    '<button class="desktop-nav-item" type="button" id="desktop-todos">'+iconeDesktop("grade")+'<span class="rotulo">Todos os sistemas</span></button>'+
+    '<p class="desktop-nav-label">Sistemas principais</p>'+principais+
+    '<button class="desktop-nav-item" type="button" id="desktop-sala" hidden>'+iconeDesktop("sala")+'<span class="rotulo">Sala de controle</span></button>'+
+    '<p class="desktop-nav-label">Clientes</p>'+
+    '<button class="desktop-nav-toggle" type="button" id="desktop-toggle-prospectos" aria-expanded="false" aria-controls="desktop-lista-prospectos">'+iconeDesktop("usuarios")+'<span>Clientes prospectos</span><span class="qtd">'+q+' páginas</span><span class="chev">›</span></button>'+
+    '<div class="desktop-prospectos" id="desktop-lista-prospectos" hidden></div>'+
+    '<p class="desktop-nav-label">Gestão</p>'+
+    '<button class="desktop-nav-item" type="button" id="desktop-notificacoes">'+iconeDesktop("sino")+'<span class="rotulo">Notificações</span><span class="desktop-selo" id="desktop-selo-notif" hidden>0</span></button>'+
+    '<button class="desktop-nav-item" type="button" id="desktop-atualizar">'+iconeDesktop("atualizar")+'<span class="rotulo">Atualizar status</span></button>';
+  $("desktop-trocar-senha").innerHTML=iconeDesktop("chave")+'<span class="rotulo">Trocar senha</span>';
+  $("desktop-sair").innerHTML=iconeDesktop("sair")+'<span class="rotulo">Sair</span>';
+  $("desktop-todos").addEventListener("click",voltarTodosDesktop);
+  nav.querySelectorAll("[data-menu-sistema]").forEach(function(b){
+    b.addEventListener("click",function(){abrirDetalhe(Number(b.dataset.menuSistema))});
+  });
+  $("desktop-toggle-prospectos").addEventListener("click",function(){
+    definirProspectosDesktop(this.getAttribute("aria-expanded")!=="true");
+  });
+  $("desktop-sala").addEventListener("click",abrirSalaDesktop);
+  $("desktop-notificacoes").addEventListener("click",abrirNotificacoesDesktop);
+  $("desktop-atualizar").addEventListener("click",function(){$("atualizar").click()});
+  $("desktop-trocar-senha").addEventListener("click",function(){
+    if($("trocar-senha").hidden)$("trocar-senha-btn").click();
+    sincronizarMenuDesktop("senha");
+    $("trocar-senha").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("desktop-sair").addEventListener("click",function(){$("sair").click()});
+  renderNotif();
+  sincronizarMenuDesktop(vistaDesktop);
+}
+function definirProspectosDesktop(abrir){
+  var btn=$("desktop-toggle-prospectos"),lista=$("desktop-lista-prospectos");
+  if(!btn||!lista)return;
+  btn.setAttribute("aria-expanded",abrir?"true":"false");
+  if(abrir&&!prospectosDesktopMontados){
+    prospectosDesktopMontados=true;
+    lista.innerHTML=TODOS.map(function(s,i){return s.grupo==="prospectos"?itemSistemaDesktop(s,i):""}).join("");
+    lista.querySelectorAll("[data-menu-sistema]").forEach(function(b){
+      b.addEventListener("click",function(){abrirDetalhe(Number(b.dataset.menuSistema))});
+    });
+    TODOS.forEach(function(s,i){if(s.grupo==="prospectos")aplicarStatus(i)});
+  }
+  lista.hidden=!abrir;
+}
+function hashDesktop(valor){
+  if(!hashDesktopPronto)return;
+  try{
+    if(location.hash!==valor)history.replaceState(null,"",valor);
+  }catch(e){}
+}
+function sincronizarMenuDesktop(vista){
+  if(vista)vistaDesktop=vista;
+  var atual=detalheAtual>=0?TODOS[detalheAtual]:null;
+  if(!vista){
+    vistaDesktop=atual?"sistema":"todos";
+  }
+  if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches&&
+     (vistaDesktop==="todos"||vistaDesktop==="sistema"||vistaDesktop==="sala")){
+    if(!$("notificacoes").hidden){$("notificacoes").hidden=true;$("sino").setAttribute("aria-expanded","false")}
+    if(!$("trocar-senha").hidden){$("trocar-senha").hidden=true;$("trocar-senha-btn").setAttribute("aria-expanded","false")}
+  }
+  var sala=$("desktop-sala");
+  if(sala)sala.hidden=!(atual&&atual.jobs&&!$("detalhe").hidden);
+  document.querySelectorAll("#desktop-nav .desktop-nav-item,#desktop-trocar-senha").forEach(function(b){
+    b.classList.remove("ativo");b.removeAttribute("aria-current");
+  });
+  var ativo=null;
+  if(vistaDesktop==="todos")ativo=$("desktop-todos");
+  else if(vistaDesktop==="sala")ativo=sala;
+  else if(vistaDesktop==="notificacoes")ativo=$("desktop-notificacoes");
+  else if(vistaDesktop==="senha")ativo=$("desktop-trocar-senha");
+  else if(atual){
+    if(atual.grupo==="prospectos")definirProspectosDesktop(true);
+    ativo=document.querySelector('[data-menu-sistema="'+detalheAtual+'"]');
+  }
+  if(ativo){ativo.classList.add("ativo");ativo.setAttribute("aria-current","page")}
+  var toggleProspectos=$("desktop-toggle-prospectos");
+  if(toggleProspectos)toggleProspectos.classList.toggle("ativo",!!(atual&&atual.grupo==="prospectos"&&vistaDesktop==="sistema"));
+  var titulo=$("desktop-pagina-titulo"),sub=$("desktop-pagina-sub"),eyebrow=$("desktop-pagina-eyebrow");
+  if(titulo&&sub&&eyebrow){
+    if(vistaDesktop==="sala"){
+      eyebrow.textContent="Jobs Fotografia · Live Fotos";titulo.textContent="Sala de controle";
+      sub.textContent="Diagnóstico ao vivo do evento selecionado.";
+    }else if(vistaDesktop==="notificacoes"){
+      eyebrow.textContent="Central administrativa";titulo.textContent="Notificações";
+      sub.textContent="Novidades dos sistemas e dos eventos.";
+    }else if(vistaDesktop==="senha"){
+      eyebrow.textContent="Central administrativa";titulo.textContent="Trocar senha";
+      sub.textContent="A senha nova vale em qualquer aparelho.";
+    }else if(atual&&vistaDesktop==="sistema"){
+      eyebrow.textContent=atual.grupo==="principais"?"Sistema principal":"Cliente prospecto";
+      titulo.textContent=nomeMenuDesktop(atual);
+      sub.textContent=atual.desc||"Status e opções deste sistema.";
+    }else{
+      eyebrow.textContent="Central administrativa";titulo.textContent="Todos os sistemas";
+      sub.textContent="Status e opções dos sistemas num lugar só.";
+    }
+  }
+  if(vistaDesktop==="todos")hashDesktop("#todos");
+  else if(vistaDesktop==="sala")hashDesktop("#sala-de-controle");
+  else if(vistaDesktop==="notificacoes")hashDesktop("#notificacoes");
+  else if(vistaDesktop==="sistema"&&atual&&atual.id)hashDesktop("#sistema/"+encodeURIComponent(atual.id));
+}
+function voltarTodosDesktop(){
+  $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
+  sincronizarMenuDesktop("todos");
+  atualizarStatusContextualCorujeta(true);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function abrirSalaDesktop(){
+  var i=indiceSistemaCorujeta("jobs");
+  if(i>=0&&(detalheAtual!==i||$("detalhe").hidden))abrirDetalhe(i);
+  sincronizarMenuDesktop("sala");
+  var sala=$("sala-controle");
+  if(sala)setTimeout(function(){sala.scrollIntoView({behavior:"smooth",block:"start"})},60);
+}
+function abrirNotificacoesDesktop(){
+  if($("notificacoes").hidden)$("sino").click();
+  else sincronizarMenuDesktop("notificacoes");
+}
+function aplicarHashDesktop(){
+  var h=String(location.hash||"").replace(/^#/,"");
+  hashDesktopPronto=true;
+  if(!h||h==="todos"||h==="inicio"){
+    if(detalheAtual>=0||!$("detalhe").hidden)voltarTodosDesktop();
+    else sincronizarMenuDesktop("todos");
+    return;
+  }
+  if(h==="sala-de-controle"||h==="sala"){abrirSalaDesktop();return}
+  if(h==="notificacoes"){abrirNotificacoesDesktop();return}
+  if(h.indexOf("sistema/")===0){
+    var id=decodeURIComponent(h.slice(8));
+    var i=indiceSistemaCorujeta(id);
+    if(i>=0){abrirDetalhe(i);return}
+  }
+  if(detalheAtual>=0||!$("detalhe").hidden)voltarTodosDesktop();
+  else sincronizarMenuDesktop("todos");
+}
+window.addEventListener("hashchange",function(){if(entrou)aplicarHashDesktop()});
 function abrirDetalhe(i){
   detalheAtual=i;var s=TODOS[i];
   $("inicio").hidden=true;$("detalhe").hidden=false;
@@ -618,12 +865,12 @@ function abrirDetalhe(i){
   $("detalhe-live").hidden=!s.jobs;
   atualizarStatusContextualCorujeta(true);
   $("detalhe-contadores").hidden=!(s.contadores&&s.contadores.length);
-  aplicarStatus(i);ajustarKpis();
+  aplicarStatus(i);ajustarKpis();sincronizarMenuDesktop("sistema");
   window.scrollTo(0,0);
   carregarMetricas(s);
   if(s.jobs)atualizarLive();
 }
-$("voltar").addEventListener("click",function(){$("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;atualizarStatusContextualCorujeta(true)});
+$("voltar").addEventListener("click",function(){voltarTodosDesktop()});
 $("det-copiar").addEventListener("click",function(){
   var b=this;if(detalheAtual<0)return;
   navigator.clipboard&&navigator.clipboard.writeText(TODOS[detalheAtual].url);
@@ -1283,6 +1530,7 @@ function garantirJobsCorujeta(){
 }
 function voltarPrincipalCorujeta(){
   $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
+  sincronizarMenuDesktop("todos");
   atualizarStatusContextualCorujeta(true);
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -2704,6 +2952,8 @@ function renderNotif(){
   var selo=$("selo-notif");
   selo.hidden=naoLidas===0;
   selo.textContent=naoLidas>9?"9+":String(naoLidas);
+  var seloDesktop=$("desktop-selo-notif");
+  if(seloDesktop){seloDesktop.hidden=naoLidas===0;seloDesktop.textContent=selo.textContent}
   $("notif-lista").innerHTML=lista.length?lista.map(function(n){
     var lida=notifLidas.indexOf(n.id)>=0;
     var d=new Date(n.quando);
@@ -2722,6 +2972,7 @@ $("sino").addEventListener("click",function(){
   var abrir=$("notificacoes").hidden;
   $("notificacoes").hidden=!abrir;
   this.setAttribute("aria-expanded",abrir?"true":"false");
+  sincronizarMenuDesktop(abrir?"notificacoes":undefined);
   if(abrir)$("notificacoes").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("notif-lidas").addEventListener("click",function(){
