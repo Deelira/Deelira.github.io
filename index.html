@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f3ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110" />
     <link rel="icon" href="data:," />
     <title>Alisson Lira — Design + Desenvolvimento</title>
     <meta name="description" content="Portfólio de Alisson Lira: design e desenvolvimento de sites completos para pequenos negócios." />
@@ -15,6 +17,7 @@
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
 
       :root {
+        color-scheme: light dark;
         --bg: #f5f3ee;
         --surface: #fffdf8;
         --ink: #141310;
@@ -25,6 +28,8 @@
         --chip-bg: #eceade;
         --placeholder-bg: #eceade;
         --placeholder-ink: #8a8578;
+        --inverse-bg: #141310;
+        --inverse-ink: #f5f3ee;
         /* Respiro lateral do conteúdo: generoso no celular e no desktop,
            para nenhum texto encostar na borda da tela */
         --gutter: clamp(30px, 7vw, 44px);
@@ -41,6 +46,8 @@
           --chip-bg: #26241f;
           --placeholder-bg: #26241f;
           --placeholder-ink: #7d786c;
+          --inverse-bg: #1f1d1a;
+          --inverse-ink: #f2efe7;
         }
       }
 
@@ -138,8 +145,8 @@
         margin-top: 36px;
         display: flex; align-items: center; justify-content: space-between;
         gap: 18px 28px; flex-wrap: wrap;
-        background: var(--ink); color: var(--bg);
-        border-radius: 18px; padding: 24px 26px;
+        background: var(--inverse-bg); color: var(--inverse-ink);
+        border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px;
       }
       .hero-systems .hs-text { min-width: 0; flex: 1 1 340px; }
       .hs-badge {
@@ -229,15 +236,15 @@
 
       /* ---------- sistemas para testar: seção própria, destacada ---------- */
       .systems-section {
-        background: var(--ink); color: var(--bg);
+        background: var(--inverse-bg); color: var(--inverse-ink);
         margin-top: 76px; padding: 76px 0 84px;
       }
       .systems-section .sec-head { margin-bottom: 34px; }
       .systems-section .sec-head h2 {
         display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
       }
-      .systems-section .sec-head p { color: color-mix(in srgb, var(--bg) 76%, transparent); }
-      .systems-section .sec-head p strong { color: var(--bg); }
+      .systems-section .sec-head p { color: color-mix(in srgb, var(--inverse-ink) 76%, transparent); }
+      .systems-section .sec-head p strong { color: var(--inverse-ink); }
       .teste-agora {
         display: inline-flex; align-items: center; gap: 7px;
         background: var(--accent); color: var(--accent-ink);
@@ -329,6 +336,79 @@
       .project.case-ana .thumb img { border-radius: 6px; }
       @media (max-width: 760px) {
         .project.case-ana .case-grid { grid-template-columns: 1fr; gap: 30px; }
+      }
+
+      /* ---------- identidades compactas + pop-up ---------- */
+      .projects.identity-compact .project.wide { grid-column: auto; }
+      .projects.identity-compact .project.case-cafe,
+      .projects.identity-compact .project.case-ana { cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+      .projects.identity-compact .project.case-cafe:hover,
+      .projects.identity-compact .project.case-ana:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 18px 44px rgba(0,0,0,.16); }
+      .projects.identity-compact .project:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .projects.identity-compact .case-grid { display: block; padding: 0; }
+      .projects.identity-compact .case-media figure { height: 430px; aspect-ratio: auto; border-radius: 0; }
+      .projects.identity-compact .thumbs,
+      .projects.identity-compact .case-body { display: none; }
+      .identity-summary { display: flex; align-items: center; gap: 16px; padding: 20px 22px 22px; min-height: 104px; }
+      .identity-summary-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+      .identity-summary h3 { margin: 0; font-size: 23px; line-height: 1.15; letter-spacing: -.02em; }
+      .identity-mini-palette { display: flex; gap: 6px; align-items: center; }
+      .identity-mini-palette i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: block; flex: none; }
+      .identity-open {
+        flex: none; min-height: 44px; padding: 10px 16px; border-radius: 999px;
+        border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+        font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      }
+      .identity-open:hover { filter: brightness(1.18); }
+      .identity-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .identity-modal { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 16px; }
+      .identity-modal[hidden] { display: none; }
+      .identity-backdrop { position: absolute; inset: 0; background: rgba(10,9,8,.72); backdrop-filter: blur(8px); }
+      .identity-panel {
+        position: relative; width: min(1120px, 100%); max-height: calc(100dvh - 32px);
+        overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 28px 80px rgba(0,0,0,.38);
+        animation: sys-in .22s ease-out;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .identity-panel { animation: none; }
+        .projects.identity-compact .project.case-cafe,
+        .projects.identity-compact .project.case-ana { transition: none; }
+      }
+      .identity-modal-head {
+        position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; padding: 16px 22px; background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      }
+      .identity-modal-titlewrap { min-width: 0; }
+      .identity-modal-kicker { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+      .identity-modal-head h3 { margin: 2px 0 0; font-size: 21px; line-height: 1.15; letter-spacing: -.015em; }
+      .identity-modal-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+      .identity-nav, .identity-close {
+        min-height: 42px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer;
+      }
+      .identity-nav { width: 42px; padding: 0; font-size: 20px; line-height: 1; }
+      .identity-close { padding: 9px 15px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .identity-nav:hover, .identity-close:hover { filter: brightness(1.14); }
+      .identity-nav:focus-visible, .identity-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .identity-counter { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-soft); min-width: 44px; text-align: center; }
+      .identity-slot .project { border: 0; border-radius: 0; overflow: visible; cursor: default; }
+      .identity-slot .identity-summary { display: none; }
+      .identity-slot .case-grid { display: grid; }
+      .identity-slot .thumbs { display: grid; }
+      .identity-slot .case-body { display: flex; }
+      @media (max-width: 760px) {
+        .projects.identity-compact .case-media figure { height: 390px; }
+        .identity-summary { padding: 18px; gap: 12px; min-height: 114px; }
+        .identity-summary h3 { font-size: 21px; }
+        .identity-open { padding: 10px 13px; font-size: 13.5px; }
+        .identity-modal { padding: 10px; place-items: stretch; }
+        .identity-panel { width: 100%; max-height: calc(100dvh - 20px); border-radius: 20px; }
+        .identity-modal-head { padding: 14px 16px; }
+        .identity-modal-head h3 { font-size: 18px; }
+        .identity-counter { display: none; }
+        .identity-slot .case-grid { padding: 22px 18px 30px; gap: 26px; }
       }
 
       /* ---------- projetos em andamento ---------- */
@@ -553,7 +633,7 @@
       /* ---------- contato ---------- */
       .contact { padding-bottom: 88px; }
       .contact-box {
-        background: var(--ink); color: var(--bg); border-radius: 22px;
+        background: var(--inverse-bg); color: var(--inverse-ink); border: 1px solid var(--line); border-radius: 22px;
         padding: clamp(38px, 6vw, 60px);
       }
       .contact-box h2 { font-size: clamp(30px, 5.5vw, 48px); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 18px; font-weight: 800; max-width: 20ch; }
@@ -562,7 +642,7 @@
       .contact-link {
         display: flex; align-items: center; justify-content: space-between; gap: 20px;
         padding: 19px 8px; min-height: 56px; text-decoration: none;
-        border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
+        border-top: 1px solid color-mix(in srgb, var(--inverse-ink) 22%, transparent);
         font-size: 17px;
       }
       .contact-link .label { font-family: "IBM Plex Mono", monospace; font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; opacity: 0.65; }
@@ -661,7 +741,7 @@
             <span class="num">01</span>
             <div>
               <h2>Projetos de identidade visual</h2>
-              <p>Trabalhos reais de identidade visual: a marca, a paleta, a tipografia e as aplicações de cada cliente. Toque nas miniaturas para ver cada peça de perto.</p>
+              <p>Trabalhos reais de identidade visual. Toque em uma identidade para abrir a marca, a paleta, a tipografia e as aplicações de perto.</p>
             </div>
           </div>
 
@@ -1182,6 +1262,28 @@
       </div>
     </footer>
 
+
+    <!-- POP-UP DAS IDENTIDADES: o case completo é movido para cá ao abrir,
+         reaproveitando o mesmo DOM/imagens da página, sem duplicar base64. -->
+    <div class="identity-modal" id="identityModal" hidden>
+      <div class="identity-backdrop" data-identity-close></div>
+      <div class="identity-panel" role="dialog" aria-modal="true" aria-labelledby="identityModalTitle">
+        <div class="identity-modal-head">
+          <div class="identity-modal-titlewrap">
+            <span class="identity-modal-kicker">Identidade visual</span>
+            <h3 id="identityModalTitle">Projeto</h3>
+          </div>
+          <div class="identity-modal-actions">
+            <button type="button" class="identity-nav" id="identityPrev" aria-label="Imagem anterior">‹</button>
+            <span class="identity-counter" id="identityCounter" aria-live="polite"></span>
+            <button type="button" class="identity-nav" id="identityNext" aria-label="Próxima imagem">›</button>
+            <button type="button" class="identity-close" id="identityClose">✕ Fechar</button>
+          </div>
+        </div>
+        <div class="identity-slot" id="identitySlot"></div>
+      </div>
+    </div>
+
     <!-- MODAL DO SISTEMA: a aplicação abre aqui dentro, sem sair do portfólio.
          O iframe só carrega ao abrir (carregamento preguiçoso) e o login demo
          nunca fica exposto na página — é entregue pessoalmente pelo WhatsApp. -->
@@ -1224,6 +1326,138 @@
             });
           });
         });
+
+
+        // Identidades compactas: card resumido na página; ao abrir, o case
+        // completo (mesmo DOM, mesmas imagens) entra no pop-up e volta ao
+        // lugar ao fechar. Nada de duplicar base64 nem carregar de novo.
+        (function () {
+          var grid = document.querySelector("#projetos .projects");
+          var modal = document.getElementById("identityModal");
+          var slot = document.getElementById("identitySlot");
+          var title = document.getElementById("identityModalTitle");
+          var counter = document.getElementById("identityCounter");
+          var closeBtn = document.getElementById("identityClose");
+          var prevBtn = document.getElementById("identityPrev");
+          var nextBtn = document.getElementById("identityNext");
+          if (!grid || !modal || !slot) return;
+          var cases = Array.prototype.slice.call(grid.querySelectorAll(".project.case-cafe, .project.case-ana"));
+          var aberto = null, trigger = null, placeholder = null;
+
+          function thumbsDo(article) {
+            return Array.prototype.slice.call(article.querySelectorAll(".thumb"));
+          }
+          function atualizarContador() {
+            if (!aberto) { counter.textContent = ""; return; }
+            var thumbs = thumbsDo(aberto);
+            var atual = thumbs.findIndex(function (t) { return t.getAttribute("aria-pressed") === "true"; });
+            counter.textContent = (atual + 1) + " / " + thumbs.length;
+          }
+          function passar(delta) {
+            if (!aberto) return;
+            var thumbs = thumbsDo(aberto);
+            if (!thumbs.length) return;
+            var atual = thumbs.findIndex(function (t) { return t.getAttribute("aria-pressed") === "true"; });
+            var proximo = (atual + delta + thumbs.length) % thumbs.length;
+            thumbs[proximo].click();
+            atualizarContador();
+          }
+          function abrir(article, botao) {
+            if (aberto) return;
+            aberto = article; trigger = botao;
+            placeholder = document.createComment("case-identidade");
+            article.parentNode.insertBefore(placeholder, article);
+            slot.appendChild(article);
+            article.classList.add("in-identity-modal");
+            title.textContent = article.querySelector(".case-body h3").textContent.trim();
+            botao.setAttribute("aria-expanded", "true");
+            modal.hidden = false;
+            document.body.classList.add("modal-open");
+            modal.querySelector(".identity-panel").scrollTop = 0;
+            atualizarContador();
+            closeBtn.focus();
+          }
+          function fechar() {
+            if (!aberto) return;
+            aberto.classList.remove("in-identity-modal");
+            placeholder.parentNode.insertBefore(aberto, placeholder);
+            placeholder.remove();
+            if (trigger) {
+              trigger.setAttribute("aria-expanded", "false");
+              trigger.focus();
+            }
+            aberto = null; trigger = null; placeholder = null;
+            modal.hidden = true;
+            document.body.classList.remove("modal-open");
+            atualizarContador();
+          }
+
+          cases.forEach(function (article) {
+            var nome = article.querySelector(".case-body h3").textContent.trim();
+            var summary = document.createElement("div");
+            summary.className = "identity-summary";
+            var texto = document.createElement("div");
+            texto.className = "identity-summary-text";
+            var h = document.createElement("h3");
+            h.textContent = nome.split(" — ")[0];
+            var paleta = document.createElement("div");
+            paleta.className = "identity-mini-palette";
+            paleta.setAttribute("aria-hidden", "true");
+            article.querySelectorAll(".palette .swatch i").forEach(function (cor) {
+              var dot = document.createElement("i");
+              dot.style.background = cor.style.background;
+              paleta.appendChild(dot);
+            });
+            texto.appendChild(h);
+            texto.appendChild(paleta);
+            var botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "identity-open";
+            botao.textContent = "Ver identidade ↗";
+            botao.setAttribute("aria-haspopup", "dialog");
+            botao.setAttribute("aria-expanded", "false");
+            botao.setAttribute("aria-controls", "identityModal");
+            botao.setAttribute("aria-label", "Ver identidade visual de " + nome);
+            summary.appendChild(texto);
+            summary.appendChild(botao);
+            article.appendChild(summary);
+            article.addEventListener("click", function () { abrir(article, botao); });
+            article.querySelectorAll(".thumb").forEach(function (t) {
+              t.addEventListener("click", atualizarContador);
+            });
+            var startX = null;
+            article.querySelector(".case-media figure").addEventListener("touchstart", function (e) {
+              startX = e.changedTouches[0].clientX;
+            }, { passive: true });
+            article.querySelector(".case-media figure").addEventListener("touchend", function (e) {
+              if (startX === null || aberto !== article) return;
+              var dx = e.changedTouches[0].clientX - startX;
+              startX = null;
+              if (Math.abs(dx) > 48) passar(dx < 0 ? 1 : -1);
+            }, { passive: true });
+          });
+          grid.classList.add("identity-compact");
+
+          closeBtn.addEventListener("click", fechar);
+          prevBtn.addEventListener("click", function () { passar(-1); });
+          nextBtn.addEventListener("click", function () { passar(1); });
+          modal.querySelector("[data-identity-close]").addEventListener("click", fechar);
+          document.addEventListener("keydown", function (e) {
+            if (modal.hidden) return;
+            if (e.key === "Escape") fechar();
+            else if (e.key === "ArrowLeft") passar(-1);
+            else if (e.key === "ArrowRight") passar(1);
+            else if (e.key === "Tab") {
+              var focaveis = Array.prototype.slice.call(
+                modal.querySelectorAll("button:not([disabled]), a[href]")
+              ).filter(function (el) { return el.offsetParent !== null; });
+              if (!focaveis.length) return;
+              var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+              if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+              else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+            }
+          });
+        })();
 
         // Letreiro: duplica o conteúdo para o loop contínuo
         var track = document.getElementById("marqueeTrack");
