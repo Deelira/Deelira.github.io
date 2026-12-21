@@ -87,6 +87,7 @@ footer{color:var(--muted);font-size:14px;margin-top:44px;border-top:1px solid va
 <div class="modes">
 <button class="mode hot" id="m-trilha"><b>▶ Continuar a trilha</b><span>As 3 avaliações em ordem, fase por fase, uma regra de cada vez.</span></button>
 <button class="mode" id="m-prova"><b>📝 Modo prova · 5 questões</b><span>Simulado da final: mistura das três AVAs. Meta: 2 certas inteiras.</span></button>
+<button class="mode" id="m-teoria"><b>🧠 Fixação da teoria</b><span>Definição certa ou errada e qual passo a passo seguir, regra por regra.</span></button>
 <button class="mode" id="m-erros"><b>↺ Revisar meus erros</b><span id="erros-info">Refaça só o que você errou, até a regra fixar.</span></button>
 <button class="mode" id="m-tempo"><b>⏱ Timer: desligado</b><span>Opcional, só para sentir o ritmo. Estudar sem pressão vem primeiro.</span></button>
 </div>
@@ -281,6 +282,63 @@ const RULES=[
   const c=pick(cases);
   return{q:c.q,options:optsFrom(c.ok,["Só o vetor zero","{ t·(0, 1) : t ∈ ℝ }","Não dá para saber"]),correct:c.ok,why:c.why,steps:c.steps} }}
 ];
+
+/* ============ fixação da teoria: definição + passo a passo ============ */
+const TEORIA={
+lei:{def:["Na lei de formação aᵢⱼ, i é a linha e j é a coluna; monta-se elemento por elemento substituindo i e j.","Na lei de formação, i é a coluna e j é a linha.","A lei de formação só vale para a diagonal principal."],
+ passo:["Identificar linha i e coluna j → substituir na regra → conferir a diagonal por último.","Substituir j primeiro e depois trocar linha por coluna.","Calcular o determinante antes de montar a matriz."],
+ vf:["Certo: a₂₁ fica na linha 2, coluna 1.","Errado: a₂₁ fica na linha 1, coluna 2."]},
+simetrica:{def:["Matriz simétrica é aquela em que A = Aᵀ: elementos espelhados na diagonal principal são iguais.","Matriz simétrica é aquela com todos os elementos iguais.","Matriz simétrica é aquela com diagonal principal zerada."],
+ passo:["Comparar a₁₂ com a₂₁ (e demais pares espelhados) → igualar → resolver para a incógnita.","Somar a diagonal principal e igualar a zero.","Trocar linhas por colunas e somar as matrizes."],
+ vf:["Certo: numa simétrica 2×2, a₁₂ = a₂₁.","Errado: numa simétrica, a₁₂ = −a₂₁ sempre."]},
+sarrus:{def:["Sarrus calcula determinante 3×3 somando diagonais principais e subtraindo as secundárias.","Sarrus calcula a inversa de matriz 3×3.","Sarrus só funciona em matriz 2×2."],
+ passo:["Escrever as 3 parcelas principais → as 3 secundárias → principais menos secundárias, cuidando do sinal.","Somar todas as diagonais sem trocar sinal.","Multiplicar a diagonal principal e parar."],
+ vf:["Certo: em Sarrus, secundárias entram subtraindo.","Errado: em Sarrus, todas as diagonais somam."]},
+laplace:{def:["Laplace expande o determinante por uma linha ou coluna, usando cofatores com sinal alternado.","Laplace é somar todos os elementos da matriz.","Laplace só serve para matriz diagonal."],
+ passo:["Escolher linha/coluna com mais zeros → sinal (+ − + −) a partir do canto + → elemento × menor complementar.","Escolher a linha com menos zeros para treinar.","Ignorar o sinal do cofator."],
+ vf:["Certo: a posição (1,2) tem sinal − no cofator.","Errado: todo cofator tem sinal +."]},
+vandermonde:{def:["Vandermonde: determinante é o produto de todas as diferenças entre os nós (maior − menor), sem repetir par.","Vandermonde: determinante é a soma dos nós.","Vandermonde: determinante é o produto dos nós."],
+ passo:["Listar os nós da segunda linha → montar cada diferença maior−menor → multiplicar todas.","Somar os nós e elevar ao quadrado.","Multiplicar só a primeira e a última diferença."],
+ vf:["Certo: nós 1, 2 e 3 dão (2−1)(3−1)(3−2) = 2.","Errado: nós repetidos dão determinante diferente de zero."]},
+inversa:{def:["Inversa 2×2: troca a diagonal principal, inverte o sinal da outra e divide tudo pelo determinante; só existe se det ≠ 0.","Inversa é a matriz transposta.","Inversa existe mesmo com det = 0."],
+ passo:["Calcular det → se det ≠ 0, trocar principal e inverter sinal da secundária → dividir pelo det.","Dividir pelo det antes de calcular o det.","Trocar as duas diagonais sem mexer nos sinais."],
+ vf:["Certo: se det = 0, a matriz não tem inversa.","Errado: det = 0 significa inversa igual à identidade."]},
+cramer:{def:["Cramer: x = detX/det e y = detY/det, trocando a coluna da incógnita pelos termos independentes; exige det ≠ 0.","Cramer: x = det/detX.","Cramer funciona mesmo com det = 0."],
+ passo:["Calcular det → montar detX e detY trocando a coluna certa → dividir cada um pelo det.","Trocar a linha dos termos independentes.","Somar detX com detY e dividir por 2."],
+ vf:["Certo: para achar y, troca-se a coluna do y pelos termos independentes.","Errado: para achar x, troca-se a coluna do y."]},
+subespaco:{def:["Subespaço: conjunto que contém o zero e é fechado para soma e para multiplicação por escalar.","Subespaço: qualquer conjunto de vetores.","Subespaço: conjunto sem o vetor zero."],
+ passo:["1) zero satisfaz? → 2) u+v continua? → 3) k·u continua? Nessa ordem.","Começar pelo múltiplo e pular o zero.","Testar um vetor qualquer e concluir."],
+ vf:["Certo: se o zero não satisfaz a condição, já não é subespaço.","Errado: x + y = 1 é subespaço porque é uma reta."]},
+combinacao:{def:["Combinação linear é escrever um vetor como soma de múltiplos de outros: v = a·v₁ + b·v₂.","Combinação linear é somar as coordenadas sem coeficientes.","Combinação linear só existe com coeficientes positivos."],
+ passo:["Montar a·v₁ + b·v₂ = v → igualar coordenadas → resolver o sistema para a e b.","Somar v₁ com v₂ e comparar.","Chutar coeficientes inteiros até fechar."],
+ vf:["Certo: achou a e b, o vetor está no espaço gerado por v₁ e v₂.","Errado: coeficiente negativo invalida a combinação."]},
+ldli:{def:["LD: um vetor é combinação dos outros. LI: só a combinação trivial (coeficientes zero) dá o vetor zero.","LD significa vetores diferentes.","LI significa vetores iguais."],
+ passo:["Procurar múltiplo/combinação → ou montar a matriz e olhar o det: det ≠ 0 ⇒ LI, det = 0 ⇒ LD.","Medir o tamanho dos vetores.","Somar os vetores e ver se dá par."],
+ vf:["Certo: (2,4) e (1,2) são LD.","Errado: det ≠ 0 indica vetores LD."]},
+base:{def:["Base é conjunto LI que gera o espaço; dimensão é o número de vetores da base.","Base é qualquer conjunto de vetores do espaço.","Dimensão é o número de coordenadas de um vetor qualquer."],
+ passo:["Testar se é LI (det ≠ 0 em ℝ²) → conferir se gera o espaço → contar os vetores para a dimensão.","Contar coordenadas e chamar de base.","Juntar vetores até encher a página."],
+ vf:["Certo: 2 vetores LI em ℝ² formam base de ℝ².","Errado: vetores LD podem formar base se forem muitos."]},
+transformacao:{def:["T é linear se T(u+v) = T(u)+T(v) e T(k·u) = k·T(u); sem termo constante nem produto de variáveis.","T é linear se tiver termo constante.","T é linear se T(0) ≠ 0."],
+ passo:["Testar T(0) = 0 → procurar constante ou produto de variáveis → confirmar soma e múltiplo.","Testar só um vetor e concluir.","Olhar se a fórmula é curta."],
+ vf:["Certo: T(x) = x + 1 não é linear, pois T(0) = 1.","Errado: x·y é termo linear porque são duas variáveis."]},
+nucleo:{def:["Núcleo Ker(T) é o conjunto dos vetores que T manda no zero: resolve-se T(v) = 0.","Núcleo é o conjunto das imagens de T.","Núcleo é sempre o espaço todo."],
+ passo:["Igualar T(v) = 0 → resolver o sistema → isolar na variável livre → escrever Ker(T) = { t·(vetor) }.","Igualar T(v) a um vetor qualquer.","Chutar t = 1 e parar."],
+ vf:["Certo: núcleo só com o zero indica T injetora.","Errado: núcleo grande indica T injetora."]},
+imagem:{def:["Imagem Im(T) é o conjunto dos resultados de T, gerado pelas imagens da base (colunas da matriz).","Imagem é o conjunto que T manda no zero.","Imagem é sempre só o vetor zero."],
+ passo:["Olhar as colunas da matriz de T → ver o que elas geram → escrever Im(T) = { t·(vetor) } ou o espaço todo.","Resolver T(v) = 0.","Somar núcleo com imagem."],
+ vf:["Certo: colunas LI em ℝ² geram imagem = ℝ² inteiro.","Errado: imagem e núcleo são o mesmo conjunto."]}
+};
+function teoriaQuestao(rule){
+ const t=TEORIA[rule.id];const tipo=pick(["def","passo","vf"]);
+ if(tipo==="vf"){const certa=t.vf[0];
+  return{q:"Certo ou errado? "+certa.replace(/^Certo: /,""),options:["Certo","Errado"],correct:"Certo",
+   why:certa,steps:["Lê a afirmação com calma","Compara com a definição da regra","Marca certo ou errado sem chutar"]}}
+ const lista=tipo==="def"?t.def:t.passo;
+ return{q:(tipo==="def"?"Qual é a definição correta de ":"Qual é o passo a passo correto em ")+rule.nome+"?",
+  options:lista.slice(),correct:lista[0],
+  why:(tipo==="def"?"Definição: ":"Passo a passo: ")+lista[0],
+  steps:lista[0].split("→").map(x=>x.trim()).filter(Boolean)}}
+
 const AVAS={1:"AVA I · Matrizes, determinante e sistemas",2:"AVA II · Subespaço, combinação e LD/LI",3:"AVA III · Transformação, núcleo e imagem"};
 
 /* ============ estado salvo no aparelho ============ */
@@ -363,13 +421,15 @@ $("m-trilha").onclick=()=>{const f=filaTrilha();sess=null;
 $("m-prova").onclick=()=>{const fila=[...shuffle(RULES.filter(r=>r.ava===1)).slice(0,2),
  ...shuffle(RULES.filter(r=>r.ava===2)).slice(0,2),...shuffle(RULES.filter(r=>r.ava===3)).slice(0,1)];
  iniciar("prova",shuffle(fila),"Modo prova")};
+$("m-teoria").onclick=()=>{const fila=shuffle(RULES.flatMap(r=>[{...r,nome:r.nome+" · teoria",gen:()=>teoriaQuestao(r)},{...r,nome:r.nome+" · teoria",gen:()=>teoriaQuestao(r)}]));
+ iniciar("teoria",fila,"Fixação da teoria")};
 $("m-erros").onclick=()=>{const rules=save.erros.map(id=>RULES.find(r=>r.id===id)).filter(Boolean);
  if(!rules.length){alert("Nenhum erro guardado ainda. Joga a trilha primeiro — o que errar cai aqui para revisar.");return}
  iniciar("erros",rules,"Revisão de erros")};
 $("m-tempo").onclick=e=>{timerOn=!timerOn;
  e.currentTarget.querySelector("b").textContent="⏱ Timer: "+(timerOn?"ligado":"desligado")};
 $("final-again").onclick=()=>{if(sess&&sess.tipo==="prova")$("m-prova").click();
- else if(sess&&sess.tipo==="erros")$("m-erros").click();else $("m-trilha").click()};
+ else if(sess&&sess.tipo==="erros")$("m-erros").click();else if(sess&&sess.tipo==="teoria")$("m-teoria").click();else $("m-trilha").click()};
 $("final-home").onclick=voltarMapa;
 
 /* ============ mapa e HUD ============ */
