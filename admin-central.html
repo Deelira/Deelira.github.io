@@ -42,6 +42,7 @@ section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-s
 .live{border:1px solid #ff6a2655;background:linear-gradient(160deg,#2a1a10,#161310 55%)}
 .livehead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-flex;gap:8px;align-items:center;background:#ff3b3022;border:1px solid #ff6b6b66;color:#ffb3ad;border-radius:999px;padding:7px 12px;font-weight:900;letter-spacing:.08em}
+.badge.neutro{background:#ffffff14;border-color:var(--line);color:var(--ink-soft)}
 .pulse{width:10px;height:10px;border-radius:50%;background:#ff4545;animation:p 1.2s infinite}@keyframes p{50%{box-shadow:0 0 0 8px #ff454500}0%{box-shadow:0 0 0 0 #ff454577}}
 select,input{background:#121110;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px;margin:18px 0;min-width:0}
@@ -384,11 +385,11 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div id="detalhe-live" hidden>
 <section class="card live" id="ao-vivo">
   <div class="livehead">
-    <div><span class="badge"><span class="pulse"></span> AO VIVO</span><h2 style="margin-top:12px">Live Fotos — Jobs Fotografias</h2><p class="note" id="live-status">Conectando ao evento…</p></div>
+    <div><span class="badge neutro" id="live-badge">EVENTO</span><h2 style="margin-top:12px">Live Fotos — Jobs Fotografias</h2><p class="note" id="live-status">Conectando ao evento…</p></div>
     <div class="row"><select id="evento" aria-label="Evento"></select></div>
   </div>
   <div class="kpis">
-    <div class="kpi"><b id="k-online">—</b><span>online agora</span></div>
+    <div class="kpi"><b id="k-online">—</b><span id="k-online-rotulo">online agora</span></div>
     <div class="kpi"><b id="k-pico">—</b><span>máximo simultâneo</span></div>
     <div class="kpi"><b id="k-acessos">—</b><span>acessos à página</span></div>
     <div class="kpi"><b id="k-downloads">—</b><span>downloads de fotos</span></div>
@@ -404,9 +405,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 </section>
 <section class="card comando" id="sala-controle">
   <div class="row">
-    <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px">Diagnóstico ao vivo</h2>
+    <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px" id="sala-titulo">Diagnóstico do evento</h2>
     <p class="note" id="comando-resumo">Conferindo a sincronização e o ritmo do evento selecionado…</p></div>
-    <span class="spacer"></span><span class="badge" id="comando-selo"><span class="pulse"></span> MONITORANDO</span>
+    <span class="spacer"></span><span class="badge neutro" id="comando-selo">EVENTO</span>
   </div>
   <div class="comando-grid">
     <div class="mini"><b id="c-latencia">—</b><span>latência da última leitura</span></div>
@@ -882,7 +883,7 @@ function sincronizarMenuDesktop(vista){
   if(titulo&&sub&&eyebrow){
     if(vistaDesktop==="sala"){
       eyebrow.textContent="Jobs Fotografia · Live Fotos";titulo.textContent="Sala de controle";
-      sub.textContent="Diagnóstico ao vivo do evento selecionado.";
+      sub.textContent="Diagnóstico do evento selecionado.";
     }else if(vistaDesktop==="notificacoes"){
       eyebrow.textContent="Central administrativa";titulo.textContent="Notificações";
       sub.textContent="Novidades dos sistemas e dos eventos.";
@@ -1058,19 +1059,98 @@ function sbRpc(nome,corpo){
   return fetch(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo),cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
+
+/* Evento ao vivo só no dia do evento (America/Fortaleza) E depois
+   que as primeiras fotos reais sobem nos links. Capa não conta e
+   1 foto isolada na galeria é tratada como teste do Jobs: o AO VIVO
+   começa com 2+ fotos reais na galeria e, uma vez iniciado no dia,
+   não volta para aguardando se uma foto for excluída (trava do dia
+   neste aparelho). Antes da data é agendado, depois é encerrado;
+   métricas históricas continuam, mas sem selo AO VIVO nem online
+   fora do ao vivo iniciado. Não muda banco nem prazo do link. */
+function dataHojeFortaleza(agora){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).format(agora||new Date())}
+  catch(e){var d=agora||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+}
+function estadoDataEvento(dataEvento,ativo,agora){
+  if(ativo===false)return "encerrado";
+  var data=String(dataEvento||"").slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data))return "sem-data";
+  var hoje=dataHojeFortaleza(agora);
+  return data===hoje?"hoje":(data>hoje?"agendado":"encerrado");
+}
+function rotuloEstadoEvento(estado){
+  return estado==="ao-vivo"?"ao vivo agora":estado==="aguardando"?"aguardando primeiras fotos":estado==="hoje"?"hoje, aguardando primeiras fotos":estado==="agendado"?"evento agendado":estado==="encerrado"?"evento encerrado":"data não informada";
+}
+/* Trava do dia: depois que o ao vivo começa, exclusão de foto não
+   faz o selo piscar de volta para aguardando naquela sessão/dia. */
+var liveIniciadoMemoria={};
+function chaveLiveIniciado(codigo,data){return "central-live-iniciado:"+codigo+":"+data}
+function liveJaIniciou(codigo,data){
+  var chave=chaveLiveIniciado(codigo,data);
+  if(liveIniciadoMemoria[chave])return true;
+  try{if(localStorage.getItem(chave)==="1"){liveIniciadoMemoria[chave]=true;return true}}catch(e){}
+  return false;
+}
+function marcarLiveIniciado(codigo,data){
+  var chave=chaveLiveIniciado(codigo,data);liveIniciadoMemoria[chave]=true;
+  try{localStorage.setItem(chave,"1")}catch(e){}
+}
+/* Fotos reais da galeria: capa escolhida (capaId) não conta como
+   primeira foto; capa por upload nem entra na galeria. Sem metadado
+   de teste no manifesto, 1 foto isolada é o teste do Jobs. */
+function contarFotosReais(fotos,manifesto){
+  var capaId=manifesto&&manifesto.capaId?String(manifesto.capaId):"";
+  return (Array.isArray(fotos)?fotos:[]).filter(function(f){
+    if(!f)return false;
+    if(capaId&&(String(f.id||"")===capaId||String(f.chave||"")===capaId))return false;
+    return true;
+  }).length;
+}
+function estadoLiveEvento(codigo,dataEvento,ativo,fotos,manifesto,agora){
+  var estado=estadoDataEvento(dataEvento,ativo,agora);
+  if(estado!=="hoje")return estado;
+  var data=String(dataEvento||"").slice(0,10);
+  if(contarFotosReais(fotos,manifesto)>=2){marcarLiveIniciado(codigo,data);return "ao-vivo"}
+  if(liveJaIniciou(codigo,data))return "ao-vivo";
+  return "aguardando";
+}
+function aplicarSeloLive(estado){
+  var aoVivo=estado==="ao-vivo";
+  var badge=$("live-badge"),selo=$("comando-selo"),titulo=$("sala-titulo"),rotulo=$("k-online-rotulo");
+  if(badge){badge.className="badge"+(aoVivo?"":" neutro");badge.innerHTML=aoVivo?'<span class="pulse"></span> AO VIVO':esc(rotuloEstadoEvento(estado).toUpperCase())}
+  if(selo){selo.className="badge"+(aoVivo?"":" neutro");selo.innerHTML=aoVivo?'<span class="pulse"></span> MONITORANDO':esc(rotuloEstadoEvento(estado).toUpperCase())}
+  if(titulo)titulo.textContent=aoVivo?"Diagnóstico ao vivo":"Diagnóstico do evento";
+  if(rotulo)rotulo.textContent=aoVivo?"online agora":estado==="aguardando"?"online após as primeiras fotos":"online só no dia do evento";
+}
 function carregarEventos(){
-  return sb("eventos_live?select=codigo,nome,ativo,dataEvento:manifesto->>dataEvento&order=ativo.desc,codigo.asc").then(function(evs){
-    evs=(Array.isArray(evs)?evs:[]).slice().sort(function(a,b){
-      if(!!a.ativo!==!!b.ativo)return a.ativo?-1:1;
+  return sb("eventos_live?select=codigo,nome,ativo,dataEvento:manifesto->>dataEvento,capaId:manifesto->>capaId&order=ativo.desc,codigo.asc").then(function(evs){
+    evs=Array.isArray(evs)?evs:[];
+    /* Só evento de hoje precisa da contagem de fotos reais para
+       saber se já está ao vivo ou aguardando; os demais decidem
+       pela data. Falha na leitura = aguardando (sem AO VIVO falso),
+       salvo trava do dia já iniciada neste aparelho. */
+    var deHoje=evs.filter(function(e){return estadoDataEvento(e.dataEvento,e.ativo)==="hoje"});
+    return Promise.all(deHoje.map(function(e){
+      return manifestoPublicoCentral(e.codigo).then(function(pub){
+        e.estadoLive=estadoLiveEvento(e.codigo,e.dataEvento,e.ativo,(pub&&pub.fotos)||[],{capaId:(pub&&pub.capaId)||e.capaId});
+      }).catch(function(){e.estadoLive=estadoLiveEvento(e.codigo,e.dataEvento,e.ativo,[],{capaId:e.capaId})});
+    })).then(function(){return evs});
+  }).then(function(evs){
+    var ordemEstado={"ao-vivo":0,aguardando:1,agendado:2,encerrado:3,"sem-data":4};
+    evs=evs.slice().sort(function(a,b){
+      var ea=a.estadoLive||estadoDataEvento(a.dataEvento,a.ativo),eb=b.estadoLive||estadoDataEvento(b.dataEvento,b.ativo);
+      if(ordemEstado[ea]!==ordemEstado[eb])return ordemEstado[ea]-ordemEstado[eb];
+      if(ea==="agendado")return String(a.dataEvento||"").localeCompare(String(b.dataEvento||""))||String(a.codigo).localeCompare(String(b.codigo));
       return String(b.dataEvento||"").localeCompare(String(a.dataEvento||""))||String(a.codigo).localeCompare(String(b.codigo));
     });
     eventosDisponiveis=evs;
     var sel=$("evento");
     sel.innerHTML=(evs||[]).map(function(e){
-      return '<option value="'+esc(e.codigo)+'">'+esc(e.nome||e.codigo)+(e.ativo?" · ativo":" · encerrado")+'</option>';
+      return '<option value="'+esc(e.codigo)+'">'+esc(e.nome||e.codigo)+" · "+esc(rotuloEstadoEvento(e.estadoLive||estadoDataEvento(e.dataEvento,e.ativo)))+'</option>';
     }).join("");
     var atual=(evs||[]).filter(function(e){return e.codigo===codigoAtual})[0];
-    var ativo=atual||(evs||[]).filter(function(e){return e.ativo&&e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
+    var ativo=atual||(evs||[]).filter(function(e){return e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
     if(ativo){sel.value=ativo.codigo;codigoAtual=ativo.codigo}
     atualizarLive();
     return eventosDisponiveis;
@@ -1126,15 +1206,23 @@ function atualizarLive(){
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
     var publico=res[4]&&res[4].status==="fulfilled"?res[4].value:null;
     if(!ev&&publico&&publico.codigo===codigo)
-      ev={codigo:codigo,nome:publico.nome,ativo:publico.ativo,manifesto:{fotos:publico.fotos||[],fotografos:publico.fotografos||[],dataEvento:publico.dataEvento,validade:publico.validade,tema:publico.tema,marcaDagua:publico.marcaDagua,edicao:publico.edicao}};
+      ev={codigo:codigo,nome:publico.nome,ativo:publico.ativo,manifesto:{fotos:publico.fotos||[],fotografos:publico.fotografos||[],dataEvento:publico.dataEvento,capaId:publico.capaId,validade:publico.validade,tema:publico.tema,marcaDagua:publico.marcaDagua,edicao:publico.edicao}};
     if(!ev){$("live-status").innerHTML='<span class="warn">Não consegui ler o evento agora — mantendo os últimos números e tentando de novo.</span>';atualizarStatusContextualCorujeta(true);return{ok:false,codigo:codigo,erro:"evento não encontrado no banco"}}
     var m=ev.manifesto||{},fotos=(m.fotos&&m.fotos.length)?m.fotos:((publico&&publico.fotos)||[]);
     var met=res[1].status==="fulfilled"?(res[1].value||[])[0]:null;
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
     var downloads=met?met.downloads:(m.downloads!=null?m.downloads:null);
     if(fotosBase===null)fotosBase=fotos.length;
-    var online=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
-    atualizarContadorAnimado("k-online",online,"live:"+codigo,true);
+    var estado=estadoLiveEvento(codigo,m.dataEvento||(publico&&publico.dataEvento),ev.ativo,fotos,{capaId:m.capaId||(publico&&publico.capaId)});
+    var aoVivo=estado==="ao-vivo";
+    var selEvento=$("evento");
+    if(selEvento){var optEvento=selEvento.querySelector('option[value="'+codigo+'"]');
+      if(optEvento)optEvento.textContent=(ev.nome||codigo)+" · "+rotuloEstadoEvento(estado)}
+    aplicarSeloLive(estado);
+    var onlineBruto=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
+    var online=aoVivo?onlineBruto:null;
+    if(aoVivo)atualizarContadorAnimado("k-online",online,"live:"+codigo+":ao-vivo",true);
+    else $("k-online").textContent="—";
     /* Máximo simultâneo (exclusivo do Live Fotos): pico de pessoas ao
        mesmo tempo no evento. Fonte principal é o servidor
        (live_metricas.pico_simultaneo, atualizado a cada heartbeat —
@@ -1148,12 +1236,12 @@ function atualizarLive(){
     var picosLocais={};
     try{picosLocais=JSON.parse(localStorage.getItem("central-pico-live")||"{}")}catch(e){}
     var picoLocal=typeof picosLocais[codigo]==="number"?picosLocais[codigo]:0;
-    var pico=Math.max(picoSrv||0,picoLocal,online||0);
+    var pico=Math.max(picoSrv||0,picoLocal,aoVivo?(onlineBruto||0):0);
     if(pico>picoLocal){
       picosLocais[codigo]=pico;
       try{localStorage.setItem("central-pico-live",JSON.stringify(picosLocais))}catch(e){}
     }
-    $("k-pico").textContent=(online==null&&picoSrv==null&&!picoLocal)?"—":fmt(pico);
+    $("k-pico").textContent=(onlineBruto==null&&picoSrv==null&&!picoLocal)?"—":fmt(pico);
     atualizarContadorAnimado("k-acessos",acessos,"live:"+codigo);
     atualizarContadorAnimado("k-downloads",downloads,"live:"+codigo);
     atualizarContadorAnimado("k-fotos",fotos.length,"live:"+codigo);
@@ -1164,18 +1252,20 @@ function atualizarLive(){
     $("k-ultima").textContent=quando?new Date(quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):(ultima?"agora":"—");
     /* Só mexe no DOM quando algo muda de verdade: recriar os textos e
        as fotos a cada atualização fazia piscar/sobrepor no celular. */
-    var statusSig=codigo+"|"+(ev.nome||"")+"|"+(ev.ativo?"1":"0");
+    var statusSig=codigo+"|"+(ev.nome||"")+"|"+estado;
     if(statusSig!==liveStatusAssinatura){
       liveStatusAssinatura=statusSig;
-      $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(ev.nome||codigo)+'</b> ('+esc(codigo)+') · '+(ev.ativo?"evento ativo":"evento encerrado")+' · atualizado às <span id="live-hora"></span>';
+      $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(ev.nome||codigo)+'</b> ('+esc(codigo)+') · '+rotuloEstadoEvento(estado)+' · atualizado às <span id="live-hora"></span>';
     }
     var horaEl=$("live-hora");if(horaEl)horaEl.textContent=new Date().toLocaleTimeString("pt-BR");
-    var notaSig=(acessos==null&&downloads==null)?"sem":(online==null?"sem-online":"ok");
+    var notaSig=estado+"|"+((acessos==null&&downloads==null)?"sem":(online==null?"sem-online":"ok"));
     if(notaSig!==metricaNotaAssinatura){
       metricaNotaAssinatura=notaSig;
       $("metrica-nota").innerHTML=(acessos==null&&downloads==null)
         ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
-        :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora). Máximo simultâneo: maior número de pessoas ao mesmo tempo neste evento.');
+        :(estado==="aguardando"?'Evento de hoje aguardando as primeiras fotos reais nos links — capa e foto de teste não contam. AO VIVO e online começam quando as primeiras fotos forem publicadas.'
+        :(!aoVivo?'Métricas históricas do evento '+rotuloEstadoEvento(estado)+'; online só aparece no dia do evento, depois das primeiras fotos. Acessos e downloads podem continuar subindo se o cliente baixar depois.'
+        :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora). Máximo simultâneo: maior número de pessoas ao mesmo tempo neste evento.')));
     }
     var ponto={t:Date.now(),acessos:acessos,downloads:downloads,fotos:fotos.length};
     historicoRitmo.push(ponto);
@@ -1378,16 +1468,19 @@ function fotografosDoEvento(){
 function calcularAlertas(){
   var alertas=[],ev=comando.evento,info=ultimaFotoInfo(),agora=Date.now();
   if(!ev)alertas.push({nivel:"aviso",texto:"Evento ainda não carregado nesta sessão."});
-  else if(!ev.ativo)alertas.push({nivel:"aviso",texto:"Evento encerrado: sincronização e presença não devem crescer."});
+  else if(comando.estadoData==="encerrado")alertas.push({nivel:"aviso",texto:"Evento encerrado: métricas são históricas; online só no dia do evento."});
+  else if(comando.estadoData==="aguardando")alertas.push({nivel:"aviso",texto:"Aguardando as primeiras fotos reais nos links: capa e foto de teste não contam; AO VIVO e online começam quando elas forem publicadas."});
+  else if(comando.estadoData==="agendado")alertas.push({nivel:"aviso",texto:"Evento agendado: ainda não está ao vivo; online só no dia do evento, depois das primeiras fotos."});
+  else if(comando.estadoData==="sem-data")alertas.push({nivel:"aviso",texto:"Evento sem data informada: não trato como ao vivo até cadastrar a data."});
   if(comando.ultimaLeitura&&agora-comando.ultimaLeitura>15000)
     alertas.push({nivel:"erro",texto:"Leitura das métricas atrasada há "+idadeTexto(agora-comando.ultimaLeitura)+". Confira conexão e Supabase."});
-  if(ev&&ev.ativo&&info.quando&&agora-info.quando>10*60000)
+  if(ev&&comando.estadoData==="ao-vivo"&&info.quando&&agora-info.quando>10*60000)
     alertas.push({nivel:"aviso",texto:"Nenhuma foto nova há "+idadeTexto(agora-info.quando)+". Se o fotógrafo está enviando, teste a sincronização e confira a pasta do Drive."});
-  if(ev&&ev.ativo&&!comando.fotos.length)
-    alertas.push({nivel:"aviso",texto:"Evento ativo ainda sem fotos publicadas."});
+  if(ev&&comando.estadoData==="aguardando"&&!comando.fotos.length)
+    alertas.push({nivel:"aviso",texto:"Evento de hoje ainda sem fotos publicadas nos links."});
   if(comando.comentariosPendentes>0)
     alertas.push({nivel:"aviso",texto:comando.comentariosPendentes+" comentário(s) aguardando aprovação no painel do Jobs."});
-  if(comando.online===0&&comando.acessos>0)
+  if(comando.estadoData==="ao-vivo"&&comando.online===0&&comando.acessos>0)
     alertas.push({nivel:"ok",texto:"Ninguém online neste instante, mas já houve acessos ao evento."});
   if(!alertas.length)alertas.push({nivel:"ok",texto:"Tudo respirando: leitura recente, sem alerta crítico agora."});
   return alertas;
@@ -1406,7 +1499,7 @@ function renderComando(){
   $("c-atualizado").textContent=comando.ultimaLeitura?horaCurta(comando.ultimaLeitura):"—";
   var ev=comando.evento;
   $("comando-resumo").textContent=ev
-    ?(ev.nome||ev.codigo)+" · "+(ev.ativo?"evento ativo":"evento encerrado")+" · "+fmt(comando.fotos.length)+" fotos · "+fmt(comando.online)+" online · pico "+fmt(comando.pico)
+    ?(ev.nome||ev.codigo)+" · "+rotuloEstadoEvento(comando.estadoData||estadoDataEvento((comando.manifesto||{}).dataEvento,ev.ativo))+" · "+fmt(comando.fotos.length)+" fotos · "+(comando.estadoData==="ao-vivo"?fmt(comando.online)+" online · ":"")+"pico "+fmt(comando.pico)
     :"Estou conferindo a sincronização e o ritmo do evento selecionado…";
   comando.alertas=calcularAlertas();
   $("alertas-lista").innerHTML=comando.alertas.map(function(a){
@@ -1440,7 +1533,7 @@ function alimentarComando(ev,manifesto,fotos,acessos,downloads,online,pico,laten
     historicoRitmo=historicoRitmo.slice(-1);
     comando.ultimaFotoDetectadaEm=null;antes=0;
   }
-  comando.evento=ev;comando.manifesto=manifesto||{};comando.fotos=fotos||[];
+  comando.evento=ev;comando.manifesto=manifesto||{};comando.fotos=fotos||[];comando.estadoData=estadoLiveEvento(ev.codigo,(manifesto||{}).dataEvento,ev.ativo,comando.fotos,manifesto);aplicarSeloLive(comando.estadoData);
   comando.acessos=acessos;comando.downloads=downloads;comando.online=online;comando.pico=pico;
   comando.latencia=latencia;comando.ultimaLeitura=Date.now();
   if(antes&&comando.fotos.length>antes){comando.ultimaFotoDetectadaEm=Date.now();registrar("foto",(comando.fotos.length-antes)+" foto(s) nova(s) entraram. Total: "+fmt(comando.fotos.length)+".");}
@@ -1590,9 +1683,9 @@ function resumoEventoCorujeta(){
   var ev=comando.evento,info=ultimaFotoInfo();
   if(!ev)return "Ainda estou carregando o evento selecionado. Me pergunta de novo em alguns segundos.";
   var alertas=calcularAlertas().filter(function(a){return a.nivel!=="ok"});
-  var partes=[(ev.nome||ev.codigo)+" · "+(ev.ativo?"ativo":"encerrado"),
+  var partes=[(ev.nome||ev.codigo)+" · "+rotuloEstadoEvento(comando.estadoData||estadoDataEvento((comando.manifesto||{}).dataEvento,ev.ativo)),
     fmt(comando.fotos.length)+" fotos",
-    fmt(comando.online)+" online (pico "+fmt(comando.pico)+")",
+    (comando.estadoData==="ao-vivo"?fmt(comando.online)+" online (pico "+fmt(comando.pico)+")":"pico "+fmt(comando.pico)),
     fmt(comando.acessos)+" acessos · "+fmt(comando.downloads)+" downloads"];
   if(info.quando)partes.push("última foto há "+idadeTexto(Date.now()-info.quando));
   var txt=partes.join(" · ")+".";
@@ -2301,6 +2394,7 @@ function respostaLocalCorujeta(pergunta){
     return fmt(comando.fotos.length)+" fotos publicadas";
   });
   add("online",/\bonline\b/,function(){
+    if(comando.estadoData!=="ao-vivo")return comando.estadoData==="aguardando"?"ainda não está ao vivo: aguardando as primeiras fotos reais nos links (capa e teste não contam); online aparece quando elas forem publicadas":"online só aparece no dia do evento, depois das primeiras fotos; este está "+rotuloEstadoEvento(comando.estadoData||"sem-data")+", com pico histórico de "+fmt(comando.pico)+" ao mesmo tempo";
     return fmt(comando.online)+" pessoas online agora, com pico de "+fmt(comando.pico)+" ao mesmo tempo";
   });
   add("pico",/\bpico\b|\bmaximo simultaneo\b/,function(){
@@ -2326,7 +2420,7 @@ function respostaLocalCorujeta(pergunta){
       (comando.latencia==null?"":", com latência de "+fmt(comando.latencia)+"ms");
   });
   add("evento",/\b(qual evento|nome do evento|evento selecionado)\b/,function(){
-    return ev?"evento selecionado é "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+(ev.ativo?"ativo":"encerrado")
+    return ev?"evento selecionado é "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+rotuloEstadoEvento(comando.estadoData||estadoDataEvento((comando.manifesto||{}).dataEvento,ev.ativo))
              :"ainda estou carregando o evento selecionado";
   });
 
@@ -2347,7 +2441,7 @@ function respostaLocalCorujeta(pergunta){
     var corpo=intencoes.map(function(i){return i.parte()}).join("; ")+".";
     var nomeEvento=ev.nome||ev.codigo;
     if(paraSeguidores)
-      return "Fala, seguidores do chefe! Atualização ao vivo do "+nomeEvento+": "+corpo;
+      return "Fala, seguidores do chefe! Atualização "+(comando.estadoData==="ao-vivo"?"ao vivo ":"")+"do "+nomeEvento+": "+corpo;
     return "No evento "+nomeEvento+": "+corpo;
   }
   if(/\b(tudo certo|ta certo|esta certo|como (ta|esta)|status|resumo|situacao|funcionando|de olho|confere ai|conferindo)\b/.test(t)){
@@ -2355,7 +2449,7 @@ function respostaLocalCorujeta(pergunta){
     return paraSeguidores?"Fala, seguidores do chefe! "+resumo:resumo;
   }
   if(/\bevento\b/.test(t)&&ev)
-    return "Evento selecionado: "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+(ev.ativo?"ativo":"encerrado")+".";
+    return "Evento selecionado: "+(ev.nome||ev.codigo)+" ("+ev.codigo+"), "+rotuloEstadoEvento(comando.estadoData||estadoDataEvento((comando.manifesto||{}).dataEvento,ev.ativo))+".";
   return null;
 }
 function fetchComTimeout(url,opcoes,ms){
