@@ -287,6 +287,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 @media(min-width:1600px){
   .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+.diagnostico-modal{position:fixed;inset:0;z-index:80;overflow:auto;background:rgba(0,0,0,.72);padding:18px}.diagnostico-modal .comando{max-width:1100px;margin:24px auto}.diagnostico-fechar{float:right}
 </style>
 </head>
 <body>
@@ -400,10 +401,10 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   </div>
   <canvas id="grafico" width="1100" height="480"></canvas>
   <p class="note">Atualiza sozinho a cada poucos segundos. <span id="metrica-nota"></span></p>
-  <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a></div>
+  <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a><button class="btn gold" id="abrir-diagnostico" type="button">Diagnóstico</button></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
-<section class="card comando" id="sala-controle">
+<div class="diagnostico-modal" id="diagnostico-modal" hidden><section class="card comando" id="sala-controle" role="dialog" aria-modal="true" aria-labelledby="sala-titulo"><button class="btn diagnostico-fechar" id="fechar-diagnostico" type="button" aria-label="Fechar diagnóstico">Fechar ×</button>
   <div class="row">
     <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px" id="sala-titulo">Diagnóstico do evento</h2>
     <p class="note" id="comando-resumo">Conferindo a sincronização e o ritmo do evento selecionado…</p></div>
@@ -437,7 +438,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   </div>
   <p class="note" id="cmd-feedback" role="status" style="margin-top:12px"></p>
   <div class="qr-box" id="qr-box"><div id="qr-code"></div><p class="note" id="qr-link"></p></div>
-</section>
+</section></div>
   </div>
 </div>
 <footer><b>Central administrativa — Alisson Lira</b>Todos os sistemas num só lugar.</footer>
@@ -613,7 +614,7 @@ var entrou=false;
 function entrar(){
   if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();montarMenuDesktop();ajustarKpis();conferirStatus();carregarEventos();verificarNotificacoes();setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();aplicarHashDesktop();
+  montarLista();montarMenuDesktop();ajustarKpis();conferirStatus();carregarEventos();if(window.requestIdleCallback)requestIdleCallback(verificarNotificacoes,{timeout:3000});else setTimeout(verificarNotificacoes,800);setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();aplicarHashDesktop();
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
 /* Modos da tela de login: entrar e recuperar (regra de todos os
@@ -913,9 +914,7 @@ function voltarTodosDesktop(){
 function abrirSalaDesktop(){
   var i=indiceSistemaCorujeta("jobs");
   if(i>=0&&(detalheAtual!==i||$("detalhe").hidden))abrirDetalhe(i);
-  sincronizarMenuDesktop("sala");
-  var sala=$("sala-controle");
-  if(sala)setTimeout(function(){sala.scrollIntoView({behavior:"smooth",block:"start"})},60);
+  sincronizarMenuDesktop("sala");abrirDiagnostico();
 }
 function abrirNotificacoesDesktop(){
   if($("notificacoes").hidden)$("sino").click();
@@ -956,7 +955,7 @@ function abrirDetalhe(i){
   aplicarStatus(i);ajustarKpis();sincronizarMenuDesktop("sistema");
   window.scrollTo(0,0);
   carregarMetricas(s);
-  if(s.jobs)atualizarLive();
+  if(s.jobs){if(codigoAtual)pintarCacheLive(codigoAtual);atualizarLive()}
 }
 $("voltar").addEventListener("click",function(){voltarTodosDesktop()});
 $("det-copiar").addEventListener("click",function(){
@@ -1010,6 +1009,10 @@ function marcar(i){
   ping(TODOS[i].url).then(function(ok){statusAtual[i]=ok?"on":"off";aplicarStatus(i)});
 }
 $("atualizar").addEventListener("click",function(){conferirStatus();atualizarLive()});
+$("abrir-diagnostico").addEventListener("click",abrirDiagnostico);
+$("fechar-diagnostico").addEventListener("click",fecharDiagnostico);
+$("diagnostico-modal").addEventListener("click",function(e){if(e.target===this)fecharDiagnostico()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&diagnosticoAberto)fecharDiagnostico()});
 /* ---------- Contadores por sistema (metricas_sistemas) ---------- */
 var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"]];
 function carregarMetricas(s,preservar){
@@ -1123,6 +1126,25 @@ function aplicarSeloLive(estado){
   if(titulo)titulo.textContent=aoVivo?"Diagnóstico ao vivo":"Diagnóstico do evento";
   if(rotulo)rotulo.textContent=aoVivo?"online agora":estado==="aguardando"?"online após as primeiras fotos":"online só no dia do evento";
 }
+var diagnosticoAberto=false,manifestoCache={},manifestoUltimaLeitura={},liveEssencialCache={};
+try{liveEssencialCache=JSON.parse(localStorage.getItem("central-live-essencial")||"{}")}catch(e){}
+function pintarCacheLive(codigo){
+  var c=liveEssencialCache[codigo];if(!c)return false;
+  aplicarSeloLive(c.estado||"sem-data");
+  $("k-online").textContent=c.estado==="ao-vivo"&&c.online!=null?fmt(c.online):"—";
+  $("k-pico").textContent=c.pico==null?"—":fmt(c.pico);
+  $("k-acessos").textContent=c.acessos==null?"—":fmt(c.acessos);
+  $("k-downloads").textContent=c.downloads==null?"—":fmt(c.downloads);
+  $("k-fotos").textContent=c.fotos==null?"—":fmt(c.fotos);
+  $("k-taxa").textContent=c.acessos&&c.downloads!=null?Math.round(c.downloads/c.acessos*100)+"%":"—";
+  $("live-status").innerHTML='<span class="ok">●</span> <b>'+esc(c.nome||codigo)+'</b> ('+esc(codigo)+') · '+rotuloEstadoEvento(c.estado||"sem-data")+' · atualizando…';
+  return true;
+}
+function abrirDiagnostico(){
+  diagnosticoAberto=true;$("diagnostico-modal").hidden=false;
+  atualizarLive(true);
+}
+function fecharDiagnostico(){diagnosticoAberto=false;$("diagnostico-modal").hidden=true}
 function carregarEventos(){
   return sb("eventos_live?select=codigo,nome,ativo,dataEvento:manifesto->>dataEvento,capaId:manifesto->>capaId&order=ativo.desc,codigo.asc").then(function(evs){
     evs=Array.isArray(evs)?evs:[];
@@ -1130,12 +1152,13 @@ function carregarEventos(){
        saber se já está ao vivo ou aguardando; os demais decidem
        pela data. Falha na leitura = aguardando (sem AO VIVO falso),
        salvo trava do dia já iniciada neste aparelho. */
-    var deHoje=evs.filter(function(e){return estadoDataEvento(e.dataEvento,e.ativo)==="hoje"});
-    return Promise.all(deHoje.map(function(e){
-      return manifestoPublicoCentral(e.codigo).then(function(pub){
-        e.estadoLive=estadoLiveEvento(e.codigo,e.dataEvento,e.ativo,(pub&&pub.fotos)||[],{capaId:(pub&&pub.capaId)||e.capaId});
-      }).catch(function(){e.estadoLive=estadoLiveEvento(e.codigo,e.dataEvento,e.ativo,[],{capaId:e.capaId})});
-    })).then(function(){return evs});
+    evs.forEach(function(e){
+      var cache=liveEssencialCache[e.codigo];
+      e.estadoLive=estadoDataEvento(e.dataEvento,e.ativo)==="hoje"
+        ?(liveJaIniciou(e.codigo,String(e.dataEvento).slice(0,10))||(cache&&cache.estado==="ao-vivo")?"ao-vivo":"aguardando")
+        :estadoDataEvento(e.dataEvento,e.ativo);
+    });
+    return evs;
   }).then(function(evs){
     var ordemEstado={"ao-vivo":0,aguardando:1,agendado:2,encerrado:3,"sem-data":4};
     evs=evs.slice().sort(function(a,b){
@@ -1151,7 +1174,7 @@ function carregarEventos(){
     }).join("");
     var atual=(evs||[]).filter(function(e){return e.codigo===codigoAtual})[0];
     var ativo=atual||(evs||[]).filter(function(e){return e.codigo!=="EXEMPLO2026"})[0]||(evs||[])[0];
-    if(ativo){sel.value=ativo.codigo;codigoAtual=ativo.codigo}
+    if(ativo){sel.value=ativo.codigo;codigoAtual=ativo.codigo;pintarCacheLive(codigoAtual)}
     atualizarLive();
     return eventosDisponiveis;
   }).catch(function(){$("live-status").innerHTML='<span class="warn">Não consegui ler os eventos agora.</span>';return eventosDisponiveis});
@@ -1189,18 +1212,27 @@ function renderThumbs(fotos,publico){
     if(!usados[img.getAttribute("data-src")])img.remove();
   });
 }
-function atualizarLive(){
+function atualizarLive(forcarManifesto){
   if(!codigoAtual)return Promise.resolve({ok:false,codigo:"",erro:"nenhum evento selecionado"});
   var codigo=codigoAtual;
   var leituraInicio=performance.now();
   $("abrir-evento").href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(codigo);
   if($("cmd-abrir-evento"))$("cmd-abrir-evento").href=$("abrir-evento").href;
+  var precisaManifesto=!!forcarManifesto||diagnosticoAberto||!manifestoCache[codigo]||Date.now()-(manifestoUltimaLeitura[codigo]||0)>30000;
+  if(precisaManifesto&&!diagnosticoAberto&&!forcarManifesto){
+    manifestoUltimaLeitura[codigo]=Date.now();
+    manifestoPublicoCentral(codigo).then(function(pub){
+      manifestoCache[codigo]=pub;
+      if(codigo===codigoAtual)atualizarLive();
+    }).catch(function(){});
+    precisaManifesto=false;
+  }
   return Promise.allSettled([
-    sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
-    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
+    sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,dataEvento:manifesto->>dataEvento,capaId:manifesto->>capaId"),
+    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads,pico_simultaneo,pico_em"),
     sbRpc("contar_online_live",{p_codigo:codigo}),
-    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=pico_simultaneo,pico_em"),
-    manifestoPublicoCentral(codigo)
+    Promise.resolve(null),
+    precisaManifesto?manifestoPublicoCentral(codigo):Promise.resolve(manifestoCache[codigo]||null)
   ]).then(function(res){
     if(codigo!==codigoAtual)return{ok:false,codigo:codigo,obsoleto:true,erro:"leitura de outro evento descartada"};
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
@@ -1208,11 +1240,14 @@ function atualizarLive(){
     if(!ev&&publico&&publico.codigo===codigo)
       ev={codigo:codigo,nome:publico.nome,ativo:publico.ativo,manifesto:{fotos:publico.fotos||[],fotografos:publico.fotografos||[],dataEvento:publico.dataEvento,capaId:publico.capaId,validade:publico.validade,tema:publico.tema,marcaDagua:publico.marcaDagua,edicao:publico.edicao}};
     if(!ev){$("live-status").innerHTML='<span class="warn">Não consegui ler o evento agora — mantendo os últimos números e tentando de novo.</span>';atualizarStatusContextualCorujeta(true);return{ok:false,codigo:codigo,erro:"evento não encontrado no banco"}}
-    var m=ev.manifesto||{},fotos=(m.fotos&&m.fotos.length)?m.fotos:((publico&&publico.fotos)||[]);
+    if(publico) {manifestoCache[codigo]=publico;manifestoUltimaLeitura[codigo]=Date.now()}
+    var m=publico||{dataEvento:ev.dataEvento,capaId:ev.capaId,fotos:(manifestoCache[codigo]||{}).fotos||[]};
+    var fotos=m.fotos||[];
+    var fotosTotal=fotos.length||((liveEssencialCache[codigo]||{}).fotos||0);
     var met=res[1].status==="fulfilled"?(res[1].value||[])[0]:null;
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
     var downloads=met?met.downloads:(m.downloads!=null?m.downloads:null);
-    if(fotosBase===null)fotosBase=fotos.length;
+    if(fotosBase===null)fotosBase=fotosTotal;
     var estado=estadoLiveEvento(codigo,m.dataEvento||(publico&&publico.dataEvento),ev.ativo,fotos,{capaId:m.capaId||(publico&&publico.capaId)});
     var aoVivo=estado==="ao-vivo";
     var selEvento=$("evento");
@@ -1229,8 +1264,9 @@ function atualizarLive(){
        ver pico-simultaneo-live-fotos.sql). Enquanto o SQL não rodar,
        guarda o maior online já visto neste aparelho, por evento. */
     var picoSrv=null;
-    if(res[3]&&res[3].status==="fulfilled"){
-      var linhaPico=(res[3].value||[])[0];
+    if(met&&typeof met.pico_simultaneo==="number")picoSrv=met.pico_simultaneo;
+    if(false){
+      var linhaPico=null;
       if(linhaPico&&typeof linhaPico.pico_simultaneo==="number")picoSrv=linhaPico.pico_simultaneo;
     }
     var picosLocais={};
@@ -1244,8 +1280,8 @@ function atualizarLive(){
     $("k-pico").textContent=(onlineBruto==null&&picoSrv==null&&!picoLocal)?"—":fmt(pico);
     atualizarContadorAnimado("k-acessos",acessos,"live:"+codigo);
     atualizarContadorAnimado("k-downloads",downloads,"live:"+codigo);
-    atualizarContadorAnimado("k-fotos",fotos.length,"live:"+codigo);
-    $("k-novas").textContent=fmt(Math.max(0,fotos.length-fotosBase));
+    atualizarContadorAnimado("k-fotos",fotosTotal,"live:"+codigo);
+    $("k-novas").textContent=fmt(Math.max(0,fotosTotal-fotosBase));
     atualizarPorcentagemDiscreta("k-taxa",(acessos&&downloads!=null)?Math.round(downloads/acessos*100):null,"live:"+codigo);
     var ultima=fotos.length?fotos[fotos.length-1]:null;
     var quando=ultima&&(ultima.criadaEm||ultima.criada_em||ultima.createdTime);
@@ -1267,7 +1303,7 @@ function atualizarLive(){
         :(!aoVivo?'Métricas históricas do evento '+rotuloEstadoEvento(estado)+'; online só aparece no dia do evento, depois das primeiras fotos. Acessos e downloads podem continuar subindo se o cliente baixar depois.'
         :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora). Máximo simultâneo: maior número de pessoas ao mesmo tempo neste evento.')));
     }
-    var ponto={t:Date.now(),acessos:acessos,downloads:downloads,fotos:fotos.length};
+    var ponto={t:Date.now(),acessos:acessos,downloads:downloads,fotos:fotosTotal};
     historicoRitmo.push(ponto);
     while(historicoRitmo.length&&ponto.t-historicoRitmo[0].t>65000)historicoRitmo.shift();
     if(historicoRitmo.length>80)historicoRitmo.splice(0,historicoRitmo.length-80);
@@ -1277,8 +1313,16 @@ function atualizarLive(){
       if(historico.length>60)historico.shift();
       desenharGrafico();
     }
-    renderThumbs(fotos,res[4]&&res[4].status==="fulfilled"?res[4].value:null);
-    alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
+    liveEssencialCache[codigo]={nome:ev.nome||codigo,estado:estado,online:online,pico:pico,acessos:acessos,downloads:downloads,fotos:fotosTotal,em:Date.now()};
+    try{localStorage.setItem("central-live-essencial",JSON.stringify(liveEssencialCache))}catch(e){}
+    if(diagnosticoAberto){
+      renderThumbs(fotos,publico);
+      alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
+    }else{
+      comando.evento=ev;comando.manifesto=m;comando.fotos=fotos;comando.estadoData=estado;
+      comando.acessos=acessos;comando.downloads=downloads;comando.online=online;comando.pico=pico;
+      comando.latencia=Math.round(performance.now()-leituraInicio);comando.ultimaLeitura=Date.now();
+    }
     return{ok:true,codigo:codigo,evento:ev};
   }).catch(function(e){
     registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
@@ -2154,7 +2198,7 @@ async function executarUmaAcaoCorujeta(acao){
     garantirJobsCorujeta();
     await atualizarLive();
     atualizarStatusContextualCorujeta(false);
-    rolarParaCorujeta($("sala-controle"));
+    abrirDiagnostico();
     return"abri a Sala de controle do Jobs";
   }
   if(acao.tipo==="selecionarEvento"){
@@ -2705,7 +2749,7 @@ function ligarComando(){
     e.preventDefault();enviarMensagemCorujeta();
   });
   ligarMicrofone();
-  setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs)renderComando()},1000);
+  setInterval(function(){if(diagnosticoAberto)renderComando()},1000);
 }
 var gravador=null,pedacosAudio=[],reconhecimentoAtual=null,audioCancelado=false,audioGravando=false,audioPararSolicitado=false;
 var audioPermissaoBloqueada=false,audioUltimoErroPermissao="",audioFocoAnterior=null;
@@ -3261,7 +3305,7 @@ function verificarNotificacoes(){
 }
 renderNotif();
 
-setInterval(atualizarLive,2500);
+setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},2500);
 /* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
    para visita/download novo aparecer com +1 sem pesar no banco. */
 setInterval(function(){
