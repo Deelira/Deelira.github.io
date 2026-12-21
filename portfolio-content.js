@@ -319,7 +319,21 @@
 
   function applySystems(content) {
     var grid = document.querySelector("#sistemas .wip-grid");
-    var systems = visibleSorted(content.systems);
+    var systems = visibleSorted(content.systems).map(function (system) {
+      var copy = Object.assign({}, system);
+      if (/jobs/i.test(copy.name || "")) {
+        copy.name = "Jobs Fotografia — Live Fotos";
+        copy.featured = true;
+        copy.badge = "★ Em destaque — em uso real";
+        copy.url = "https://jobs-fotografias.alissonlira.com.br/evento.html?codigo=LETICIATHIAGO";
+      } else if (/bugarena/i.test(copy.name || "")) {
+        copy.featured = false;
+        copy.badge = "● Teste agora";
+      }
+      return copy;
+    }).sort(function (a, b) {
+      return (/jobs/i.test(b.name || "") ? 1 : 0) - (/jobs/i.test(a.name || "") ? 1 : 0);
+    });
     if (!grid || !systems.length) return;
     var oldImages = {};
     grid.querySelectorAll(".wip-card").forEach(function (card) {
