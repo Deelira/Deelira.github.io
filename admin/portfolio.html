@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f3ee">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Portfólio — Painel administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./portfolio-admin.css">
+</head>
+<body>
+  <section id="login" class="login-shell">
+    <form id="login-form" class="login-card">
+      <span class="eyebrow">Painel administrativo</span>
+      <h1>Alisson Lira<span>.</span></h1>
+      <p>Edite o portfólio sem codar. Nova identidade visual entra pelo PDF.</p>
+      <label>E-mail
+        <input id="login-email" type="email" autocomplete="username" value="alisson@lira.com.br" required>
+      </label>
+      <label><span id="login-password-label">Senha</span>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <label id="login-confirm-wrap" hidden>Confirmar senha nova
+        <input id="login-confirm" type="password" autocomplete="new-password">
+      </label>
+      <p id="login-help" class="note" hidden>Confirma teu e-mail de login e digita a senha nova. Se o e-mail estiver correto, a troca é feita aqui no painel.</p>
+      <p id="login-error" class="message error" role="alert" hidden></p>
+      <button id="login-submit" class="btn primary full" type="submit">Entrar no painel</button>
+      <button id="login-forgot" class="btn full" type="button">Esqueci minha senha</button>
+      <a class="back-link" href="/admin">← Voltar para a central</a>
+    </form>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" aria-label="Menu do painel do portfólio">
+      <div class="brand-block">
+        <span class="eyebrow">Painel do portfólio</span>
+        <strong>Alisson Lira<span>.</span></strong>
+        <p>Conteúdo, preços e identidades num lugar só.</p>
+      </div>
+      <nav id="main-nav" class="main-nav" aria-label="Áreas de edição"></nav>
+      <div class="sidebar-footer">
+        <a class="nav-link" href="https://alissonlira.com.br" target="_blank" rel="noopener">Abrir portfólio ↗</a>
+        <a class="nav-link" href="/admin">Central administrativa</a>
+        <button id="logout" class="nav-link" type="button">Sair</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow" id="view-eyebrow">Portfólio</span>
+          <h1 id="view-title">Visão geral</h1>
+          <p id="view-subtitle">Edite, salve o rascunho e publique quando estiver pronto.</p>
+        </div>
+        <div class="top-actions">
+          <span id="save-state" class="save-state" role="status">Carregando…</span>
+          <button id="save-draft" class="btn" type="button">Salvar rascunho</button>
+          <button id="publish-content" class="btn primary" type="button">Publicar conteúdo</button>
+        </div>
+      </header>
+
+      <nav class="main-nav mobile-nav" id="mobile-nav" aria-label="Seções do painel"></nav>
+      <div id="global-message" class="message" role="status" hidden></div>
+      <section id="view-root" class="view-root" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <dialog id="identity-preview" class="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-head">
+      <div>
+        <span class="eyebrow">Prévia da identidade</span>
+        <h2 id="preview-title">Identidade visual</h2>
+      </div>
+      <button id="preview-close" class="btn" type="button">✕ Fechar</button>
+    </div>
+    <div id="preview-body"></div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="./portfolio-admin.js"></script>
+</body>
+</html>
