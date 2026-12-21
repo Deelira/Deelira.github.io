@@ -1036,7 +1036,11 @@ function sb(caminho){
      id/URL do Drive): usa a sessao do painel. Metricas publicas
      continuam funcionando com o token autenticado. */
   return tokenPainel().then(function(token){
-    return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+(token||SB_KEY)},cache:"no-store"});
+    var buscar=function(t){return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+t},cache:"no-store"})};
+    return buscar(token||SB_KEY).then(function(r){
+      if(token&&(r.status===401||r.status===403))return buscar(SB_KEY);
+      return r;
+    });
   }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
 function manifestoPublicoCentral(codigo){
@@ -1110,7 +1114,7 @@ function atualizarLive(){
   ]).then(function(res){
     if(codigo!==codigoAtual)return{ok:false,codigo:codigo,obsoleto:true,erro:"leitura de outro evento descartada"};
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
-    if(!ev){$("live-status").innerHTML='<span class="warn">Evento não encontrado no banco.</span>';atualizarStatusContextualCorujeta(true);return{ok:false,codigo:codigo,erro:"evento não encontrado no banco"}}
+    if(!ev){$("live-status").innerHTML='<span class="warn">Não consegui ler o evento agora — mantendo os últimos números e tentando de novo.</span>';atualizarStatusContextualCorujeta(true);return{ok:false,codigo:codigo,erro:"evento não encontrado no banco"}}
     var m=ev.manifesto||{},fotos=m.fotos||[];
     var met=res[1].status==="fulfilled"?(res[1].value||[])[0]:null;
     var acessos=met?met.acessos:(m.acessos!=null?m.acessos:null);
