@@ -45,9 +45,21 @@ section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-s
 .pulse{width:10px;height:10px;border-radius:50%;background:#ff4545;animation:p 1.2s infinite}@keyframes p{50%{box-shadow:0 0 0 8px #ff454500}0%{box-shadow:0 0 0 0 #ff454577}}
 select,input{background:#121110;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px;margin:18px 0;min-width:0}
-.kpi{background:#121110cc;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;overflow:hidden;container-type:inline-size}
+.kpi{position:relative;background:#121110cc;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;overflow:hidden;container-type:inline-size}
 .kpi b{font-size:clamp(22px,36cqi,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05;display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden}
 .kpi span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);overflow-wrap:break-word}
+/* +1 flutuante quando um contador sobe de verdade entre leituras:
+   nasce perto do número, sobe e some sem deslocar o cartão. */
+.kpi .kpi-delta{position:absolute;margin:0;top:12px;right:10px;z-index:2;pointer-events:none;padding:3px 8px;border:1px solid currentColor;border-radius:999px;background:#121110e6;color:var(--delta-cor,var(--gold));font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:800;line-height:1.2;letter-spacing:.02em;box-shadow:0 8px 22px #0008;opacity:0;animation:kpiDeltaSobe 1.6s cubic-bezier(.2,.8,.25,1) forwards}
+.kpi .kpi-delta.delta-negativo{color:#ffb3ad;border-color:#ff6b6b88}
+.kpi b.contador-pulso{transform-origin:left center;animation:kpiNumeroPulso .55s cubic-bezier(.2,.8,.25,1)}
+@keyframes kpiDeltaSobe{0%{opacity:0;transform:translateY(9px) scale(.82)}18%{opacity:1;transform:translateY(0) scale(1)}68%{opacity:1;transform:translateY(-10px) scale(1)}100%{opacity:0;transform:translateY(-18px) scale(.96)}}
+@keyframes kpiNumeroPulso{0%{transform:scale(1)}35%{transform:scale(1.055)}100%{transform:scale(1)}}
+/* Porcentagem muda de forma discreta: o número desliza do valor
+   antigo ao novo com um respiro leve, sem selo nem deslocamento. */
+.kpi b.porcentagem-mudou{transform-origin:left center;animation:porcentagemRespiro .5s cubic-bezier(.2,.8,.25,1)}
+@keyframes porcentagemRespiro{0%{opacity:.55;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.kpi-delta{animation:none;opacity:1}.kpi b.contador-pulso,.kpi b.porcentagem-mudou{animation:none}}
 /* AO VIVO: os 8 KPIs sempre proporcionais à tela, sem um sozinho
    embaixo — desktop largo 8 lado a lado, médio 4+4 da mesma largura,
    celular 4+4 e telas estreitas 3+3+2. */
@@ -505,7 +517,7 @@ var SISTEMAS=[
  {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com",contadores:["visita","login"]},
  {id:"luciano",desativado:true,nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
- {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas.",url:"https://alissonlira.com.br",contadores:["visita"]}
+ {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas. Edite conteúdo, preços e identidades pelo PDF.",url:"https://alissonlira.com.br",admin:"/admin/portfolio.html",contadores:["visita"]}
 ];
 var CLIENTES=[
  ["Graziela Nogueira","graziela","https://graziela-nogueira.alissonlira.com.br",["visita","login"],true],
@@ -522,6 +534,79 @@ var CLIENTES=[
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(n){return n==null||isNaN(n)?"—":Number(n).toLocaleString("pt-BR")}
+/* Contadores vivos: guarda a última leitura por contexto (evento ou
+   sistema) e só anima quando o número sobe entre duas leituras.
+   Primeira carga, troca de contexto, queda/reset e valor igual não
+   animam. Reaproveita as atualizações existentes, sem timer novo
+   para o AO VIVO. */
+var contadoresAnteriores={};
+var animacoesPorcentagem={};
+function esquecerContadores(prefixo){
+  document.querySelectorAll(".kpi-delta").forEach(function(selo){selo.remove()});
+  document.querySelectorAll(".contador-pulso,.porcentagem-mudou").forEach(function(el){el.classList.remove("contador-pulso","porcentagem-mudou")});
+  Object.keys(animacoesPorcentagem).forEach(function(chave){
+    if(chave.indexOf(prefixo)===0){cancelAnimationFrame(animacoesPorcentagem[chave]);delete animacoesPorcentagem[chave]}
+  });
+  Object.keys(contadoresAnteriores).forEach(function(chave){
+    if(chave.indexOf(prefixo)===0)delete contadoresAnteriores[chave];
+  });
+}
+function mostrarDeltaContador(el,delta){
+  var cartao=el.closest?el.closest(".kpi"):null;
+  if(!cartao||!delta)return;
+  var antigo=cartao.querySelector(".kpi-delta");
+  if(antigo)antigo.remove();
+  var selo=document.createElement("span");
+  selo.className="kpi-delta"+(delta<0?" delta-negativo":"");
+  selo.setAttribute("aria-hidden","true");
+  selo.textContent=(delta>0?"+":"−")+fmt(Math.abs(delta));
+  try{selo.style.setProperty("--delta-cor",getComputedStyle(el).color)}catch(e){}
+  cartao.appendChild(selo);
+  el.classList.remove("contador-pulso");
+  void el.offsetWidth;
+  el.classList.add("contador-pulso");
+  setTimeout(function(){
+    if(selo.parentNode)selo.remove();
+    el.classList.remove("contador-pulso");
+  },1700);
+}
+function atualizarContadorAnimado(id,valor,contexto,ambosSinais){
+  var el=$(id);if(!el)return;
+  var numero=valor==null||isNaN(valor)?null:Number(valor);
+  var chave=contexto+"|"+id;
+  var anterior=Object.prototype.hasOwnProperty.call(contadoresAnteriores,chave)?contadoresAnteriores[chave]:null;
+  el.textContent=fmt(numero);
+  if(numero==null){delete contadoresAnteriores[chave];return}
+  if(anterior!=null&&numero!==anterior&&(ambosSinais||numero>anterior))mostrarDeltaContador(el,numero-anterior);
+  contadoresAnteriores[chave]=numero;
+}
+/* Porcentagem viva: transição curta e discreta do valor antigo ao
+   novo, só entre leituras reais do mesmo contexto. Primeira carga,
+   troca de evento/sistema e valor igual entram direto, sem animar. */
+function atualizarPorcentagemDiscreta(id,valor,contexto){
+  var el=$(id);if(!el)return;
+  var numero=valor==null||isNaN(valor)?null:Number(valor);
+  var chave=contexto+"|"+id;
+  var anterior=Object.prototype.hasOwnProperty.call(contadoresAnteriores,chave)?contadoresAnteriores[chave]:null;
+  if(animacoesPorcentagem[chave]){cancelAnimationFrame(animacoesPorcentagem[chave]);delete animacoesPorcentagem[chave]}
+  if(numero==null){el.textContent="—";delete contadoresAnteriores[chave];return}
+  contadoresAnteriores[chave]=numero;
+  var formatar=function(n){return Math.round(n).toLocaleString("pt-BR")+"%"};
+  var reduzido=false;
+  try{reduzido=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  if(anterior==null||anterior===numero||reduzido){el.textContent=formatar(numero);return}
+  el.classList.remove("porcentagem-mudou");void el.offsetWidth;el.classList.add("porcentagem-mudou");
+  var inicio=null,duracao=550;
+  var passo=function(agora){
+    if(inicio==null)inicio=agora;
+    var t=Math.min(1,(agora-inicio)/duracao);
+    var suave=1-Math.pow(1-t,3);
+    el.textContent=formatar(anterior+(numero-anterior)*suave);
+    if(t<1)animacoesPorcentagem[chave]=requestAnimationFrame(passo);
+    else{delete animacoesPorcentagem[chave];el.textContent=formatar(numero);setTimeout(function(){el.classList.remove("porcentagem-mudou")},80)}
+  };
+  animacoesPorcentagem[chave]=requestAnimationFrame(passo);
+}
 
 var entrou=false;
 function entrar(){
@@ -856,6 +941,8 @@ function aplicarHashDesktop(){
 window.addEventListener("hashchange",function(){if(entrou)aplicarHashDesktop()});
 function abrirDetalhe(i){
   detalheAtual=i;var s=TODOS[i];
+  esquecerContadores("sistema:");
+  if(s.jobs)esquecerContadores("live:");
   $("inicio").hidden=true;$("detalhe").hidden=false;
   $("det-nome").textContent=s.nome;
   $("det-desc").textContent=(s.desc||"")+(s.desativado?" Página desativada em 16/12/2026 — código guardado no GitHub.":"");
@@ -924,23 +1011,38 @@ function marcar(i){
 $("atualizar").addEventListener("click",function(){conferirStatus();atualizarLive()});
 /* ---------- Contadores por sistema (metricas_sistemas) ---------- */
 var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"]];
-function carregarMetricas(s){
+function carregarMetricas(s,preservar){
   var tipos=TIPOS.filter(function(t){return (s.contadores||[]).indexOf(t[0])>=0});
   if(!tipos.length)return;
-  $("met-kpis").innerHTML=tipos.map(function(t){return '<div class="kpi"><b id="met-'+t[0]+'">—</b><span>'+t[1]+'</span></div>'}).join("");
+  if(!preservar||!$("met-kpis").children.length)
+    $("met-kpis").innerHTML=tipos.map(function(t){return '<div class="kpi"><b id="met-'+t[0]+'">—</b><span>'+t[1]+'</span></div>'}).join("");
   if(!s.id){$("met-nota").textContent="Este sistema ainda não tem contador ligado.";return}
-  sb("metricas_sistemas?sistema=eq."+encodeURIComponent(s.id)+"&select=tipo,contagem").then(function(rows){
+  var sistemaId=s.id;
+  sb("metricas_sistemas?sistema=eq."+encodeURIComponent(sistemaId)+"&select=tipo,contagem").then(function(rows){
+    if(detalheAtual<0||TODOS[detalheAtual].id!==sistemaId)return;
     var mapa={};(rows||[]).forEach(function(r){mapa[r.tipo]=r.contagem});
-    tipos.forEach(function(t){var el=$("met-"+t[0]);if(el)el.textContent=fmt(mapa[t[0]]||0)});
+    tipos.forEach(function(t){atualizarContadorAnimado("met-"+t[0],mapa[t[0]]||0,"sistema:"+sistemaId)});
     $("met-nota").textContent="Contagem agregada desde que o contador foi ligado, sem dados pessoais.";
-  }).catch(function(){$("met-nota").innerHTML='<span class="warn">Contador ainda não ligado no banco — rodar o SQL metricas-sistemas.sql para os números entrarem aqui.</span>'});
+  }).catch(function(){
+    if(detalheAtual<0||TODOS[detalheAtual].id!==sistemaId)return;
+    $("met-nota").innerHTML='<span class="warn">Contador ainda não ligado no banco — rodar o SQL metricas-sistemas.sql para os números entrarem aqui.</span>';
+  });
 }
 
-/* ---------- Live Fotos ao vivo (somente leitura, chave anon) ---------- */
-var historico=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="",eventosDisponiveis=[];
+/* ---------- Live Fotos ao vivo (somente leitura, login do painel) ---------- */
+var historico=[],historicoRitmo=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="",eventosDisponiveis=[];
 function sb(caminho){
-  return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+  /* eventos_live nao e mais leitura anonima (manifesto interno tem
+     id/URL do Drive): usa a sessao do painel. Metricas publicas
+     continuam funcionando com o token autenticado. */
+  return tokenPainel().then(function(token){
+    return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+(token||SB_KEY)},cache:"no-store"});
+  }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+function manifestoPublicoCentral(codigo){
+  return fetch(SB_URL+"/functions/v1/live-fotos-publico/evento?codigo="+encodeURIComponent(codigo),
+    {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
 function sbRpc(nome,corpo){
   return fetch(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo),cache:"no-store"})
@@ -960,14 +1062,18 @@ function carregarEventos(){
     return eventosDisponiveis;
   }).catch(function(){$("live-status").innerHTML='<span class="warn">Não consegui ler os eventos agora.</span>';return eventosDisponiveis});
 }
-$("evento").addEventListener("change",function(){codigoAtual=this.value;historico=[];fotosBase=null;thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";$("thumbs").innerHTML="";atualizarStatusContextualCorujeta(true);atualizarLive()});
+$("evento").addEventListener("change",function(){codigoAtual=this.value;esquecerContadores("live:");historico=[];historicoRitmo=[];fotosBase=null;thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";$("thumbs").innerHTML="";atualizarStatusContextualCorujeta(true);atualizarLive()});
 
 /* Grade de fotos sem piscar: reaproveita os <img> que já estão na tela
    (mesma foto = mesmo nó, sem recarregar). Só entra foto nova e sai a
    que caiu da lista; se nada mudou, não toca no DOM. */
-function renderThumbs(fotos){
+function renderThumbs(fotos,publico){
   var caixa=$("thumbs");
-  var lista=fotos.slice(-12).reverse().map(function(f){return f.previa||f.src||""}).filter(Boolean);
+  /* Previa da derivada marcada (manifesto publico), casada pela chave
+     opaca. Sem previa publica, nao mostra foto limpa do Drive. */
+  var porChave={};
+  ((publico&&publico.fotos)||[]).forEach(function(f){porChave[f.chave]=f.previa});
+  var lista=fotos.slice(-12).reverse().map(function(f){return (f.chave&&porChave[f.chave])||""}).filter(Boolean);
   var assinatura=lista.join("\n");
   if(assinatura===thumbsAssinatura)return;
   thumbsAssinatura=assinatura;
@@ -999,7 +1105,8 @@ function atualizarLive(){
     sb("eventos_live?codigo=eq."+encodeURIComponent(codigo)+"&select=codigo,nome,ativo,manifesto"),
     sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=acessos,downloads"),
     sbRpc("contar_online_live",{p_codigo:codigo}),
-    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=pico_simultaneo,pico_em")
+    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=pico_simultaneo,pico_em"),
+    manifestoPublicoCentral(codigo)
   ]).then(function(res){
     if(codigo!==codigoAtual)return{ok:false,codigo:codigo,obsoleto:true,erro:"leitura de outro evento descartada"};
     var ev=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
@@ -1010,7 +1117,7 @@ function atualizarLive(){
     var downloads=met?met.downloads:(m.downloads!=null?m.downloads:null);
     if(fotosBase===null)fotosBase=fotos.length;
     var online=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
-    $("k-online").textContent=fmt(online);
+    atualizarContadorAnimado("k-online",online,"live:"+codigo,true);
     /* Máximo simultâneo (exclusivo do Live Fotos): pico de pessoas ao
        mesmo tempo no evento. Fonte principal é o servidor
        (live_metricas.pico_simultaneo, atualizado a cada heartbeat —
@@ -1030,11 +1137,11 @@ function atualizarLive(){
       try{localStorage.setItem("central-pico-live",JSON.stringify(picosLocais))}catch(e){}
     }
     $("k-pico").textContent=(online==null&&picoSrv==null&&!picoLocal)?"—":fmt(pico);
-    $("k-acessos").textContent=fmt(acessos);
-    $("k-downloads").textContent=fmt(downloads);
-    $("k-fotos").textContent=fmt(fotos.length);
+    atualizarContadorAnimado("k-acessos",acessos,"live:"+codigo);
+    atualizarContadorAnimado("k-downloads",downloads,"live:"+codigo);
+    atualizarContadorAnimado("k-fotos",fotos.length,"live:"+codigo);
     $("k-novas").textContent=fmt(Math.max(0,fotos.length-fotosBase));
-    $("k-taxa").textContent=(acessos&&downloads!=null)?Math.round(downloads/acessos*100)+"%":"—";
+    atualizarPorcentagemDiscreta("k-taxa",(acessos&&downloads!=null)?Math.round(downloads/acessos*100):null,"live:"+codigo);
     var ultima=fotos.length?fotos[fotos.length-1]:null;
     var quando=ultima&&(ultima.criadaEm||ultima.criada_em||ultima.createdTime);
     $("k-ultima").textContent=quando?new Date(quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):(ultima?"agora":"—");
@@ -1053,14 +1160,17 @@ function atualizarLive(){
         ?'<span class="warn">Contador de acessos/downloads ainda não ligado neste evento — rodar o SQL de métricas e o registro na página do evento para os números entrarem aqui.</span>'
         :'Acessos e downloads lidos do contador do evento.'+(online==null?' <span class="warn">Online agora ainda não ligado — rodar o SQL presenca-live-fotos.sql.</span>':' Online agora: sessões na página agora (saída detectada na hora). Máximo simultâneo: maior número de pessoas ao mesmo tempo neste evento.');
     }
-    var ponto={t:Date.now(),acessos:acessos||0,downloads:downloads||0,fotos:fotos.length};
+    var ponto={t:Date.now(),acessos:acessos,downloads:downloads,fotos:fotos.length};
+    historicoRitmo.push(ponto);
+    while(historicoRitmo.length&&ponto.t-historicoRitmo[0].t>65000)historicoRitmo.shift();
+    if(historicoRitmo.length>80)historicoRitmo.splice(0,historicoRitmo.length-80);
     var ultPonto=historico[historico.length-1];
     if(!ultPonto||ultPonto.acessos!==ponto.acessos||ultPonto.downloads!==ponto.downloads||ultPonto.fotos!==ponto.fotos){
       historico.push(ponto);
       if(historico.length>60)historico.shift();
       desenharGrafico();
     }
-    renderThumbs(fotos);
+    renderThumbs(fotos,res[4]&&res[4].status==="fulfilled"?res[4].value:null);
     alimentarComando(ev,m,fotos,acessos,downloads,online,pico,Math.round(performance.now()-leituraInicio));
     return{ok:true,codigo:codigo,evento:ev};
   }).catch(function(e){
@@ -1199,10 +1309,22 @@ window.addEventListener("error",function(e){registrar("erro","Erro na página: "
 window.addEventListener("unhandledrejection",function(e){registrar("erro","Falha assíncrona: "+String(e.reason&&e.reason.message||e.reason||"desconhecida"))});
 
 function ritmo(campo){
-  var agora=Date.now(),janela=historico.filter(function(p){return agora-p.t<=90000});
+  /* Janela movel de 60s com ponto a CADA leitura (2,5s), mesmo sem
+     mudanca: antes o historico so guardava ponto quando o numero
+     mudava, entao evento parado tinha 1 ponto e o ritmo ficava "—"
+     para sempre; mudanca apos pausa tambem caia fora da janela.
+     Primeira leitura nao inventa ritmo: exige 15s de janela. */
+  var agora=Date.now(),janela=historicoRitmo.filter(function(p){
+    return agora-p.t<=60000&&typeof p[campo]==="number";
+  });
+  if(janela.length<2)return null;
+  /* Queda/reset recomeca a janela depois da queda, sem negativo. */
+  var inicio=0;
+  for(var i=1;i<janela.length;i++)if(janela[i][campo]<janela[i-1][campo])inicio=i;
+  janela=janela.slice(inicio);
   if(janela.length<2)return null;
   var a=janela[0],b=janela[janela.length-1],min=(b.t-a.t)/60000;
-  if(min<0.15)return null;
+  if(min<0.25)return null;
   return Math.max(0,(b[campo]-a[campo])/min);
 }
 function fmtRitmo(v){return v==null?"—":(v<10?v.toFixed(1).replace(".",","):fmt(Math.round(v)))}
@@ -1214,10 +1336,14 @@ function idadeTexto(ms){
   return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"min";
 }
 function ultimaFotoInfo(){
-  var f=comando.fotos.length?comando.fotos[comando.fotos.length-1]:null;
-  var q=f&&(f.criadaEm||f.criada_em||f.createdTime);
-  var t=q?Date.parse(q):NaN;
-  return {foto:f,quando:isNaN(t)?null:t};
+  var melhor=null,quando=null;
+  comando.fotos.forEach(function(f){
+    var q=f&&(f.criadaEm||f.criada_em||f.createdTime);
+    var t=q?Date.parse(q):NaN;
+    if(!isNaN(t)&&(quando==null||t>quando)){quando=t;melhor=f}
+  });
+  if(quando==null&&comando.ultimaFotoDetectadaEm)quando=comando.ultimaFotoDetectadaEm;
+  return {foto:melhor||(comando.fotos.length?comando.fotos[comando.fotos.length-1]:null),quando:quando};
 }
 function fotografosDoEvento(){
   var m=comando.manifesto||{},lista=[];
@@ -1293,10 +1419,14 @@ async function conferirComentarios(codigo){
 }
 function alimentarComando(ev,manifesto,fotos,acessos,downloads,online,pico,latencia){
   var antes=comando.fotos.length;
+  if(!comando.evento||comando.evento.codigo!==ev.codigo){
+    historicoRitmo=historicoRitmo.slice(-1);
+    comando.ultimaFotoDetectadaEm=null;antes=0;
+  }
   comando.evento=ev;comando.manifesto=manifesto||{};comando.fotos=fotos||[];
   comando.acessos=acessos;comando.downloads=downloads;comando.online=online;comando.pico=pico;
   comando.latencia=latencia;comando.ultimaLeitura=Date.now();
-  if(antes&&comando.fotos.length>antes)registrar("foto",(comando.fotos.length-antes)+" foto(s) nova(s) entraram. Total: "+fmt(comando.fotos.length)+".");
+  if(antes&&comando.fotos.length>antes){comando.ultimaFotoDetectadaEm=Date.now();registrar("foto",(comando.fotos.length-antes)+" foto(s) nova(s) entraram. Total: "+fmt(comando.fotos.length)+".");}
   if(antes&&comando.fotos.length<antes)registrar("foto",(antes-comando.fotos.length)+" foto(s) saíram da página, seguindo o Drive. Total: "+fmt(comando.fotos.length)+".");
   conferirComentarios(ev.codigo).then(renderComando);
   renderComando();
@@ -1598,7 +1728,7 @@ function exportarRelatorioCorujeta(){
 function limparCacheCentralCorujeta(){
   Object.keys(localStorage).filter(function(k){return k.indexOf("central-")===0})
     .forEach(function(k){localStorage.removeItem(k)});
-  historico=[];fotosBase=null;thumbsAssinatura="";
+  historico=[];historicoRitmo=[];fotosBase=null;thumbsAssinatura="";
   registrar("acao","Cache local da central limpo; login preservado.");
   atualizarLive();
 }
@@ -1646,7 +1776,7 @@ async function selecionarEventoCorujeta(termo){
   var eraMesmoEvento=codigoAtual===escolhido.codigo&&comando.evento&&comando.evento.codigo===escolhido.codigo;
   if(codigoAtual!==escolhido.codigo){
     if(selEvento)selEvento.value=escolhido.codigo;
-    codigoAtual=escolhido.codigo;historico=[];fotosBase=null;
+    codigoAtual=escolhido.codigo;esquecerContadores("live:");historico=[];historicoRitmo=[];fotosBase=null;
     thumbsAssinatura="";liveStatusAssinatura="";metricaNotaAssinatura="";
     /* Nunca responder com número do evento anterior enquanto o novo
        carrega: limpa as métricas até a leitura do escolhido voltar. */
@@ -3021,6 +3151,13 @@ function verificarNotificacoes(){
 renderNotif();
 
 setInterval(atualizarLive,2500);
+/* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
+   para visita/download novo aparecer com +1 sem pesar no banco. */
+setInterval(function(){
+  if(document.hidden||detalheAtual<0||$("detalhe").hidden)return;
+  var s=TODOS[detalheAtual];
+  if(s&&s.contadores&&s.contadores.length)carregarMetricas(s,true);
+},15000);
 
 function desenharGrafico(){
   var c=$("grafico");if(!c||!c.clientWidth)return;
