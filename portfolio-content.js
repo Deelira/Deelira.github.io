@@ -325,6 +325,7 @@
         copy.name = "Jobs Fotografia — Live Fotos";
         copy.featured = true;
         copy.badge = "★ Em destaque — em uso real";
+        copy.imageUrl = "/jobs-live-fotos-prova.jpg";
         copy.url = "https://jobs-fotografias.alissonlira.com.br/evento.html?codigo=LETICIATHIAGO";
       } else if (/bugarena/i.test(copy.name || "")) {
         copy.featured = false;
