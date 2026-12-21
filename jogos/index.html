@@ -30,6 +30,8 @@ h2{font-size:clamp(36px,3.7vw,50px);letter-spacing:-.045em;line-height:1;margin:
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:auto 0 24px;padding-top:24px;min-height:100px;align-content:flex-start;position:relative;z-index:1}.tag{border:1px solid #3a372f;background:#24221e;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:650}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid #ff6a26;background:#ff6a26;color:#161310}.btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;color:#f2efe7;border-color:#454139}
 .game.chess .btn{background:#c9a45c;border-color:#c9a45c}
+.game.algebra{border-color:#ff6a26;background:linear-gradient(160deg,#221812,#171512 58%)}.game.algebra:after{content:"Σ";font-family:Georgia,serif;font-size:118px;line-height:1;color:rgba(255,106,38,.16);letter-spacing:0}
+.badge.trail{background:#ff6a26}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}.note{font-size:13.5px!important;color:#8f897d!important;min-height:3.1em;margin:0}
 .ad{display:flex;flex-direction:column;grid-column:1/-1}.ad h3,.how h3{font-size:25px;letter-spacing:-.03em;margin:0 0 10px}
 .slot{margin:22px 0;border:1.5px dashed #55483d;border-radius:18px;min-height:170px;display:grid;place-items:center;text-align:center;padding:28px;background:linear-gradient(145deg,#211d19,#171512)}
@@ -44,7 +46,7 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 <body>
 <header><div class="wrap nav"><a class="brand" href="/">Alisson Lira<span>.</span></a><nav aria-label="Navegação"><a href="/">Portfólio</a><a class="on" href="/jogos/">Jogos</a><a href="/#contato">Contato</a></nav></div></header>
 <main>
-<section class="hero"><div class="wrap"><span class="kicker">Jogos gratuitos · sem instalar</span><h1>Entre. Jogue. <em>Suba no ranking.</em></h1><p class="lead">Uma página para se divertir com os jogos que eu crio: BugArena, Arena do Nordeste em modo demo e Xadrez 3D online para desafiar um amigo.</p></div></section>
+<section class="hero"><div class="wrap"><span class="kicker">Jogos gratuitos · sem instalar</span><h1>Entre. Jogue. <em>Suba no ranking.</em></h1><p class="lead">Uma página para se divertir com os jogos que eu crio: BugArena, Arena do Nordeste em modo demo, Xadrez 3D online e a trilha especial Final de Álgebra.</p></div></section>
 <section class="wrap grid">
 <article class="card game">
 <span class="badge"><span class="dot"></span> Em destaque</span>
@@ -69,6 +71,14 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 <p class="note">Sem cadastro: um cria a sala e o outro entra pelo link.</p>
 <div class="tags"><span class="tag">Online por link</span><span class="tag">2 jogadores</span><span class="tag">Regras completas</span><span class="tag">Mesmo aparelho</span></div>
 <div class="actions"><a class="btn" href="/jogos/xadrez-3d/">Jogar xadrez →</a></div>
+</article>
+<article class="card game algebra">
+<span class="badge trail"><span class="dot"></span> Trilha especial · BugArena</span>
+<h2>BugArena: Final de Álgebra</h2>
+<p>Trilha especial para a final de Álgebra Linear: as três avaliações viram fases, com treino por regra, revisão de erros e modo prova de 5 questões para fixar cada esqueleto.</p>
+<p class="note">Funciona direto no aparelho, sem esperar servidor — progresso salvo no celular.</p>
+<div class="tags"><span class="tag">3 avaliações em fases</span><span class="tag">14 regras</span><span class="tag">Modo prova · 5 questões</span><span class="tag">Grátis</span></div>
+<div class="actions"><a class="btn" href="/jogos/algebra-linear/">Entrar na trilha →</a></div>
 </article>
 <aside class="card ad" aria-label="Espaço de anúncio recompensado">
 <span class="kicker">Anúncio recompensado</span>
