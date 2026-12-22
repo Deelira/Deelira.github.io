@@ -59,6 +59,16 @@ footer{background:#44513c;color:#e9e2d2;padding:44px 0;text-align:center}footer 
 .previa .chip{background:var(--chip,#eef2e8);color:var(--titulo,#44513c)}
 .erro{color:#b3261e;font-weight:700;font-size:14px;min-height:20px}
 </style></head><body>
+<!-- al-brand-loading:start -->
+<div id="al-brand-loading" role="status" aria-label="Sistema desenvolvido por Alisson Lira" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#faf7f1;color:#44513c;font-family:Inter,system-ui,-apple-system,sans-serif;text-align:center;padding:24px;animation:alBrandOut .45s ease 1.35s forwards">
+<style>@keyframes alBrandSpin{to{transform:rotate(360deg)}}@keyframes alBrandOut{to{opacity:0;visibility:hidden;pointer-events:none}}@media(prefers-reduced-motion:reduce){#al-brand-loading .al-ring{animation-duration:2.4s}}</style>
+<div aria-hidden="true" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(52px,10vw,76px);font-weight:500;line-height:1;letter-spacing:.01em">casar<em style="font-style:italic;color:#b08a3e">e</em></div>
+<div class="al-ring" aria-hidden="true" style="width:38px;height:38px;border-radius:50%;border:2px solid rgba(176,138,62,.2);border-top-color:#b08a3e;animation:alBrandSpin .9s linear infinite"></div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:#8a7a5c">Sistema desenvolvido por Alisson Lira</div>
+</div>
+<script>(function(){var e=document.getElementById('al-brand-loading');if(!e)return;var t0=Date.now();function hide(){var wait=Math.max(0,1200-(Date.now()-t0));setTimeout(function(){e.style.transition='opacity .4s ease';e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)},wait)}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hide)}else{hide()}setTimeout(function(){if(e.parentNode){e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)}},1800)})();</script>
+<!-- al-brand-loading:end -->
+
 <header class="topo"><div class="wrap topo-in"><a class="marca" href="https://alissonlira.com.br/casamento/" aria-label="Casare"><span class="wordmark wordmark-topo">casar<em>e</em></span></a>
 <nav><a href="#como">Como funciona</a><a href="#preco">Preço</a><a href="https://anaepedro.alissonlira.com.br" target="_blank" rel="noopener">Ver exemplo</a><a class="cta" href="#comecar">Começar o nosso</a></nav></div></header>
 

@@ -44,6 +44,17 @@ footer{border-top:1px solid #33302a;padding:30px 0 42px;color:#9b9588;font-size:
 </style>
 </head>
 <body>
+<!-- al-brand-loading:start -->
+<div id="al-brand-loading" role="status" aria-label="Sistema desenvolvido por Alisson Lira" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#121110;color:#f2efe7;font-family:Archivo,system-ui,-apple-system,sans-serif;text-align:center;padding:24px;animation:alBrandOut .45s ease 1.35s forwards">
+<style>@keyframes alBrandSpin{to{transform:rotate(360deg)}}@keyframes alBrandOut{to{opacity:0;visibility:hidden;pointer-events:none}}@media(prefers-reduced-motion:reduce){#al-brand-loading .al-ring{animation-duration:2.4s}}</style>
+<div class="al-ring" aria-hidden="true" style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,106,38,.18);border-top-color:#ff6a26;animation:alBrandSpin .8s linear infinite"></div>
+<div style="font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1">ALISSON LIRA</div>
+<div style="font-size:12px;font-weight:700;letter-spacing:.42em;text-indent:.42em;color:#ff6a26">SISTEMAS E DESIGN</div>
+<div style="font-size:14px;color:#b9b3a6;margin-top:2px">Sistema desenvolvido por Alisson Lira</div>
+</div>
+<script>(function(){var e=document.getElementById('al-brand-loading');if(!e)return;var t0=Date.now();function hide(){var wait=Math.max(0,1200-(Date.now()-t0));setTimeout(function(){e.style.transition='opacity .4s ease';e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)},wait)}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hide)}else{hide()}setTimeout(function(){if(e.parentNode){e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)}},1800)})();</script>
+<!-- al-brand-loading:end -->
+
 <header><div class="wrap nav"><a class="brand" href="/">Alisson Lira<span>.</span></a><nav aria-label="Navegação"><a href="/">Portfólio</a><a class="on" href="/jogos/">Jogos</a><a href="/#contato">Contato</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap"><span class="kicker">Jogos gratuitos · sem instalar</span><h1>Entre. Jogue. <em>Suba no ranking.</em></h1><p class="lead">Uma página para se divertir com os jogos que eu crio: BugArena, Arena do Nordeste em modo demo, Xadrez 3D online e a trilha especial Final de Álgebra.</p></div></section>
