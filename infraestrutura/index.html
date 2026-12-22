@@ -21,11 +21,20 @@ footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
 </style></head><body><div class="wrap">
 <div class="eyebrow">INFRAESTRUTURA CLOUD</div>
 <h1>Plano Profissional</h1>
-<p class="sub">Banco de dados profissional, backup diário e alta disponibilidade para sistemas em produção — sem travar no meio do uso.</p>
+<p class="sub">Infraestrutura desenvolvida por <strong>Alisson Lira</strong>, conectada aos melhores bancos de dados em nuvem do mercado. Backup diário e alta disponibilidade para sistemas em produção — sem travar no meio do uso.</p>
 <div class="card">
 <div class="preco">US$ 53<small>/mês</small></div>
 <p style="text-align:center;color:#a49c8a;margin:6px 0 0">≈ R$ 299/mês na cotação atual</p>
 
+<h2>Planos</h2>
+<div class="grid" style="grid-template-columns:1fr">
+<div class="spec"><b>Essencial — US$ 35/mês</b><span>≈ R$ 198/mês · 1 GB de RAM dedicada · backup diário · cópia reserva · ideal para sistema começando</span>
+<button class="btn cartao plano" data-plano="Essencial — US$ 35/mês (≈ R$ 198)" style="width:100%;cursor:pointer">Escolher Essencial</button></div>
+<div class="spec" style="border-color:rgba(201,164,92,.55)"><b>Profissional — US$ 53/mês</b><span>≈ R$ 299/mês · 2 GB de RAM dedicada · backup diário · cópia reserva · alta disponibilidade em picos · o mais escolhido</span>
+<button class="btn pix plano" data-plano="Profissional — US$ 53/mês (≈ R$ 299)" style="width:100%;border:0;cursor:pointer">Escolher Profissional</button></div>
+<div class="spec"><b>Performance — US$ 89/mês</b><span>≈ R$ 504/mês · 4 GB de RAM dedicada · backup diário · cópia reserva · prioridade máxima em eventos grandes</span>
+<button class="btn cartao plano" data-plano="Performance — US$ 89/mês (≈ R$ 504)" style="width:100%;cursor:pointer">Escolher Performance</button></div>
+</div>
 <h2>Como funciona</h2>
 <p>Seu sistema roda sobre um banco de dados dedicado em nuvem, hospedado em datacenter no Brasil (São Paulo), perto dos seus usuários — resposta rápida, sem depender de servidor fora do país. A configuração, a migração e o cuidado contínuo ficam por nossa conta: você só assina e usa.</p>
 <p>Além do banco principal, uma <strong>cópia reserva automática</strong> dos dados é gerada e guardada fora dele. Se o serviço principal oscilar, seu sistema continua abrindo pela cópia — ninguém fica sem acesso.</p>
@@ -65,7 +74,7 @@ footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
 <button class="btn pix" id="abrir-assinar" style="width:100%;border:0;cursor:pointer;font-size:16px">Assinar agora — US$ 53/mês</button>
 <p class="nota">Cobrança mensal recorrente. Cancele quando quiser, sem multa.</p>
 </div>
-<footer>Infraestrutura Cloud · Plano Profissional</footer>
+<footer>Infraestrutura desenvolvida por Alisson Lira</footer>
 </div><div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:20px">
 <div style="background:#16161a;border:1px solid rgba(201,164,92,.4);border-radius:24px;padding:28px;max-width:420px;width:100%">
 <div style="text-align:center;letter-spacing:.35em;font-size:11px;color:#c9a45c">INFRAESTRUTURA CLOUD</div>
@@ -78,6 +87,7 @@ footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
 <script>
 var m=document.getElementById('modal');
 document.getElementById('abrir-assinar').onclick=function(){m.style.display='flex'};
+document.querySelectorAll('.plano').forEach(function(b){b.onclick=function(){var prof=b.dataset.plano.indexOf('Profissional')===0;document.querySelector('#modal p').innerHTML=b.dataset.plano+'<br>Cancele quando quiser, sem multa.';document.querySelectorAll('#modal a.btn').forEach(function(a){a.href=prof?'https://mpago.la/1fLodmC':'https://wa.me/5583993323222?text='+encodeURIComponent('Quero assinar a Infraestrutura Cloud '+b.dataset.plano)});m.style.display='flex'}});
 document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 </script></body></html>
