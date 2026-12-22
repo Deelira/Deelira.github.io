@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel dos noivos — Eu Juro</title>
+<script src="https://alissonlira.com.br/loading.js" data-tema="claro" data-variante="elegante" data-marca="Eu Juro" data-subtitulo="Painel dos noivos" data-frase="Carregando teu painel"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#faf6ef;--dourado:#b08d4f;--dourado2:#8f6f38;--texto:#3d3428;--suave:#7a6f5e;--card:#fffdf8;--linha:#e8dcc4}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:var(--creme);color:var(--texto)}
+.layout{display:flex;min-height:100vh}
+aside{width:250px;background:#3d3428;color:#f3ead7;padding:28px 20px;flex-shrink:0}
+aside .marca{font-family:"Cormorant Garamond",serif;font-size:32px}aside .marca b{color:#d9b978}
+aside p{color:#cbbfa5;font-size:13px;margin:4px 0 26px}
+aside button{display:block;width:100%;text-align:left;background:transparent;border:none;color:#f3ead7;padding:12px 14px;border-radius:12px;font-size:15px;cursor:pointer;font-family:Inter}
+aside button.ativo{background:rgba(217,185,120,.18);font-weight:600}
+main{flex:1;padding:34px 28px;max-width:900px}
+h1{font-family:"Cormorant Garamond",serif;font-size:40px;margin-bottom:6px}
+.aviso{background:#f6efdd;border:1px solid var(--linha);border-radius:14px;padding:16px;margin:18px 0;color:var(--suave);font-size:14px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:22px}
+.kpi b{font-family:"Cormorant Garamond",serif;font-size:42px;color:var(--dourado2);display:block}
+.kpi span{color:var(--suave);font-size:13px}
+.item{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.item small{color:var(--suave)}
+.selo{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:#e9f4ec;color:#2e6b44}
+.selo.nao{background:#f7e8e4;color:#b04a3a}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+input,textarea{width:100%;padding:13px;border:1.5px solid var(--linha);border-radius:12px;font-family:Inter;font-size:15px;background:#fff}
+.btn{display:inline-block;background:var(--dourado);color:#fff;padding:13px 28px;border-radius:999px;border:none;cursor:pointer;font-weight:600;margin-top:20px}
+.aba{display:none}.aba.ativa{display:block}
+@media(max-width:760px){.layout{flex-direction:column}aside{width:100%;padding:20px}aside nav{display:flex;gap:6px;flex-wrap:wrap}aside button{width:auto}main{padding:24px 18px}}
+</style></head><body>
+<div class="layout">
+<aside><div class="marca">Eu <b>Juro</b></div><p>Painel dos noivos · Ana &amp; Pedro (demo)</p>
+<nav>
+<button class="ativo" onclick="aba('resumo',this)">Resumo</button>
+<button onclick="aba('confirmacoes',this)">Confirmações</button>
+<button onclick="aba('presentes',this)">Presentes</button>
+<button onclick="aba('recados',this)">Recados</button>
+<button onclick="aba('editar',this)">Editar o site</button>
+</nav></aside>
+<main>
+<div class="aba ativa" id="aba-resumo"><h1>Resumo</h1>
+<div class="aviso"><b>Demonstração:</b> os dados ficam salvos neste aparelho (localStorage). No site contratado, confirmações e presentes ficam no banco e vocês acessam de qualquer aparelho com login.</div>
+<div class="kpis">
+<div class="kpi"><b id="kConf">0</b><span>convidados confirmados</span></div>
+<div class="kpi"><b id="kPessoas">0</b><span>pessoas no total (com acompanhantes)</span></div>
+<div class="kpi"><b id="kPres">0</b><span>presentes iniciados</span></div>
+<div class="kpi"><b id="kRec">0</b><span>recados recebidos</span></div>
+</div></div>
+<div class="aba" id="aba-confirmacoes"><h1>Confirmações</h1><div id="listaConf" style="margin-top:20px"></div></div>
+<div class="aba" id="aba-presentes"><h1>Presentes</h1>
+<div class="aviso">Na demonstração, registramos quando o convidado abre o Pix. No site real, o presente cai direto na conta dos noivos.</div>
+<div id="listaPres"></div></div>
+<div class="aba" id="aba-recados"><h1>Recados</h1><div id="listaRec" style="margin-top:20px"></div></div>
+<div class="aba" id="aba-editar"><h1>Editar o site</h1>
+<label>Nossa história</label><textarea id="edHistoria" rows="5"></textarea>
+<button class="btn" onclick="salvarDados()">Salvar</button>
+<p id="edOk" style="color:#2e6b44;margin-top:12px;display:none">Salvo. Atualize o site do casal pra ver.</p></div>
+</main></div>
+<script>
+function ler(k,p){try{return JSON.parse(localStorage.getItem(k))||p}catch(e){return p}}
+function esc(s){return String(s).replace(/</g,"&lt;")}
+function aba(id,btn){document.querySelectorAll(".aba").forEach(function(a){a.classList.remove("ativa")});
+ document.getElementById("aba-"+id).classList.add("ativa");
+ document.querySelectorAll("aside button").forEach(function(b){b.classList.remove("ativo")});btn.classList.add("ativo");desenhar()}
+function desenhar(){
+ var conf=ler("eujuro-demo-confirmacoes",[]),pres=ler("eujuro-demo-presentes",[]),rec=ler("eujuro-demo-recados",[]);
+ var vao=conf.filter(function(c){return c.vai==="sim"});
+ document.getElementById("kConf").textContent=vao.length;
+ document.getElementById("kPessoas").textContent=vao.reduce(function(s,c){return s+1+(c.acompanhantes||0)},0);
+ document.getElementById("kPres").textContent=pres.length;
+ document.getElementById("kRec").textContent=rec.length+2;
+ document.getElementById("listaConf").innerHTML=conf.length?conf.slice().reverse().map(function(c){
+  return '<div class="item"><div><b>'+esc(c.nome)+'</b><br><small>'+(c.acompanhantes?"+ "+c.acompanhantes+" acompanhante(s)":"sem acompanhantes")+" · "+new Date(c.quando).toLocaleString("pt-BR")+'</small></div><span class="selo'+(c.vai==="sim"?"":" nao")+'">'+(c.vai==="sim"?"Confirmado":"Não vai")+'</span></div>'}).join("")
+  :'<p style="color:var(--suave)">Nenhuma confirmação ainda. Compartilhe o site com os convidados.</p>';
+ document.getElementById("listaPres").innerHTML=pres.length?pres.slice().reverse().map(function(p){
+  return '<div class="item"><div><b>'+esc(p.nome)+'</b><br><small>'+esc(p.status)+" · "+new Date(p.quando).toLocaleString("pt-BR")+'</small></div><b>R$ '+p.valor.toFixed(2).replace(".",",")+'</b></div>'}).join("")
+  :'<p style="color:var(--suave)">Nenhum presente iniciado ainda.</p>';
+ var padrao=[{nome:"Família Souza",texto:"Que alegria ver vocês chegando até aqui. Contem com a gente no grande dia!"},{nome:"Mariana, madrinha",texto:"Eu vi esse amor nascer na quadrilha. Vai ser o casamento mais lindo de Cajazeiras."}];
+ document.getElementById("listaRec").innerHTML=padrao.concat(rec).map(function(r){
+  return '<div class="item"><div><b>'+esc(r.nome)+'</b><br><small>'+esc(r.texto)+'</small></div></div>'}).join("");
+ var dados=ler("eujuro-demo-dados",{});
+ document.getElementById("edHistoria").value=dados.historia||"Nos conhecemos numa festa junina em Cajazeiras, em 2019. Ele pediu pra dançar quadrilha, ela aceitou rindo — e nunca mais se soltaram. Depois de sete anos, dois cachorros e muitos planos, chegou a hora de dizer o sim mais importante das nossas vidas. Queremos você com a gente.";
+}
+function salvarDados(){localStorage.setItem("eujuro-demo-dados",JSON.stringify({historia:document.getElementById("edHistoria").value}));
+ document.getElementById("edOk").style.display="block"}
+desenhar();
+</script></body></html>
