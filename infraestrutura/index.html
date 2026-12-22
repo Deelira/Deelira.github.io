@@ -100,7 +100,7 @@ document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 render();
 </script>
-<div id="login" style="position:fixed;inset:0;background:#071414;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px">
+<div id="login" style="position:fixed;inset:0;background:#071414;z-index:60;display:none;align-items:center;justify-content:center;padding:20px">
 <div style="max-width:420px;width:100%;background:#0b2222;border:1px solid rgba(62,230,196,.35);border-radius:24px;padding:30px">
 <div style="text-align:center;letter-spacing:.4em;font-size:11px;color:#3ee6c4">INFRACORE</div>
 <h2 style="text-align:center;margin:14px 0 6px">Identifique-se para ver os planos</h2>
@@ -120,4 +120,4 @@ document.getElementById('li-entrar').onclick=async function(){
  else document.getElementById('li-erro').textContent='Login ou senha não conferem. Use o acesso do seu painel.';
 };
 </script>
-</body></html>
+<script>document.querySelectorAll('input[name=integracao]').forEach(function(r){r.addEventListener('change',function(){var sim=document.querySelector('input[name=integracao]:checked').value=='0';document.getElementById('login').style.display=sim&&!sessionStorage.getItem('infra-cliente')?'flex':'none'})})</script></body></html>
