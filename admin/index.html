@@ -1065,7 +1065,7 @@ function sb(caminho){
      enquanto anon ainda le: [] logado nao e verdade, confirma anon
      ate fechar anon com policy authenticated correta. */
   return tokenPainel().then(function(token){
-    var buscar=function(t){return fetch(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+t},cache:"no-store"})};
+    var buscar=function(t){return fetchComTimeout(SB_URL+"/rest/v1/"+caminho,{headers:{apikey:SB_KEY,Authorization:"Bearer "+t},cache:"no-store"},7000)};
     return buscar(token||SB_KEY).then(function(r){
       if(token&&(r.status===401||r.status===403))return buscar(SB_KEY);
       return r;
@@ -1078,12 +1078,12 @@ function sb(caminho){
   });
 }
 function manifestoPublicoCentral(codigo){
-  return fetch(SB_URL+"/functions/v1/live-fotos-publico/evento?codigo="+encodeURIComponent(codigo),
-    {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"})
+  return fetchComTimeout(SB_URL+"/functions/v1/live-fotos-publico/evento?codigo="+encodeURIComponent(codigo),
+    {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"},20000)
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
 function sbRpc(nome,corpo){
-  return fetch(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo),cache:"no-store"})
+  return fetchComTimeout(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo),cache:"no-store"},7000)
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
 }
 
@@ -3329,7 +3329,7 @@ function verificarNotificacoes(){
 }
 renderNotif();
 
-setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},2500);
+setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},5000);
 /* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
    para visita/download novo aparecer com +1 sem pesar no banco. */
 setInterval(function(){
