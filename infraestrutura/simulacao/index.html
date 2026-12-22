@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulação de assinatura — Infraestrutura Cloud</title>
+<style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#071414;color:#eef7f4;padding:28px 18px}
+.card{max-width:560px;margin:0 auto;background:#0b2222;border:1px solid rgba(62,230,196,.35);border-radius:24px;padding:30px}
+.eyebrow{letter-spacing:.4em;font-size:11px;color:#3ee6c4;text-align:center}
+h1{text-align:center;font-size:24px}.tela{background:#071a1a;border-radius:16px;padding:22px;min-height:190px}
+.tela b{color:#3ee6c4}.linha{color:#c4dcd5;line-height:1.9}
+.barra{height:6px;background:rgba(62,230,196,.15);border-radius:99px;margin:18px 0;overflow:hidden}
+.barra i{display:block;height:100%;background:#3ee6c4;width:0;transition:width .6s}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#3ee6c4;color:#04211b;font-weight:800;font-size:16px;cursor:pointer}
+.nota{text-align:center;color:#8fb3aa;font-size:13px}</style></head><body>
+<div class="card"><div class="eyebrow">SIMULAÇÃO</div><h1>Assinatura do plano Profissional</h1>
+<div class="barra"><i id="prog"></i></div>
+<div class="tela" id="tela"></div>
+<p class="nota">Simulação automática — nenhuma cobrança real é feita.</p>
+<button id="btn">Iniciar simulação</button></div>
+<script>
+var PASSOS=[
+['1. Login','Cliente entra com o login do painel administrativo.','✓ Identificado: Jobs Fotografia'],
+['2. Escolha do plano','Planos lado a lado: Essencial R$ 140 · <b>Profissional R$ 240</b> · Performance R$ 350.','✓ Profissional selecionado — 2 GB de RAM'],
+['3. E-mail da fatura','Cliente cadastra o e-mail para receber as faturas.','✓ E-mail cadastrado'],
+['4. Pagamento','Modal Pix ou cartão, cobrança mensal única.','✓ Pagamento aprovado — R$ 240,00'],
+['5. Configurando o banco','Provisionando banco dedicado, backup diário e cópia reserva.','✓ Banco profissional no ar'],
+['6. Fatura detalhada','Enviada ao e-mail cadastrado no dia da cobrança.','Plano R$ 240 · franquia 60h · excedente R$ 0 · <b>total R$ 240</b>'],
+['7. De volta ao sistema','Redirecionado ao painel administrativo, tudo funcionando.','✓ Assinatura ativa']];
+var i=-1,t;
+function mostra(){i++;var p=PASSOS[i];
+ document.getElementById('tela').innerHTML='<b>'+p[0]+'</b><div class="linha">'+p[1]+'<br>'+p[2]+'</div>';
+ document.getElementById('prog').style.width=((i+1)/PASSOS.length*100)+'%';
+ if(i>=PASSOS.length-1){clearInterval(t);document.getElementById('btn').textContent='Rodar de novo';i=-1}}
+document.getElementById('btn').onclick=function(){clearInterval(t);mostra();t=setInterval(mostra,2600)};
+</script></body></html>
