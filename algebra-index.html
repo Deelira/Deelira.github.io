@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>BugArena: Final de Álgebra — trilha especial</title>
+<meta name="description" content="Trilha especial do BugArena para a final de Álgebra Linear: as três avaliações viram fases, com treino por regra, modo prova de 5 questões e revisão de erros.">
+<style>
+:root{--bg:#121110;--card:#1a1917;--card2:#24221e;--text:#f2efe7;--muted:#b9b3a6;--line:#33302a;--accent:#ff6a26;--accent2:#ffb25e;--ok:#3ecf6f;--bad:#ff5d5d;--ink:#161310}
+@media(prefers-color-scheme:light){:root{--bg:#f5f3ee;--card:#ffffff;--card2:#efe9dd;--text:#1c1a17;--muted:#5c564c;--line:#ddd5c6;--ink:#161310}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Archivo,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:auto;padding:0 clamp(16px,4vw,36px) 64px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.brand{font-weight:900;font-size:20px;letter-spacing:-.03em;color:var(--text);text-decoration:none}.brand span{color:var(--accent)}
+.back{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+.hero{padding:44px 0 8px;position:relative}
+.kicker{font-family:ui-monospace,Menlo,monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.09em;font-size:12.5px}
+h1{font-size:clamp(40px,8vw,72px);line-height:.95;letter-spacing:-.05em;margin:14px 0 14px}h1 em{color:var(--accent);font-style:normal}
+.lead{color:var(--muted);font-size:clamp(16px,2.4vw,19px);max-width:62ch;margin:0}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0}
+.hud div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+.hud b{display:block;font-size:22px;letter-spacing:-.02em}.hud small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0 30px}
+button{font:inherit;cursor:pointer}
+.mode{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px;text-align:left;color:var(--text)}
+.mode:hover{border-color:var(--accent)}.mode b{font-size:19px;display:block;margin-bottom:4px}.mode span{color:var(--muted);font-size:14.5px}
+.mode.hot{border-color:var(--accent);background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card))}
+h2{font-size:26px;letter-spacing:-.03em;margin:34px 0 6px}.sub{color:var(--muted);margin:0 0 16px}
+.worlds{display:grid;gap:14px}
+.world{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.world h3{margin:0 0 4px;font-size:20px}.world p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+.nodes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.node{border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px}
+.node.done{border-color:var(--ok)}.node.weak{border-color:var(--bad)}
+.node small{color:var(--muted);font-weight:600}
+.arrow{color:var(--accent);font-weight:900}
+.play{margin-top:16px;background:var(--accent);color:var(--ink);border:0;border-radius:999px;padding:13px 22px;font-weight:900;min-height:50px}
+.play.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+#game{display:none}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:18px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .35s}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,32px);margin-top:14px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.05em}
+.qtext{font-size:clamp(19px,3.4vw,24px);font-weight:700;letter-spacing:-.01em;margin:16px 0 20px;overflow-wrap:anywhere}
+.mat{display:inline-grid;gap:2px 14px;vertical-align:middle;margin:4px 8px;padding:6px 12px;border-left:2.5px solid var(--muted);border-right:2.5px solid var(--muted);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:.92em;text-align:center}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card2);border:1.5px solid var(--line);color:var(--text);border-radius:16px;padding:16px 18px;text-align:left;font-weight:700;font-size:16.5px;min-height:56px;overflow-wrap:anywhere}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt:disabled{cursor:default;opacity:.92}
+.feedback{display:none;margin-top:18px;border-radius:18px;padding:18px;border:1.5px solid var(--line);background:var(--card2)}
+.feedback.show{display:block}.feedback.ok{border-color:var(--ok)}.feedback.bad{border-color:var(--bad)}
+.feedback h4{margin:0 0 6px;font-size:18px}.feedback p{margin:0 0 8px;color:var(--muted)}
+.frase{background:var(--card);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:700}
+.skel{display:none;margin-top:12px}.skel.show{display:block}.skel ol{margin:6px 0;padding-left:22px;color:var(--muted)}.skel li{margin:4px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.combo{color:var(--accent);font-weight:900}
+.final{display:none;background:var(--card);border:1.5px solid var(--accent);border-radius:24px;padding:clamp(22px,4vw,34px);margin-top:20px}
+.final.show{display:block}.final h3{font-size:28px;margin:0 0 8px;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--card2)}
+.chip.ok{border-color:var(--ok)}.chip.bad{border-color:var(--bad)}
+footer{color:var(--muted);font-size:14px;margin-top:44px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.modes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<!-- al-brand-loading:start -->
+<div id="al-brand-loading" role="status" aria-label="Desenvolvido por Alisson Lira" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f7f4ee;color:#161310;font-family:Archivo,system-ui,-apple-system,sans-serif;text-align:center;padding:24px;animation:alBrandOut .45s ease 1.75s forwards">
+<style>@keyframes alBrandSpin{to{transform:rotate(360deg)}}@keyframes alBrandOut{to{opacity:0;visibility:hidden;pointer-events:none}}@media(prefers-reduced-motion:reduce){#al-brand-loading .al-ring{animation-duration:2.4s}}@media(prefers-color-scheme:dark){#al-brand-loading{background:#121110!important;color:#f2efe7!important}#al-brand-loading .al-frase{color:#b9b3a6!important}}</style>
+<div class="al-ring" aria-hidden="true" style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,106,38,.18);border-top-color:#ff6a26;animation:alBrandSpin .8s linear infinite"></div>
+<div style="font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1">ALISSON LIRA</div>
+<div style="font-size:12px;font-weight:700;letter-spacing:.42em;text-indent:.42em;color:#ff6a26">SISTEMAS E DESIGN</div>
+<div class="al-frase" style="font-size:14px;color:#5c564c;margin-top:2px">Desenvolvido por Alisson Lira</div>
+</div>
+<script>(function(){var e=document.getElementById('al-brand-loading');if(!e)return;var t0=Date.now();function hide(){var wait=Math.max(0,1600-(Date.now()-t0));setTimeout(function(){e.style.transition='opacity .4s ease';e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)},wait)}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hide)}else{hide()}setTimeout(function(){if(e.parentNode){e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){e.remove()},450)}},2200)})();</script>
+<!-- al-brand-loading:end -->
+
+<header><div class="wrap nav"><a class="brand" href="/jogos/">BugArena<span>.</span></a><a class="back" href="/jogos/">← Todos os jogos</a></div></header>
+<main class="wrap">
+<section class="hero">
+<span class="kicker">Trilha especial · final de Álgebra Linear</span>
+<h1>BugArena: <em>Final de Álgebra</em></h1>
+<p class="lead">As três avaliações viraram fases. Vença a AVA I, a AVA II e a AVA III, fixe cada regra com o esqueleto da resolução e feche no modo prova: 5 questões, mirando acertar pelo menos 2 inteiras.</p>
+</section>
+
+<div class="hud" aria-label="Seu progresso">
+<div><b id="hud-pontos">0</b><small>Pontos</small></div>
+<div><b id="hud-vidas">♥♥♥♥♥</b><small>Energia</small></div>
+<div><b id="hud-combo">×1</b><small>Combo</small></div>
+<div><b id="hud-regras">0/14</b><small>Regras dominadas</small></div>
+</div>
+
+<div id="home">
+<div class="modes">
+<button class="mode hot" id="m-trilha"><b>▶ Continuar a trilha</b><span>As 3 avaliações em ordem, fase por fase, uma regra de cada vez.</span></button>
+<button class="mode" id="m-prova"><b>📝 Modo prova · 5 questões</b><span>Simulado da final: mistura das três AVAs. Meta: 2 certas inteiras.</span></button>
+<button class="mode" id="m-teoria"><b>🧠 Fixação da teoria</b><span>Definição certa ou errada e qual passo a passo seguir, regra por regra.</span></button>
+<button class="mode" id="m-erros"><b>↺ Revisar meus erros</b><span id="erros-info">Refaça só o que você errou, até a regra fixar.</span></button>
+<button class="mode" id="m-tempo"><b>⏱ Timer: desligado</b><span>Opcional, só para sentir o ritmo. Estudar sem pressão vem primeiro.</span></button>
+</div>
+
+<h2>Mapa da trilha</h2>
+<p class="sub">Toque numa regra para treinar só ela. Verde = dominada, vermelho = reforçar.</p>
+<div class="worlds" id="worlds"></div>
+</div>
+
+<section id="game" aria-live="polite">
+<div class="bar"><i id="bar-fill"></i></div>
+<div class="qmeta"><span id="g-progresso"></span><span id="g-tempo"></span></div>
+<div class="qcard">
+<div class="qmeta"><span id="q-fase"></span><span id="q-regra"></span></div>
+<div class="qtext" id="q-text"></div>
+<div class="opts" id="q-opts"></div>
+<div class="feedback" id="feedback">
+<h4 id="fb-title"></h4>
+<p id="fb-why"></p>
+<div class="frase" id="fb-frase"></div>
+<div class="skel" id="fb-skel"><strong>Esqueleto passo a passo</strong><ol id="fb-steps"></ol></div>
+<div class="actions">
+<button class="play ghost" id="btn-skel">Ver esqueleto</button>
+<button class="play" id="btn-next">Próxima →</button>
+</div>
+</div>
+<div class="actions"><button class="play ghost" id="btn-quit">Sair para o mapa</button></div>
+</div>
+</section>
+
+<section class="final" id="final">
+<h3 id="final-title"></h3>
+<p id="final-text" style="color:var(--muted)"></p>
+<strong>Regras dominadas</strong><div class="chips" id="final-ok"></div>
+<strong>Para reforçar</strong><div class="chips" id="final-bad"></div>
+<div class="actions">
+<button class="play" id="final-again">Jogar de novo</button>
+<button class="play ghost" id="final-home">Voltar ao mapa</button>
+</div>
+</section>
+
+<footer>Trilha especial do BugArena para a final de Álgebra Linear — funciona direto no aparelho, progresso salvo aqui mesmo. Boa prova, chefe. 💪</footer>
+</main>
+
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sgn=n=>n<0?"−"+Math.abs(n):""+n;
+function mat(m){const cols=m[0].length;return '<span class="mat" style="grid-template-columns:repeat('+cols+',auto)">'+m.flat().map(v=>"<span>"+sgn(v)+"</span>").join("")+"</span>"}
+function det2(m){return m[0][0]*m[1][1]-m[0][1]*m[1][0]}
+function det3(m){const[a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2];
+ const p=[a*e*i,b*f*g,c*d*h],s=[c*e*g,a*f*h,b*d*i];
+ return{det:p[0]+p[1]+p[2]-s[0]-s[1]-s[2],p,s}}
+function frac(n,d){if(d<0)n=-n,d=-d;const g=(x,y)=>y?g(y,x%y):x;const k=g(Math.abs(n),d)||1;n/=k;d/=k;
+ return d===1?sgn(n):sgn(n)+"/"+d}
+function optsNum(correct,spread){const set=new Set([correct]);let t=0;
+ while(set.size<4&&t++<60){const d=pick([-2,-1,1,2,3,-3,10,-10])*(spread||1);if(correct+d!==correct)set.add(correct+d)}
+ return[...set].map(sgn)}
+function optsFrom(correct,wrongs){const set=[correct];for(const w of shuffle(wrongs)){if(set.length>=4)break;if(!set.includes(w))set.push(w)}return set}
+
+/* ============ regras e geradores ============ */
+const RULES=[
+{id:"lei",ava:1,nome:"Lei de formação",frase:"Troca i (linha) e j (coluna) na regra, um elemento por vez. Diagonal confere por último.",
+ gen(){const p=rnd(1,3),q=pick([-2,-1,1,2]),r=rnd(-2,3);
+  const f=(i,j)=>p*i+q*j+r;const A=[[f(1,1),f(1,2)],[f(2,1),f(2,2)]];
+  const regra="aᵢⱼ = "+p+"i "+(q<0?"− "+Math.abs(q):"+ "+q)+"j"+(r?" "+(r<0?"− "+Math.abs(r):"+ "+r):"");
+  if(Math.random()<.5)return{q:"A é 2×2 com "+regra+". Quanto vale a₂₁?",options:optsNum(A[1][0]),correct:sgn(A[1][0]),
+   why:"a₂₁ é linha 2, coluna 1: troca i=2 e j=1 na regra.",
+   steps:["a₂₁: i=2 (linha), j=1 (coluna)","Substitui: "+p+"·2 "+(q<0?"−":"+")+" "+Math.abs(q)+"·1"+(r?" "+(r<0?"−":"+")+" "+Math.abs(r):""),"= "+sgn(A[1][0])]};
+  const d=det2(A);return{q:"A é 2×2 com "+regra+". Monte A e calcule det(A).",options:optsNum(d),correct:sgn(d),
+   why:"Monta elemento por elemento e depois det 2×2 = diagonal principal − secundária.",
+   steps:["A = "+mat(A),"det = ("+sgn(A[0][0])+")·("+sgn(A[1][1])+") − ("+sgn(A[0][1])+")·("+sgn(A[1][0])+")","= "+sgn(d)]} }},
+{id:"simetrica",ava:1,nome:"Matriz simétrica",frase:"Simétrica é A = Aᵀ: o que está acima da diagonal espelha embaixo.",
+ gen(){const a=rnd(-3,5),b=rnd(-3,5),x=rnd(-4,6),c=rnd(-3,5);
+  return{q:"Para A ser simétrica, quanto deve valer x? A = "+mat([[a,x],[b,c]]),options:optsNum(b),correct:sgn(b),
+   why:"Na simétrica, a₁₂ = a₂₁. Então x = "+sgn(b)+".",
+   steps:["Simétrica: A = Aᵀ","a₁₂ tem que igualar a₂₁ = "+sgn(b),"Logo x = "+sgn(b)]} }},
+{id:"sarrus",ava:1,nome:"Determinante · Sarrus",frase:"Principais somam, secundárias subtraem. Escreve as 3 parcelas de cada lado antes de somar — o erro clássico é sinal.",
+ gen(){const m=pick([[[2,1,0],[1,3,1],[0,1,2]],[[1,2,3],[0,1,4],[5,6,0]],[[3,0,2],[2,1,0],[1,4,2]],[[1,-1,2],[2,0,1],[0,3,1]],[[2,0,1],[1,2,0],[0,1,3]]]);
+  const{det,p,s}=det3(m);
+  return{q:"Calcule o determinante por Sarrus: "+mat(m),options:optsNum(det),correct:sgn(det),
+   why:"Soma as diagonais principais e subtrai as secundárias, parcela por parcela.",
+   steps:["Principais: "+p.map(sgn).join(" + ")+" = "+sgn(p[0]+p[1]+p[2]),
+          "Secundárias: "+s.map(sgn).join(" + ")+" = "+sgn(s[0]+s[1]+s[2]),
+          "det = "+sgn(p[0]+p[1]+p[2])+" − ("+sgn(s[0]+s[1]+s[2])+") = "+sgn(det)]} }},
+{id:"laplace",ava:1,nome:"Determinante · Laplace",frase:"Laplace: escolhe a linha/coluna com mais zeros; sinal alterna (+ − + −) a partir do canto +.",
+ gen(){const a=pick([2,3,-2,4]);const sub=pick([[[1,2],[3,4]],[[2,1],[1,3]],[[1,0],[2,2]],[[3,1],[0,2]]]);
+  const m=[[a,0,0,0],[rnd(-2,3),sub[0][0],sub[0][1],rnd(-2,3)],[rnd(-2,3),sub[1][0],sub[1][1],rnd(-2,3)],[rnd(-2,3),0,0,1]];
+  const det=a*det2(sub)*1;
+  return{q:"Calcule por Laplace (olha a primeira linha): "+mat(m),options:optsNum(det),correct:sgn(det),
+   why:"A primeira linha só tem um elemento não nulo, então sobra um termo só: "+sgn(a)+" vezes o menor complementar.",
+   steps:["Linha 1: só o "+sgn(a)+" na posição (1,1), sinal +","Menor: det de "+mat(sub)+" = "+sgn(det2(sub))+" (a última linha do menor é 0 0 1)","det = "+sgn(a)+" · "+sgn(det2(sub))+" = "+sgn(det)]} }},
+{id:"vandermonde",ava:1,nome:"Vandermonde",frase:"Vandermonde = produto de todas as diferenças (nó maior − nó menor), sem repetir par.",
+ gen(){const ns=shuffle([0,1,2,3,4,5]).slice(0,3).sort((x,y)=>x-y);const[a,b,c]=ns;
+  const det=(b-a)*(c-a)*(c-b);
+  return{q:"Determinante de Vandermonde com nós "+a+", "+b+" e "+c+" vale:",options:optsNum(det),correct:sgn(det),
+   why:"Multiplica todas as diferenças entre os nós, maior menos menor.",
+   steps:["Diferenças: ("+b+"−"+a+"), ("+c+"−"+a+"), ("+c+"−"+b+")","Produto: "+(b-a)+" · "+(c-a)+" · "+(c-b),"= "+det]} }},
+{id:"inversa",ava:1,nome:"Matriz inversa",frase:"Inversa 2×2: troca a diagonal principal, inverte o sinal da outra, divide tudo pelo det. Só existe se det ≠ 0.",
+ gen(){const m=pick([[[2,1],[1,1]],[[1,2],[0,1]],[[3,1],[2,1]],[[1,-1],[2,1]],[[2,0],[1,2]]]);
+  const d=det2(m);const inv=[[m[1][1],-m[0][1]],[-m[1][0],m[0][0]]];
+  const fmt=x=>mat(x.map(r=>r.map(v=>frac(v,d))));
+  const wrongs=[mat([[m[0][0],-m[0][1]],[-m[1][0],m[1][1]]].map(r=>r.map(v=>frac(v,d)))),
+                mat(inv),mat([[inv[0][1],inv[0][0]],[inv[1][1],inv[1][0]]].map(r=>r.map(v=>frac(v,d)))),
+                mat([[-inv[0][0],inv[0][1]],[inv[1][0],-inv[1][1]]].map(r=>r.map(v=>frac(v,d)))),
+                mat([[inv[1][1],inv[1][0]],[inv[0][1],inv[0][0]]].map(r=>r.map(v=>frac(v,d))))];
+  return{q:"A inversa de A = "+mat(m)+" é:",options:optsFrom(fmt(inv),wrongs),correct:fmt(inv),
+   why:"det(A) = "+sgn(d)+" ≠ 0, então a inversa existe: troca a principal, inverte o sinal da secundária e divide pelo det.",
+   steps:["det(A) = "+sgn(d),"Troca principal e inverte sinal da outra: "+mat(inv),"Divide tudo por "+sgn(d)+": "+fmt(inv)]} }},
+{id:"cramer",ava:1,nome:"Sistema · Cramer",frase:"Cramer: x = detX/det, y = detY/det — troca a coluna da incógnita pelos termos independentes. Se det = 0, Cramer não resolve.",
+ gen(){const x=rnd(-3,4),y=rnd(-3,4);const a=rnd(1,3),b=pick([-2,-1,1,2]),c=pick([-2,1,2,3]),d=rnd(1,3);
+  const det=a*d-b*c;if(det===0)return this.gen();
+  const e=a*x+b*y,f=c*x+d*y;const askX=Math.random()<.5;
+  return{q:"Resolva por Cramer: "+a+"x "+(b<0?"− "+Math.abs(b):"+ "+b)+"y = "+sgn(e)+" e "+sgn(c)+"x + "+d+"y = "+sgn(f)+". Quanto vale "+(askX?"x":"y")+"?",
+   options:optsNum(askX?x:y),correct:sgn(askX?x:y),
+   why:"det = "+sgn(det)+". Troca a coluna do "+(askX?"x":"y")+" pelos termos independentes e divide pelo det.",
+   steps:["det = "+a+"·"+d+" − ("+sgn(b)+")·("+sgn(c)+") = "+sgn(det),
+          (askX?"detX = "+sgn(e)+"·"+d+" − ("+sgn(b)+")·("+sgn(f)+") = "+sgn(e*d-b*f)
+               :"detY = "+a+"·"+sgn(f)+" − "+sgn(e)+"·("+sgn(c)+") = "+sgn(a*f-e*c)),
+          (askX?"x":"y")+" = "+frac(askX?e*d-b*f:a*f-e*c,det)]} }},
+{id:"subespaco",ava:2,nome:"Subespaço vetorial",frase:"Provar subespaço, nessa ordem: 1) zero satisfaz; 2) u+v continua; 3) k·u continua.",
+ gen(){const cases=[
+   {w:"W = {(x, y) : x + y = 0}",ok:true,why:"Zero satisfaz (0+0=0), soma e múltiplo preservam x + y = 0.",base:"Base {(1, −1)}, dimensão 1."},
+   {w:"W = {(x, y) : y = 2x}",ok:true,why:"Zero satisfaz, soma e múltiplo preservam y = 2x.",base:"Base {(1, 2)}, dimensão 1."},
+   {w:"W = {(x, y) : x + y = 1}",ok:false,why:"O zero não satisfaz: 0 + 0 ≠ 1. Cai na primeira checagem."},
+   {w:"W = {(x, y) : x ≥ 0}",ok:false,why:"Multiplicar por k negativo sai do conjunto: (−1)·(1, 0) = (−1, 0) ∉ W."},
+   {w:"W = {(x, y) : x·y = 0}",ok:false,why:"Soma quebra: (1, 0) e (0, 1) estão, mas (1, 1) não está."}];
+  const c=pick(cases);
+  if(c.ok&&Math.random()<.4)return{q:c.w+" é subespaço. Qual a base e a dimensão?",
+   options:optsFrom(c.base,["Base {(1, 1)}, dimensão 1.","Base {(1, 0), (0, 1)}, dimensão 2.","Não tem base, dimensão 0."]),
+   correct:c.base,why:c.why+" Um vetor gerador basta: dimensão 1.",
+   steps:["Zero satisfaz a condição ✓","Soma e múltiplo preservam ✓","Um gerador só ⇒ base com 1 vetor, dim 1"]};
+  return{q:c.w+" é subespaço vetorial?",
+   options:optsFrom(c.ok?"Sim, passa nas 3 checagens":"Não, falha numa checagem",
+     [c.ok?"Não, falha numa checagem":"Sim, passa nas 3 checagens","Sim, porque contém vetores","Não, porque é pequeno demais"]),
+   correct:c.ok?"Sim, passa nas 3 checagens":"Não, falha numa checagem",why:c.why,
+   steps:["1) O zero satisfaz?","2) u, v ∈ W ⇒ u + v ∈ W?","3) k·u ∈ W? (põe o k em evidência)"]} }},
+{id:"combinacao",ava:2,nome:"Combinação linear",frase:"Combinação linear: monta a·v₁ + b·v₂ = v e resolve o sistema. Achou a e b, está no espaço gerado.",
+ gen(){const a=rnd(-3,4),b=rnd(-3,4);const v1=[1,0],v2=pick([[1,1],[0,1],[2,1],[1,-1]]);
+  const v=[a*v1[0]+b*v2[0],a*v1[1]+b*v2[1]];
+  return{q:"Escreva ("+v.map(sgn).join(", ")+") como combinação de ("+v1.join(", ")+") e ("+v2.map(sgn).join(", ")+"): os coeficientes (a, b) são:",
+   options:optsFrom("("+sgn(a)+", "+sgn(b)+")",["("+sgn(b)+", "+sgn(a)+")","("+sgn(a+1)+", "+sgn(b)+")","("+sgn(a)+", "+sgn(b-1)+")","("+sgn(a-1)+", "+sgn(b)+")","("+sgn(a)+", "+sgn(b+1)+")"]),
+   correct:"("+sgn(a)+", "+sgn(b)+")",
+   why:"a·("+v1.join(", ")+") + b·("+v2.map(sgn).join(", ")+") = ("+v.map(sgn).join(", ")+") resolvendo dá a = "+sgn(a)+", b = "+sgn(b)+".",
+   steps:["Monta a·v₁ + b·v₂ = v","Resolve o sistema (começa pela equação mais simples)","a = "+sgn(a)+", b = "+sgn(b)]} }},
+{id:"ldli",ava:2,nome:"LD ou LI",frase:"LD: um é combinação/múltiplo do outro. LI: só a combinação trivial zera. Atalho: det ≠ 0 ⇒ LI, det = 0 ⇒ LD.",
+ gen(){if(Math.random()<.5){const u=[rnd(1,3),rnd(1,3)],k=pick([2,3,-2]);const v=[u[0]*k,u[1]*k];
+   return{q:"Os vetores ("+u.join(", ")+") e ("+v.map(sgn).join(", ")+") são:",options:optsFrom("LD — um é múltiplo do outro",["LI — det ≠ 0","Base do ℝ²","Ortogonais"]),
+    correct:"LD — um é múltiplo do outro",why:"("+v.map(sgn).join(", ")+") = "+sgn(k)+"·("+u.join(", ")+"), então são linearmente dependentes.",
+    steps:["Procura múltiplo: "+sgn(k)+"·("+u.join(", ")+") = ("+v.map(sgn).join(", ")+")","Um é combinação do outro ⇒ LD"]}}
+  const m=pick([[[1,0],[0,1]],[[1,2],[3,1]],[[2,1],[1,1]],[[1,-1],[2,1]]]);const d=det2(m);
+  return{q:"Os vetores ("+m[0].map(sgn).join(", ")+") e ("+m[1].map(sgn).join(", ")+") são:",
+   options:optsFrom("LI — det = "+sgn(d)+" ≠ 0",["LD — um é múltiplo do outro","LD — det = 0","Não dá para saber"]),
+   correct:"LI — det = "+sgn(d)+" ≠ 0",why:"Determinante "+sgn(d)+" ≠ 0, então nenhum é múltiplo do outro: LI.",
+   steps:["Monta a matriz com os vetores","det = "+sgn(d)+" ≠ 0","det ≠ 0 ⇒ LI"]} }},
+{id:"base",ava:2,nome:"Base e dimensão",frase:"2 vetores LI em ℝ² formam base de ℝ². Base = LI + gera o espaço; dimensão = nº de vetores da base.",
+ gen(){const cases=[
+   {q:"(1, 2) e (3, 1) formam base de ℝ²?",ok:"Sim — det = −5 ≠ 0, são LI",why:"2 vetores LI em ℝ² formam base de ℝ².",steps:["det = 1·1 − 2·3 = −5 ≠ 0","LI em ℝ² com 2 vetores","Logo é base, dim ℝ² = 2"]},
+   {q:"(2, 4) e (1, 2) formam base de ℝ²?",ok:"Não — são LD (um é o dobro do outro)",why:"(2, 4) = 2·(1, 2): LD não forma base.",steps:["(2, 4) = 2·(1, 2) ⇒ LD","Base precisa ser LI","Não é base"]},
+   {q:"Qual a dimensão de W = {(x, y) : y = 3x}?",ok:"1 — base {(1, 3)}",why:"Todo vetor de W é múltiplo de (1, 3): um gerador, dimensão 1.",steps:["(x, 3x) = x·(1, 3)","Base {(1, 3)}","Dimensão 1"]}];
+  const c=pick(cases);
+  return{q:c.q,options:optsFrom(c.ok,["Sim — qualquer par de vetores é base","Não — base precisa de 3 vetores","Dimensão 2, sempre"]),correct:c.ok,why:c.why,steps:c.steps} }},
+{id:"transformacao",ava:3,nome:"Transformação linear",frase:"T linear: T(u+v) = T(u)+T(v) e T(k·u) = k·T(u). Termo constante ou produto de variáveis ⇒ não é linear; T(0) ≠ 0 denuncia na hora.",
+ gen(){const cases=[
+   {t:"T(x, y) = (x + y, x − y)",ok:true,why:"Sem constante e sem produto: passa nas duas checagens."},
+   {t:"T(x, y) = (2x, 3y)",ok:true,why:"Só múltiplos das variáveis: é linear."},
+   {t:"T(x, y) = (x + 1, y)",ok:false,why:"Tem termo constante: T(0, 0) = (1, 0) ≠ 0. Não é linear."},
+   {t:"T(x, y) = (x·y, x)",ok:false,why:"Tem produto de variáveis (x·y): não é linear."},
+   {t:"T(x) = x + 1",ok:false,why:"Termo constante: T(0) = 1 ≠ 0. Não é linear."}];
+  const c=pick(cases);
+  return{q:c.t+" é transformação linear?",
+   options:optsFrom(c.ok?"Sim, é linear":"Não é linear",[c.ok?"Não é linear":"Sim, é linear","Só se x e y forem positivos","Depende do vetor"]),
+   correct:c.ok?"Sim, é linear":"Não é linear",why:c.why,
+   steps:["Testa T(0): tem que dar 0","Sem constante e sem produto de variáveis?","Confirma T(u+v) e T(k·u)"]} }},
+{id:"nucleo",ava:3,nome:"Núcleo Ker(T)",frase:"Núcleo: resolve T(v) = 0, isola em função da variável livre e escreve Ker(T) = { t·(vetor) : t ∈ ℝ }. Núcleo só com o zero ⇒ T injetora.",
+ gen(){const cases=[
+   {q:"T(x, y) = (x + y, x − y). Qual o núcleo?",ok:"Só o (0, 0) — T é injetora",why:"x + y = 0 e x − y = 0 só têm a solução x = y = 0.",steps:["x + y = 0 e x − y = 0","Somando: 2x = 0 ⇒ x = 0, y = 0","Ker(T) = {(0, 0)} ⇒ injetora"]},
+   {q:"T(x, y) = (2x, 0). Qual o núcleo?",ok:"{(0, t) : t ∈ ℝ} — o eixo y",why:"2x = 0 ⇒ x = 0 e y fica livre.",steps:["T(x, y) = 0 ⇒ 2x = 0","x = 0, y livre = t","Ker(T) = { t·(0, 1) }"]},
+   {q:"T(x, y, z) = (x − y, z). Qual o núcleo?",ok:"{ t·(1, 1, 0) : t ∈ ℝ }",why:"x = y e z = 0: sobra um parâmetro livre t.",steps:["x − y = 0 ⇒ x = y; z = 0","Faz y = t: (t, t, 0)","Ker(T) = { t·(1, 1, 0) }"]},
+   {q:"Numa questão da AVA III, o núcleo saiu com z = −2x/3 e y = 2x. Como escreve o Ker(T)?",ok:"{ t·(3, 6, −2) : t ∈ ℝ }",why:"Faz x = 3t para sumir a fração: (3t, 6t, −2t) = t·(3, 6, −2).",steps:["(x, 2x, −2x/3) com x = 3t","= (3t, 6t, −2t)","Ker(T) = { t·(3, 6, −2) }"]}];
+  const c=pick(cases);
+  return{q:c.q,options:optsFrom(c.ok,["{ t·(1, 0) : t ∈ ℝ }","O espaço todo","Não existe núcleo"]),correct:c.ok,why:c.why,steps:c.steps} }},
+{id:"imagem",ava:3,nome:"Imagem Im(T)",frase:"Imagem = gerado pelas imagens da base — na prática, as colunas da matriz de T. Um gerador só: Im(T) = { t·(vetor) }.",
+ gen(){const cases=[
+   {q:"T(x, y) = (2x, 0). Qual a imagem?",ok:"{(t, 0) : t ∈ ℝ} — o eixo x",why:"A segunda coordenada é sempre 0; a primeira varia livre.",steps:["T(x, y) = (2x, 0)","Faz t = 2x","Im(T) = { t·(1, 0) }"]},
+   {q:"T(x, y) = (x + y, 2x + 2y). Qual a imagem?",ok:"{ t·(1, 2) : t ∈ ℝ }",why:"A segunda coordenada é sempre o dobro da primeira.",steps:["Faz t = x + y","T = (t, 2t)","Im(T) = { t·(1, 2) }"]},
+   {q:"T(x, y) = (x + y, x − y). Qual a imagem?",ok:"ℝ² inteiro — colunas LI",why:"As colunas (1, 1) e (1, −1) são LI e geram ℝ².",steps:["Colunas da matriz: (1, 1) e (1, −1)","det ≠ 0 ⇒ LI","Im(T) = ℝ²"]}];
+  const c=pick(cases);
+  return{q:c.q,options:optsFrom(c.ok,["Só o vetor zero","{ t·(0, 1) : t ∈ ℝ }","Não dá para saber"]),correct:c.ok,why:c.why,steps:c.steps} }}
+];
+
+/* ============ fixação da teoria: definição + passo a passo ============ */
+const TEORIA={
+lei:{def:["Na lei de formação aᵢⱼ, i é a linha e j é a coluna; monta-se elemento por elemento substituindo i e j.","Na lei de formação, i é a coluna e j é a linha.","A lei de formação só vale para a diagonal principal."],
+ passo:["Identificar linha i e coluna j → substituir na regra → conferir a diagonal por último.","Substituir j primeiro e depois trocar linha por coluna.","Calcular o determinante antes de montar a matriz."],
+ vf:["Certo: a₂₁ fica na linha 2, coluna 1.","Errado: a₂₁ fica na linha 1, coluna 2."]},
+simetrica:{def:["Matriz simétrica é aquela em que A = Aᵀ: elementos espelhados na diagonal principal são iguais.","Matriz simétrica é aquela com todos os elementos iguais.","Matriz simétrica é aquela com diagonal principal zerada."],
+ passo:["Comparar a₁₂ com a₂₁ (e demais pares espelhados) → igualar → resolver para a incógnita.","Somar a diagonal principal e igualar a zero.","Trocar linhas por colunas e somar as matrizes."],
+ vf:["Certo: numa simétrica 2×2, a₁₂ = a₂₁.","Errado: numa simétrica, a₁₂ = −a₂₁ sempre."]},
+sarrus:{def:["Sarrus calcula determinante 3×3 somando diagonais principais e subtraindo as secundárias.","Sarrus calcula a inversa de matriz 3×3.","Sarrus só funciona em matriz 2×2."],
+ passo:["Escrever as 3 parcelas principais → as 3 secundárias → principais menos secundárias, cuidando do sinal.","Somar todas as diagonais sem trocar sinal.","Multiplicar a diagonal principal e parar."],
+ vf:["Certo: em Sarrus, secundárias entram subtraindo.","Errado: em Sarrus, todas as diagonais somam."]},
+laplace:{def:["Laplace expande o determinante por uma linha ou coluna, usando cofatores com sinal alternado.","Laplace é somar todos os elementos da matriz.","Laplace só serve para matriz diagonal."],
+ passo:["Escolher linha/coluna com mais zeros → sinal (+ − + −) a partir do canto + → elemento × menor complementar.","Escolher a linha com menos zeros para treinar.","Ignorar o sinal do cofator."],
+ vf:["Certo: a posição (1,2) tem sinal − no cofator.","Errado: todo cofator tem sinal +."]},
+vandermonde:{def:["Vandermonde: determinante é o produto de todas as diferenças entre os nós (maior − menor), sem repetir par.","Vandermonde: determinante é a soma dos nós.","Vandermonde: determinante é o produto dos nós."],
+ passo:["Listar os nós da segunda linha → montar cada diferença maior−menor → multiplicar todas.","Somar os nós e elevar ao quadrado.","Multiplicar só a primeira e a última diferença."],
+ vf:["Certo: nós 1, 2 e 3 dão (2−1)(3−1)(3−2) = 2.","Errado: nós repetidos dão determinante diferente de zero."]},
+inversa:{def:["Inversa 2×2: troca a diagonal principal, inverte o sinal da outra e divide tudo pelo determinante; só existe se det ≠ 0.","Inversa é a matriz transposta.","Inversa existe mesmo com det = 0."],
+ passo:["Calcular det → se det ≠ 0, trocar principal e inverter sinal da secundária → dividir pelo det.","Dividir pelo det antes de calcular o det.","Trocar as duas diagonais sem mexer nos sinais."],
+ vf:["Certo: se det = 0, a matriz não tem inversa.","Errado: det = 0 significa inversa igual à identidade."]},
+cramer:{def:["Cramer: x = detX/det e y = detY/det, trocando a coluna da incógnita pelos termos independentes; exige det ≠ 0.","Cramer: x = det/detX.","Cramer funciona mesmo com det = 0."],
+ passo:["Calcular det → montar detX e detY trocando a coluna certa → dividir cada um pelo det.","Trocar a linha dos termos independentes.","Somar detX com detY e dividir por 2."],
+ vf:["Certo: para achar y, troca-se a coluna do y pelos termos independentes.","Errado: para achar x, troca-se a coluna do y."]},
+subespaco:{def:["Subespaço: conjunto que contém o zero e é fechado para soma e para multiplicação por escalar.","Subespaço: qualquer conjunto de vetores.","Subespaço: conjunto sem o vetor zero."],
+ passo:["1) zero satisfaz? → 2) u+v continua? → 3) k·u continua? Nessa ordem.","Começar pelo múltiplo e pular o zero.","Testar um vetor qualquer e concluir."],
+ vf:["Certo: se o zero não satisfaz a condição, já não é subespaço.","Errado: x + y = 1 é subespaço porque é uma reta."]},
+combinacao:{def:["Combinação linear é escrever um vetor como soma de múltiplos de outros: v = a·v₁ + b·v₂.","Combinação linear é somar as coordenadas sem coeficientes.","Combinação linear só existe com coeficientes positivos."],
+ passo:["Montar a·v₁ + b·v₂ = v → igualar coordenadas → resolver o sistema para a e b.","Somar v₁ com v₂ e comparar.","Chutar coeficientes inteiros até fechar."],
+ vf:["Certo: achou a e b, o vetor está no espaço gerado por v₁ e v₂.","Errado: coeficiente negativo invalida a combinação."]},
+ldli:{def:["LD: um vetor é combinação dos outros. LI: só a combinação trivial (coeficientes zero) dá o vetor zero.","LD significa vetores diferentes.","LI significa vetores iguais."],
+ passo:["Procurar múltiplo/combinação → ou montar a matriz e olhar o det: det ≠ 0 ⇒ LI, det = 0 ⇒ LD.","Medir o tamanho dos vetores.","Somar os vetores e ver se dá par."],
+ vf:["Certo: (2,4) e (1,2) são LD.","Errado: det ≠ 0 indica vetores LD."]},
+base:{def:["Base é conjunto LI que gera o espaço; dimensão é o número de vetores da base.","Base é qualquer conjunto de vetores do espaço.","Dimensão é o número de coordenadas de um vetor qualquer."],
+ passo:["Testar se é LI (det ≠ 0 em ℝ²) → conferir se gera o espaço → contar os vetores para a dimensão.","Contar coordenadas e chamar de base.","Juntar vetores até encher a página."],
+ vf:["Certo: 2 vetores LI em ℝ² formam base de ℝ².","Errado: vetores LD podem formar base se forem muitos."]},
+transformacao:{def:["T é linear se T(u+v) = T(u)+T(v) e T(k·u) = k·T(u); sem termo constante nem produto de variáveis.","T é linear se tiver termo constante.","T é linear se T(0) ≠ 0."],
+ passo:["Testar T(0) = 0 → procurar constante ou produto de variáveis → confirmar soma e múltiplo.","Testar só um vetor e concluir.","Olhar se a fórmula é curta."],
+ vf:["Certo: T(x) = x + 1 não é linear, pois T(0) = 1.","Errado: x·y é termo linear porque são duas variáveis."]},
+nucleo:{def:["Núcleo Ker(T) é o conjunto dos vetores que T manda no zero: resolve-se T(v) = 0.","Núcleo é o conjunto das imagens de T.","Núcleo é sempre o espaço todo."],
+ passo:["Igualar T(v) = 0 → resolver o sistema → isolar na variável livre → escrever Ker(T) = { t·(vetor) }.","Igualar T(v) a um vetor qualquer.","Chutar t = 1 e parar."],
+ vf:["Certo: núcleo só com o zero indica T injetora.","Errado: núcleo grande indica T injetora."]},
+imagem:{def:["Imagem Im(T) é o conjunto dos resultados de T, gerado pelas imagens da base (colunas da matriz).","Imagem é o conjunto que T manda no zero.","Imagem é sempre só o vetor zero."],
+ passo:["Olhar as colunas da matriz de T → ver o que elas geram → escrever Im(T) = { t·(vetor) } ou o espaço todo.","Resolver T(v) = 0.","Somar núcleo com imagem."],
+ vf:["Certo: colunas LI em ℝ² geram imagem = ℝ² inteiro.","Errado: imagem e núcleo são o mesmo conjunto."]}
+};
+function teoriaQuestao(rule){
+ const t=TEORIA[rule.id];const tipo=pick(["def","passo","vf"]);
+ if(tipo==="vf"){const certa=t.vf[0];
+  return{q:"Certo ou errado? "+certa.replace(/^Certo: /,""),options:["Certo","Errado"],correct:"Certo",
+   why:certa,steps:["Lê a afirmação com calma","Compara com a definição da regra","Marca certo ou errado sem chutar"]}}
+ const lista=tipo==="def"?t.def:t.passo;
+ return{q:(tipo==="def"?"Qual é a definição correta de ":"Qual é o passo a passo correto em ")+rule.nome+"?",
+  options:lista.slice(),correct:lista[0],
+  why:(tipo==="def"?"Definição: ":"Passo a passo: ")+lista[0],
+  steps:lista[0].split("→").map(x=>x.trim()).filter(Boolean)}}
+
+const AVAS={1:"AVA I · Matrizes, determinante e sistemas",2:"AVA II · Subespaço, combinação e LD/LI",3:"AVA III · Transformação, núcleo e imagem"};
+
+/* ============ estado salvo no aparelho ============ */
+const KEY="bugarena-algebra-v1";
+let save;try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){save={}}
+save.pontos=save.pontos||0;save.regras=save.regras||{};save.erros=save.erros||[];save.fases=save.fases||{};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function dominada(id){const r=save.regras[id];return r&&r.ok>=2&&r.ok>=r.total*0.6}
+function fraca(id){const r=save.regras[id];return r&&r.total>=2&&!dominada(id)}
+
+/* ============ sessão ============ */
+let sess=null,timerOn=false,timerInt=null;
+function novaQuestao(rule){const g=rule.gen();return{rule,g,options:shuffle(g.options)}}
+function iniciar(tipo,queue,label){
+ sess={tipo,queue:queue.slice(),label,i:0,vidas:5,combo:0,acertos:0,inicio:Date.now(),respondida:false,feitas:[]};
+ $("home").style.display="none";$("final").classList.remove("show");$("game").style.display="block";
+ clearInterval(timerInt);
+ if(timerOn){timerInt=setInterval(()=>{const s=Math.floor((Date.now()-sess.inicio)/1000);
+  $("g-tempo").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},500)}
+ mostrarQuestao();window.scrollTo({top:0,behavior:"smooth"})}
+function mostrarQuestao(){
+ const item=sess.queue[sess.i];sess.atual=novaQuestao(item);sess.respondida=false;
+ $("bar-fill").style.width=(sess.i/sess.queue.length*100)+"%";
+ $("g-progresso").textContent=sess.label+" · questão "+(sess.i+1)+" de "+sess.queue.length;
+ if(!timerOn)$("g-tempo").textContent="";
+ $("q-fase").textContent=AVAS[item.ava];$("q-regra").textContent=item.nome;
+ $("q-text").innerHTML=sess.atual.g.q;
+ $("feedback").className="feedback";$("fb-skel").classList.remove("show");$("btn-skel").textContent="Ver esqueleto";
+ const box=$("q-opts");box.innerHTML="";
+ sess.atual.options.forEach(op=>{const b=document.createElement("button");b.className="opt";b.innerHTML=op;
+  b.onclick=()=>responder(b,op);box.appendChild(b)});
+ hud()}
+function responder(btn,op){
+ if(sess.respondida)return;sess.respondida=true;
+ const{rule,g}=sess.atual;const ok=op===g.correct;
+ [...$("q-opts").children].forEach(b=>{b.disabled=true;
+  if(b.innerHTML===g.correct)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
+ const reg=save.regras[rule.id]=save.regras[rule.id]||{ok:0,total:0};reg.total++;
+ if(ok){reg.ok++;sess.acertos++;sess.combo++;const ganho=100+25*(sess.combo-1);save.pontos+=ganho;
+  save.erros=save.erros.filter(id=>id!==rule.id);
+  $("fb-title").innerHTML="✅ Acertou! +"+ganho+" pontos"+(sess.combo>1?' <span class="combo">combo ×'+sess.combo+"</span>":"");
+ }else{sess.combo=0;sess.vidas--;if(!save.erros.includes(rule.id))save.erros.push(rule.id);
+  $("fb-title").textContent="❌ Quase. A certa está em verde — olha a regra:"}
+ sess.feitas.push({rule,ok});persist();
+ $("fb-why").textContent=g.why;$("fb-frase").textContent="📌 "+rule.frase;
+ $("fb-steps").innerHTML=g.steps.map(s=>"<li>"+s+"</li>").join("");
+ $("feedback").className="feedback show "+(ok?"ok":"bad");
+ $("btn-next").textContent=sess.i+1>=sess.queue.length?"Ver resultado →":"Próxima →";
+ hud()}
+$("btn-skel").onclick=()=>{const s=$("fb-skel");s.classList.toggle("show");
+ $("btn-skel").textContent=s.classList.contains("show")?"Esconder esqueleto":"Ver esqueleto"};
+$("btn-next").onclick=()=>{sess.i++;
+ if(sess.i>=sess.queue.length||sess.vidas<=0)terminar();else mostrarQuestao()};
+$("btn-quit").onclick=()=>voltarMapa();
+function terminar(){
+ clearInterval(timerInt);$("game").style.display="none";
+ if(sess.tipo==="trilha"&&sess.acertos>=Math.ceil(sess.queue.length/2))save.fases[sess.ava]=true;
+ persist();
+ const total=sess.feitas.length,nota=sess.tipo==="prova"?sess.acertos*2:null;
+ $("final-title").textContent=sess.vidas<=0?"Energia zerou — mas cada erro virou revisão 💪":
+   sess.tipo==="prova"?(sess.acertos>=2?"🎉 Meta batida: "+sess.acertos+" de 5 certas!":"Faltou pouco: "+sess.acertos+" de 5"):
+   "Fase concluída: "+sess.acertos+" de "+total+" certas";
+ $("final-text").textContent=(nota!==null?"Nota simulada: "+nota+" (2 por questão). A meta é 2 certas inteiras — e nunca deixar questão em branco, ponto parcial conta. ":"")
+  +"Erros de hoje estão guardados em “Revisar meus erros” para fixar a regra.";
+ const okIds=[...new Set(sess.feitas.filter(f=>f.ok).map(f=>f.rule.id))];
+ const badIds=[...new Set(sess.feitas.filter(f=>!f.ok).map(f=>f.rule.id))];
+ const chip=(id,cls)=>'<span class="chip '+cls+'">'+RULES.find(r=>r.id===id).nome+"</span>";
+ $("final-ok").innerHTML=okIds.length?okIds.map(id=>chip(id,"ok")).join(""):'<span class="chip">—</span>';
+ $("final-bad").innerHTML=badIds.length?badIds.map(id=>chip(id,"bad")).join(""):'<span class="chip ok">Nenhuma. Limpo! 🏆</span>';
+ $("final").classList.add("show");montarMapa();hud();
+ window.scrollTo({top:0,behavior:"smooth"})}
+function voltarMapa(){clearInterval(timerInt);$("game").style.display="none";
+ $("final").classList.remove("show");$("home").style.display="block";montarMapa();hud()}
+
+/* ============ modos ============ */
+function filaTrilha(){for(const ava of[1,2,3])if(!save.fases[ava])return{ava,rules:RULES.filter(r=>r.ava===ava)};
+ return{ava:3,rules:shuffle(RULES).slice(0,7)}}
+$("m-trilha").onclick=()=>{const f=filaTrilha();sess=null;
+ iniciar("trilha",f.rules,"Trilha · "+AVAS[f.ava].split("·")[0].trim());sess.ava=f.ava};
+$("m-prova").onclick=()=>{const fila=[...shuffle(RULES.filter(r=>r.ava===1)).slice(0,2),
+ ...shuffle(RULES.filter(r=>r.ava===2)).slice(0,2),...shuffle(RULES.filter(r=>r.ava===3)).slice(0,1)];
+ iniciar("prova",shuffle(fila),"Modo prova")};
+$("m-teoria").onclick=()=>{const fila=shuffle(RULES.flatMap(r=>[{...r,nome:r.nome+" · teoria",gen:()=>teoriaQuestao(r)},{...r,nome:r.nome+" · teoria",gen:()=>teoriaQuestao(r)}]));
+ iniciar("teoria",fila,"Fixação da teoria")};
+$("m-erros").onclick=()=>{const rules=save.erros.map(id=>RULES.find(r=>r.id===id)).filter(Boolean);
+ if(!rules.length){alert("Nenhum erro guardado ainda. Joga a trilha primeiro — o que errar cai aqui para revisar.");return}
+ iniciar("erros",rules,"Revisão de erros")};
+$("m-tempo").onclick=e=>{timerOn=!timerOn;
+ e.currentTarget.querySelector("b").textContent="⏱ Timer: "+(timerOn?"ligado":"desligado")};
+$("final-again").onclick=()=>{if(sess&&sess.tipo==="prova")$("m-prova").click();
+ else if(sess&&sess.tipo==="erros")$("m-erros").click();else if(sess&&sess.tipo==="teoria")$("m-teoria").click();else $("m-trilha").click()};
+$("final-home").onclick=voltarMapa;
+
+/* ============ mapa e HUD ============ */
+function montarMapa(){
+ const w=$("worlds");w.innerHTML="";
+ [1,2,3].forEach(ava=>{const rules=RULES.filter(r=>r.ava===ava);
+  const div=document.createElement("div");div.className="world";
+  div.innerHTML="<h3>"+AVAS[ava]+(save.fases[ava]?" 🏆":"")+"</h3><p>"+
+   (ava===1?"Lei de formação, simétrica, Sarrus, Laplace, Vandermonde, inversa e Cramer.":
+    ava===2?"Subespaço nas 3 checagens, combinação linear, LD/LI e base.":
+    "Transformação linear, núcleo e imagem — as frases prontas da prova.")+"</p>";
+  const nodes=document.createElement("div");nodes.className="nodes";
+  rules.forEach((r,i)=>{if(i)nodes.insertAdjacentHTML("beforeend",'<span class="arrow">→</span>');
+   const b=document.createElement("button");
+   b.className="node"+(dominada(r.id)?" done":fraca(r.id)?" weak":"");
+   const reg=save.regras[r.id];
+   b.innerHTML=(dominada(r.id)?"✓ ":"")+r.nome+(reg?' <small>'+reg.ok+"/"+reg.total+"</small>":"");
+   b.title="Treinar só "+r.nome;
+   b.onclick=()=>iniciar("treino",[r,r,r],"Treino · "+r.nome);
+   nodes.appendChild(b)});
+  div.appendChild(nodes);
+  const play=document.createElement("button");play.className="play";
+  play.textContent="▶ Jogar a fase "+["","I","II","III"][ava]+" ("+rules.length+" questões)";
+  play.onclick=()=>{iniciar("trilha",rules,"Trilha · AVA "+["","I","II","III"][ava]);sess.ava=ava};
+  div.appendChild(play);w.appendChild(div)});
+ $("erros-info").textContent=save.erros.length?
+  save.erros.length+" regra(s) para reforçar: "+save.erros.map(id=>RULES.find(r=>r.id===id).nome).join(", ")+".":
+  "Refaça só o que você errou, até a regra fixar."}
+function hud(){$("hud-pontos").textContent=save.pontos;
+ $("hud-vidas").textContent=sess?"♥".repeat(Math.max(sess.vidas,0))+"♡".repeat(5-Math.max(sess.vidas,0)):"♥♥♥♥♥";
+ $("hud-combo").textContent="×"+(sess&&sess.combo?sess.combo:1);
+ $("hud-regras").textContent=RULES.filter(r=>dominada(r.id)).length+"/"+RULES.length}
+montarMapa();hud();
+</script>
+</body>
+</html>
