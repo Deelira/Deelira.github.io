@@ -2,40 +2,57 @@
 <title>Infraestrutura Cloud — Plano Profissional</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0d0d0f;color:#f5f5f7}
-.wrap{max-width:560px;margin:0 auto;padding:48px 22px 64px}
+.wrap{max-width:640px;margin:0 auto;padding:48px 22px 64px}
 .eyebrow{letter-spacing:.42em;font-size:11px;color:#c9a45c;text-align:center}
 h1{text-align:center;font-size:34px;margin:14px 0 8px}.sub{text-align:center;color:#b9b2a4;line-height:1.6}
 .card{background:#16161a;border:1px solid rgba(201,164,92,.35);border-radius:24px;padding:28px;margin-top:32px}
 .preco{text-align:center;font-size:46px;font-weight:800}.preco small{font-size:16px;color:#b9b2a4;font-weight:500}
-ul{list-style:none;padding:0;margin:24px 0;line-height:2;color:#e8e2d4}
-li:before{content:"✓ ";color:#c9a45c;font-weight:700}
+h2{font-size:17px;margin:28px 0 10px;color:#e8dcc0}
+p,li{color:#d8d2c4;line-height:1.65;font-size:15px}
+ul{padding-left:20px;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.spec{background:#101014;border:1px solid rgba(245,245,247,.08);border-radius:16px;padding:16px}
+.spec b{display:block;font-size:20px;color:#fff}.spec span{color:#a49c8a;font-size:13px;line-height:1.5}
 .btn{display:block;text-align:center;padding:16px;border-radius:14px;font-weight:700;text-decoration:none;margin-top:12px}
 .pix{background:#c9a45c;color:#141005}.cartao{background:transparent;color:#f5f5f7;border:1px solid rgba(245,245,247,.35)}
 .nota{text-align:center;color:#8f887a;font-size:13px;margin-top:18px;line-height:1.6}
 footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
 </style></head><body><div class="wrap">
 <div class="eyebrow">INFRAESTRUTURA CLOUD</div>
 <h1>Plano Profissional</h1>
-<p class="sub">Banco de dados profissional, backup diário e alta disponibilidade para sistemas em produção.</p>
+<p class="sub">Banco de dados profissional, backup diário e alta disponibilidade para sistemas em produção — sem travar no meio do uso.</p>
 <div class="card">
 <div class="preco">R$ 299<small>/mês</small></div>
+
+<h2>Como funciona</h2>
+<p>Seu sistema roda sobre um banco de dados dedicado em nuvem, hospedado em datacenter no Brasil (São Paulo), perto dos seus usuários — resposta rápida, sem depender de servidor fora do país. A configuração, a migração e o cuidado contínuo ficam por nossa conta: você só assina e usa.</p>
+<p>Além do banco principal, uma <strong>cópia reserva automática</strong> dos dados é gerada e guardada fora dele. Se o serviço principal oscilar, seu sistema continua abrindo pela cópia — ninguém fica sem acesso.</p>
+
+<h2>Especificações</h2>
+<div class="grid">
+<div class="spec"><b>PostgreSQL</b><span>Banco de dados profissional, o mesmo padrão usado por grandes plataformas</span></div>
+<div class="spec"><b>2 GB de RAM</b><span>Memória dedicada ao banco, o dobro do plano básico</span></div>
+<div class="spec"><b>SSD NVMe</b><span>Armazenamento rápido, leitura e escrita sem gargalo</span></div>
+<div class="spec"><b>São Paulo</b><span>Datacenter no Brasil, baixa latência para seus usuários</span></div>
+<div class="spec"><b>Backup diário</b><span>Cópia automática todo dia, com retenção de 7 dias</span></div>
+<div class="spec"><b>Cópia reserva</b><span>Espelho automático fora do banco principal, atualizado em minutos</span></div>
+<div class="spec"><b>Alta disponibilidade</b><span>Feito para picos: centenas de acessos e downloads ao mesmo tempo</span></div>
+<div class="spec"><b>HTTPS</b><span>Conexão criptografada de ponta a ponta</span></div>
+</div>
+
+<h2>O que está incluso</h2>
 <ul>
-<li>Banco profissional com o dobro de força</li>
-<li>Backup automático todo dia</li>
-<li>Alta disponibilidade em picos de acesso</li>
-<li>Cópia reserva automática dos dados</li>
-<li>Configuração e cuidado de tudo inclusos</li>
+<li>Banco profissional configurado e migrado sem parar seu sistema</li>
+<li>Backup automático diário e cópia reserva</li>
+<li>Monitoramento de saúde do serviço</li>
+<li>Ajustes de desempenho quando o uso crescer</li>
+<li>Suporte direto com quem cuida da infraestrutura</li>
 </ul>
-<a class="btn pix" href="#" id="btn-pix">Assinar no Pix</a>
-<a class="btn cartao" href="#" id="btn-cartao">Assinar no cartão de crédito</a>
+
+<a class="btn pix" href="https://mpago.la/1fLodmC">Assinar no Pix</a>
+<a class="btn cartao" href="https://mpago.la/1fLodmC">Assinar no cartão de crédito</a>
 <p class="nota">Cobrança mensal recorrente. Cancele quando quiser, sem multa.</p>
 </div>
 <footer>Infraestrutura Cloud · Plano Profissional</footer>
-</div>
-<script>
-var LINKS={pix:"https://mpago.la/1fLodmC",cartao:"https://mpago.la/1fLodmC"};
-function assinar(tipo){if(LINKS[tipo]){location.href=LINKS[tipo];return}
-alert("Assinatura quase pronta — chama o Alisson no WhatsApp que ele te manda o link de pagamento na hora.")}
-document.getElementById("btn-pix").onclick=function(e){e.preventDefault();assinar("pix")};
-document.getElementById("btn-cartao").onclick=function(e){e.preventDefault();assinar("cartao")};
-</script></body></html>
+</div></body></html>
