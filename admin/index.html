@@ -1552,7 +1552,7 @@ function fotografosDoEvento(){
     var n=comando.fotos.filter(function(foto){
       return String(foto.fotografo||"").toLowerCase()===String(f.nome||"").toLowerCase();
     }).length;
-    return {nome:f.nome,pastaConfigurada:!!f.pasta,fotos:n};
+    return {nome:f.nome,pastaConfigurada:!!f.pasta||n>0,fotos:n};
   });
 }
 function calcularAlertas(){
