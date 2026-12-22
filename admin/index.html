@@ -1148,7 +1148,7 @@ function aplicarSeloLive(estado){
   if(badge){badge.className="badge"+(aoVivo?"":" neutro");badge.innerHTML=aoVivo?'<span class="pulse"></span> AO VIVO':esc(rotuloEstadoEvento(estado).toUpperCase())}
   if(selo){selo.className="badge"+(aoVivo?"":" neutro");selo.innerHTML=aoVivo?'<span class="pulse"></span> MONITORANDO':esc(rotuloEstadoEvento(estado).toUpperCase())}
   if(titulo)titulo.textContent=aoVivo?"Diagnóstico ao vivo":"Diagnóstico do evento";
-  if(rotulo)rotulo.textContent=aoVivo?"online agora":estado==="aguardando"?"online após as primeiras fotos":"online só no dia do evento";
+  if(rotulo)rotulo.textContent="online agora";
 }
 var diagnosticoAberto=false,manifestoCache={},manifestoUltimaLeitura={},liveEssencialCache={};
 try{liveEssencialCache=JSON.parse(localStorage.getItem("central-live-essencial")||"{}")}catch(e){}
@@ -1300,9 +1300,8 @@ function atualizarLive(forcarManifesto){
       if(optEvento)optEvento.textContent=(ev.nome||codigo)+" · "+rotuloEstadoEvento(estado)}
     aplicarSeloLive(estado);
     var onlineBruto=res[2].status==="fulfilled"&&typeof res[2].value==="number"?res[2].value:null;
-    var online=aoVivo?onlineBruto:null;
-    if(aoVivo)atualizarContadorAnimado("k-online",online,"live:"+codigo+":ao-vivo",true);
-    else $("k-online").textContent="—";
+    var online=onlineBruto;
+    atualizarContadorAnimado("k-online",online,"live:"+codigo+":ao-vivo",true);
     /* Máximo simultâneo (exclusivo do Live Fotos): pico de pessoas ao
        mesmo tempo no evento. Fonte principal é o servidor
        (live_metricas.pico_simultaneo, atualizado a cada heartbeat —
