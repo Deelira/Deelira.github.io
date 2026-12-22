@@ -62,15 +62,15 @@ footer{text-align:center;color:#6f948a;font-size:12px;margin-top:32px}
 
 <script>
 var PLANOS=[
-{nome:'Essencial',usd:35,real:198,ram:'1 GB de RAM dedicada',desc:'Para sistema começando, com poucos acessos por dia.',link:'https://mpago.la/2acMwQG',
+{nome:'Essencial',usd:25,real:140,ram:'1 GB de RAM dedicada',desc:'Para sistema começando, com poucos acessos por dia.',link:'https://mpago.la/2acMwQG',
  como:'Seu sistema roda sobre banco PostgreSQL dedicado em datacenter em São Paulo, com backup diário e cópia reserva automática fora do banco principal. Configuração e migração por nossa conta.',
  specs:[['PostgreSQL','Banco profissional em nuvem'],['1 GB RAM','Memória dedicada'],['SSD NVMe','Leitura e escrita rápidas'],['São Paulo','Baixa latência no Brasil']],
  pico:'Segura uso normal'},
-{nome:'Profissional',usd:53,real:299,ram:'2 GB de RAM dedicada',desc:'Para sistema em produção, com gente usando todo dia.',link:'https://mpago.la/1fLodmC',
+{nome:'Profissional',usd:42,real:240,ram:'2 GB de RAM dedicada',desc:'Para sistema em produção, com gente usando todo dia.',link:'https://mpago.la/1fLodmC',
  como:'Banco PostgreSQL dedicado em São Paulo com o dobro de memória do Essencial, backup diário, cópia reserva automática e fôlego para picos de acesso e downloads ao mesmo tempo. Configuração, migração e cuidado contínuo por nossa conta.',
  specs:[['PostgreSQL','Banco profissional em nuvem'],['2 GB RAM','O dobro do Essencial'],['SSD NVMe','Sem gargalo de disco'],['Alta disponibilidade','Picos sem travar']],
  pico:'Segura o pico'},
-{nome:'Performance',usd:109,real:617,ram:'4 GB de RAM dedicada',desc:'Para evento grande e uso pesado, prioridade máxima.',link:'https://mpago.la/2xWPtVc',
+{nome:'Performance',usd:62,real:350,ram:'4 GB de RAM dedicada',desc:'Para evento grande e uso pesado, prioridade máxima.',link:'https://mpago.la/2xWPtVc',
  como:'O máximo da linha: banco PostgreSQL dedicado com 4 GB de RAM em São Paulo, backup diário, cópia reserva automática e prioridade total em eventos grandes, com centenas de acessos simultâneos.',
  specs:[['PostgreSQL','Banco profissional em nuvem'],['4 GB RAM','Quatro vezes o Essencial'],['SSD NVMe','Velocidade máxima'],['Prioridade máxima','Evento grande sem cair']],
  pico:'Prioridade total'}];
@@ -97,4 +97,25 @@ document.getElementById('abrir').onclick=function(){var p=PLANOS[atual];
 document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 render();
-</script></body></html>
+</script>
+<div id="login" style="position:fixed;inset:0;background:#071414;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="max-width:420px;width:100%;background:#0b2222;border:1px solid rgba(62,230,196,.35);border-radius:24px;padding:30px">
+<div style="text-align:center;letter-spacing:.4em;font-size:11px;color:#3ee6c4">INFRAESTRUTURA CLOUD</div>
+<h2 style="text-align:center;margin:14px 0 6px">Identifique-se para ver os planos</h2>
+<p style="text-align:center;color:#a8c4bd;line-height:1.6">Use o mesmo login e senha do seu painel administrativo.</p>
+<input id="li-email" type="email" placeholder="E-mail do painel" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(238,247,244,.25);background:#071a1a;color:#eef7f4;margin-top:14px">
+<input id="li-senha" type="password" placeholder="Senha" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(238,247,244,.25);background:#071a1a;color:#eef7f4;margin-top:10px">
+<button id="li-entrar" class="btn assinar">Entrar e ver planos</button>
+<p id="li-erro" style="text-align:center;color:#ff9c9c;min-height:20px"></p>
+</div></div>
+<script>
+var SB='https://xlwtwfnfkpsuktjhlraf.supabase.co',AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q';
+if(sessionStorage.getItem('infra-cliente'))document.getElementById('login').style.display='none';
+document.getElementById('li-entrar').onclick=async function(){
+ var email=document.getElementById('li-email').value.trim(),senha=document.getElementById('li-senha').value;
+ var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha})});
+ if(r.ok){sessionStorage.setItem('infra-cliente',email);document.getElementById('login').style.display='none'}
+ else document.getElementById('li-erro').textContent='Login ou senha não conferem. Use o acesso do seu painel.';
+};
+</script>
+</body></html>
