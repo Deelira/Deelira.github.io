@@ -87,7 +87,7 @@ footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
 <script>
 var m=document.getElementById('modal');
 document.getElementById('abrir-assinar').onclick=function(){m.style.display='flex'};
-document.querySelectorAll('.plano').forEach(function(b){b.onclick=function(){var prof=b.dataset.plano.indexOf('Profissional')===0;document.querySelector('#modal p').innerHTML=b.dataset.plano+'<br>Cancele quando quiser, sem multa.';document.querySelectorAll('#modal a.btn').forEach(function(a){a.href=prof?'https://mpago.la/1fLodmC':'https://wa.me/5583993323222?text='+encodeURIComponent('Quero assinar a Infraestrutura Cloud '+b.dataset.plano)});m.style.display='flex'}});
+document.querySelectorAll('.plano').forEach(function(b){b.onclick=function(){var link=b.dataset.plano.indexOf('Profissional')===0?'https://mpago.la/1fLodmC':(b.dataset.plano.indexOf('Essencial')===0?'https://mpago.la/2acMwQG':'https://mpago.la/2xWPtVc');document.querySelector('#modal p').innerHTML=b.dataset.plano+'<br>Cancele quando quiser, sem multa.';document.querySelectorAll('#modal a.btn').forEach(function(a){a.href=link});m.style.display='flex'}});
 document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 </script></body></html>
