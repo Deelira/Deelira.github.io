@@ -50,9 +50,22 @@ footer{text-align:center;color:#6f6a5e;font-size:12px;margin-top:36px}
 <li>Suporte direto com quem cuida da infraestrutura</li>
 </ul>
 
-<a class="btn pix" href="https://mpago.la/1fLodmC">Assinar no Pix</a>
-<a class="btn cartao" href="https://mpago.la/1fLodmC">Assinar no cartão de crédito</a>
+<button class="btn pix" id="abrir-assinar" style="width:100%;border:0;cursor:pointer;font-size:16px">Assinar agora — R$ 299/mês</button>
 <p class="nota">Cobrança mensal recorrente. Cancele quando quiser, sem multa.</p>
 </div>
 <footer>Infraestrutura Cloud · Plano Profissional</footer>
-</div></body></html>
+</div><div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:20px">
+<div style="background:#16161a;border:1px solid rgba(201,164,92,.4);border-radius:24px;padding:28px;max-width:420px;width:100%">
+<div style="text-align:center;letter-spacing:.35em;font-size:11px;color:#c9a45c">INFRAESTRUTURA CLOUD</div>
+<h2 style="text-align:center;margin:12px 0 4px;color:#fff">Como você quer assinar?</h2>
+<p style="text-align:center;color:#b9b2a4;margin:0 0 18px">Plano Profissional · R$ 299/mês<br>Cancele quando quiser, sem multa.</p>
+<a class="btn pix" href="https://mpago.la/1fLodmC">Assinar no Pix</a>
+<a class="btn cartao" href="https://mpago.la/1fLodmC">Assinar no cartão de crédito</a>
+<button id="fechar" style="display:block;margin:16px auto 0;background:none;border:0;color:#8f887a;cursor:pointer;font-size:14px">Voltar</button>
+</div></div>
+<script>
+var m=document.getElementById('modal');
+document.getElementById('abrir-assinar').onclick=function(){m.style.display='flex'};
+document.getElementById('fechar').onclick=function(){m.style.display='none'};
+m.onclick=function(e){if(e.target===m)m.style.display='none'};
+</script></body></html>
