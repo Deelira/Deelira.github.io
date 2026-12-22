@@ -288,9 +288,33 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
 .diagnostico-modal{position:fixed;inset:0;z-index:80;overflow:auto;background:rgba(0,0,0,.72);padding:18px}.diagnostico-modal .comando{max-width:1100px;margin:24px auto}.diagnostico-fechar{float:right}
+
+#loading-sistema{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d0d0f;color:#f5f5f7;transition:opacity .45s ease;font-family:Inter,system-ui,sans-serif}
+#loading-sistema .ls-marca{font-size:clamp(26px,6vw,42px);font-weight:800;letter-spacing:.12em;text-align:center}
+#loading-sistema .ls-marca small{display:block;font-size:11px;letter-spacing:.42em;color:#c9a45c;margin-top:6px}
+#loading-sistema .ls-anel{width:52px;height:52px;border-radius:50%;border:4px solid rgba(201,164,92,.25);border-top-color:#c9a45c;animation:ls-girar .9s linear infinite}
+#loading-sistema p{margin:0;font-size:14px;color:#b9b2a4;letter-spacing:.06em}
+#loading-sistema.sumindo{opacity:0;pointer-events:none}
+@keyframes ls-girar{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="loading-sistema" role="status" aria-label="Carregando os dados do sistema">
+  <div class="ls-marca">ALISSON LIRA<small>SISTEMAS E DESIGN</small></div>
+  <div class="ls-anel" aria-hidden="true"></div>
+  <p>Carregando os dados do sistema</p>
+</div>
+<script>
+(function(){var el=document.getElementById("loading-sistema");if(!el)return;
+  var inicio=Date.now();
+  function sair(){el.classList.add("sumindo");setTimeout(function(){el.remove()},500)}
+  var t=setInterval(function(){
+    if(document.readyState==="complete"&&Date.now()-inicio>700){clearInterval(t);sair()}
+    else if(Date.now()-inicio>9000){clearInterval(t);sair()}
+  },180);
+})();
+</script>
+
 <div id="login">
   <form class="card loginbox" id="login-form">
     <div class="logo"><span class="eyebrow">Painel administrativo</span><div class="brand">Alisson Lira<span>.</span></div><p class="sub">Administração dos sistemas</p></div>
