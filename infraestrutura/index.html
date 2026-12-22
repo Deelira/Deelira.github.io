@@ -55,6 +55,7 @@ footer{text-align:center;color:#6f948a;font-size:12px;margin-top:32px}
 <div style="text-align:center;letter-spacing:.35em;font-size:11px;color:#3ee6c4">INFRAESTRUTURA CLOUD</div>
 <h2 style="text-align:center;margin:12px 0 4px">Como você quer assinar?</h2>
 <p id="m-plano" style="text-align:center;color:#a8c4bd"></p>
+<input id="m-email" type="email" placeholder="E-mail para receber as faturas" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(238,247,244,.25);background:#071a1a;color:#eef7f4;margin-top:14px">
 <a class="btn assinar" id="m-pix" href="#">Assinar no Pix</a>
 <a class="btn cartao" id="m-cartao" href="#">Assinar no cartão de crédito</a>
 <button id="fechar" style="display:block;margin:16px auto 0;background:none;border:0;color:#8fb3aa;cursor:pointer">Voltar</button>
@@ -94,6 +95,7 @@ document.getElementById('abrir').onclick=function(){var p=PLANOS[atual];
  document.getElementById('m-plano').innerHTML='Plano '+p.nome+' · US$ '+p.usd+'/mês (≈ R$ '+p.real+')<br>Cancele quando quiser, sem multa.';
  document.getElementById('m-pix').href=p.link;document.getElementById('m-cartao').href=p.link;
  m.style.display='flex'};
+document.querySelectorAll('#m-pix,#m-cartao').forEach(function(a){a.onclick=function(e){var em=document.getElementById('m-email').value.trim();if(!em||em.indexOf('@')<0){e.preventDefault();document.getElementById('m-email').focus();document.getElementById('m-email').style.borderColor='#ff9c9c'}else localStorage.setItem('infra-email-fatura',em)}});
 document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 render();
