@@ -1368,6 +1368,7 @@ function atualizarLive(forcarManifesto){
       comando.acessos=acessos;comando.downloads=downloads;comando.online=online;comando.pico=pico;
       comando.latencia=Math.round(performance.now()-leituraInicio);comando.ultimaLeitura=Date.now();
     }
+    atualizarStatusContextualCorujeta(false);
     return{ok:true,codigo:codigo,evento:ev};
   }).catch(function(e){
     registrar("erro","Falha ao atualizar o AO VIVO: "+String(e&&e.message||e));
