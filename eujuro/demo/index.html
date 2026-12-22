@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ana &amp; Pedro — Eu Juro</title>
+<script src="https://alissonlira.com.br/loading.js" data-tema="claro" data-variante="elegante" data-marca="Ana & Pedro" data-subtitulo="Eu Juro" data-frase="Preparando o grande dia"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--creme:#faf6ef;--dourado:#b08d4f;--dourado2:#8f6f38;--texto:#3d3428;--suave:#7a6f5e;--card:#fffdf8;--linha:#e8dcc4}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:var(--creme);color:var(--texto)}
+h1,h2,h3{font-family:"Cormorant Garamond",serif}
+.demo-faixa{background:#3d3428;color:#f3ead7;text-align:center;padding:9px;font-size:13px}
+.hero{text-align:center;padding:64px 20px 40px;background:linear-gradient(180deg,#f6efdd,var(--creme))}
+.hero .pre{letter-spacing:4px;text-transform:uppercase;font-size:12px;color:var(--dourado2);font-weight:600}
+.hero h1{font-size:clamp(52px,11vw,96px);line-height:1}.hero h1 em{color:var(--dourado);font-style:italic}
+.hero .data{font-family:"Cormorant Garamond",serif;font-size:26px;margin-top:12px}
+.contagem{display:flex;gap:12px;justify-content:center;margin:30px 0 8px;flex-wrap:wrap}
+.contagem div{background:var(--card);border:1px solid var(--linha);border-radius:16px;min-width:76px;padding:14px 8px}
+.contagem b{font-family:"Cormorant Garamond",serif;font-size:36px;display:block;color:var(--dourado2)}
+.contagem span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--suave)}
+section{max-width:900px;margin:auto;padding:48px 20px}
+section h2{font-size:clamp(34px,6vw,48px);text-align:center;margin-bottom:10px}
+.orn{text-align:center;color:var(--dourado);letter-spacing:8px;margin-bottom:22px}
+p.texto{color:var(--suave);line-height:1.75;text-align:center;max-width:640px;margin:auto;font-size:17px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.galeria figure{border-radius:18px;overflow:hidden;border:1px solid var(--linha);aspect-ratio:4/5;background:linear-gradient(160deg,#e9dcc0,#cbb27f);display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Cormorant Garamond",serif;font-size:28px;font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:28px;text-align:center}
+.card h3{font-size:28px;margin-bottom:8px}.card p{color:var(--suave);line-height:1.6}
+.btn{display:inline-block;background:var(--dourado);color:#fff;padding:13px 28px;border-radius:999px;text-decoration:none;font-weight:600;border:none;cursor:pointer;font-size:15px;margin-top:16px}
+.btn:hover{background:var(--dourado2)}
+form{max-width:520px;margin:auto;background:var(--card);border:1px solid var(--linha);border-radius:22px;padding:30px}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid var(--linha);border-radius:12px;font-family:Inter;font-size:15px;background:#fff}
+form .btn{width:100%}
+.presente .valor{font-family:"Cormorant Garamond",serif;font-size:34px;color:var(--dourado2);font-weight:600}
+.recado{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:22px;margin-bottom:14px}
+.recado b{font-family:"Cormorant Garamond",serif;font-size:22px}.recado p{color:var(--suave);margin-top:4px;line-height:1.6}
+.modal{position:fixed;inset:0;background:rgba(40,32,20,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.aberto{display:flex}.modal-caixa{background:var(--card);border-radius:24px;padding:34px 28px;max-width:420px;width:100%;text-align:center}
+.pix-codigo{background:#f3ead7;border:1px dashed var(--dourado);border-radius:12px;padding:14px;font-size:12px;word-break:break-all;margin:16px 0}
+footer{text-align:center;padding:36px 20px;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+footer a{color:var(--dourado2);text-decoration:none;font-weight:600}
+.ok{background:#e9f4ec;border:1px solid #bcd8c4;color:#2e6b44;border-radius:14px;padding:16px;text-align:center;margin-top:18px;display:none}
+</style></head><body>
+<div class="demo-faixa">Demonstração Eu Juro — casal fictício, Pix de exemplo</div>
+<div class="hero"><div class="pre">Vamos nos casar</div><h1>Ana <em>&amp;</em> Pedro</h1>
+<div class="data" id="dataCasamento">12 de setembro de 2027 · Cajazeiras, PB</div>
+<div class="contagem"><div><b id="cd">–</b><span>dias</span></div><div><b id="ch">–</b><span>horas</span></div><div><b id="cm">–</b><span>min</span></div><div><b id="cs">–</b><span>seg</span></div></div>
+</div>
+<section><h2>Nossa história</h2><div class="orn">✦ ✦ ✦</div>
+<p class="texto" id="historia">Nos conhecemos numa festa junina em Cajazeiras, em 2019. Ele pediu pra dançar quadrilha, ela aceitou rindo — e nunca mais se soltaram. Depois de sete anos, dois cachorros e muitos planos, chegou a hora de dizer o sim mais importante das nossas vidas. Queremos você com a gente.</p></section>
+<section><h2>Galeria</h2><div class="orn">✦ ✦ ✦</div>
+<div class="galeria"><figure>Ana &amp; Pedro</figure><figure>2019</figure><figure>o pedido</figure><figure>pra sempre</figure></div>
+<p style="text-align:center;color:var(--suave);margin-top:14px;font-size:14px">No site de vocês, aqui entram as fotos do casal.</p></section>
+<section><h2>Cerimônia e festa</h2><div class="orn">✦ ✦ ✦</div>
+<div class="grid">
+<div class="card"><h3>Cerimônia</h3><p><b>16h30</b><br>Igreja Nossa Senhora de Fátima<br>Centro, Cajazeiras — PB</p><a class="btn" target="_blank" href="https://www.google.com/maps/search/Igreja+Nossa+Senhora+de+Fatima+Cajazeiras+PB">Ver no mapa</a></div>
+<div class="card"><h3>Festa</h3><p><b>18h</b><br>Espaço Jardim do Vale<br>Rodovia PB-393, Cajazeiras — PB</p><a class="btn" target="_blank" href="https://www.google.com/maps/search/Cajazeiras+PB">Ver no mapa</a></div>
+</div></section>
+<section id="confirmar"><h2>Confirme sua presença</h2><div class="orn">✦ ✦ ✦</div>
+<form id="formRsvp">
+<label>Seu nome completo</label><input id="rsvpNome" required placeholder="Ex.: Maria Silva">
+<label>Você vai?</label><select id="rsvpVai"><option value="sim">Sim, estarei lá</option><option value="nao">Não poderei ir</option></select>
+<label>Acompanhantes (além de você)</label><select id="rsvpAcomp"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<label>Recado pros noivos (opcional)</label><textarea id="rsvpRecado" rows="3" placeholder="Deixe uma mensagem carinhosa"></textarea>
+<button class="btn" type="submit">Confirmar presença</button>
+<div class="ok" id="rsvpOk">Presença registrada. Obrigado! Os noivos já conseguem ver no painel deles.</div>
+</form></section>
+<section><h2>Lista de presentes</h2><div class="orn">✦ ✦ ✦</div>
+<p class="texto" style="margin-bottom:28px">Sua presença é o maior presente. Se quiser presentear, escolha uma cota — cai direto no Pix dos noivos, sem taxa.</p>
+<div class="grid" id="presentes"></div></section>
+<section><h2>Recados</h2><div class="orn">✦ ✦ ✦</div><div id="recados"></div></section>
+<footer>Ana &amp; Pedro · 12.09.2027<br>Site feito no <b>Eu Juro</b> · <a href="https://alissonlira.com.br">Desenvolvido por Alisson Lira</a></footer>
+<div class="modal" id="modalPix"><div class="modal-caixa">
+<h3 style="font-size:30px" id="pixTitulo">Presentear</h3>
+<p style="color:var(--suave);margin-top:6px">Pix copia e cola <b>(demonstração)</b></p>
+<div class="pix-codigo" id="pixCodigo">00020126DEMONSTRACAO-EUJURO-ANAEPEDRO5204000053039865802BR5913ANAEPEDRO6009CAJAZEIRAS62070503***6304DEMO</div>
+<button class="btn" onclick="copiarPix()">Copiar código Pix</button><br>
+<button class="btn" style="background:transparent;color:var(--dourado2)" onclick="fecharPix()">Fechar</button>
+</div></div>
+<script>
+var PRESENTES=[
+ {nome:"Jantar romântico",valor:180,desc:"Um jantar a dois na lua de mel."},
+ {nome:"Diária do hotel",valor:350,desc:"Uma noite no hotel da lua de mel."},
+ {nome:"Passeio de barco",valor:220,desc:"Pôr do sol no mar, só os dois."},
+ {nome:"Jogo de panelas",valor:420,desc:"Pra estrear a cozinha nova."},
+ {nome:"Cota livre",valor:100,desc:"Qualquer valor, com carinho."},
+ {nome:"Lua de mel completa",valor:1000,desc:"A cota dos sonhos dos noivos."}];
+var RECADOS_PADRAO=[{nome:"Família Souza",texto:"Que alegria ver vocês chegando até aqui. Contem com a gente no grande dia!"},{nome:"Mariana, madrinha",texto:"Eu vi esse amor nascer na quadrilha. Vai ser o casamento mais lindo de Cajazeiras."}];
+function ler(k,p){try{return JSON.parse(localStorage.getItem(k))||p}catch(e){return p}}
+function salvar(k,v){localStorage.setItem(k,JSON.stringify(v))}
+var dados=ler("eujuro-demo-dados",null);
+if(dados&&dados.historia)document.getElementById("historia").textContent=dados.historia;
+var alvo=new Date("2027-09-12T16:30:00-03:00");
+function tick(){var d=alvo-new Date();if(d<0)d=0;
+ document.getElementById("cd").textContent=Math.floor(d/864e5);
+ document.getElementById("ch").textContent=Math.floor(d/36e5)%24;
+ document.getElementById("cm").textContent=Math.floor(d/6e4)%60;
+ document.getElementById("cs").textContent=Math.floor(d/1e3)%60}
+tick();setInterval(tick,1000);
+document.getElementById("presentes").innerHTML=PRESENTES.map(function(p,i){
+ return '<div class="card presente"><h3>'+p.nome+'</h3><p>'+p.desc+'</p><div class="valor">R$ '+p.valor.toFixed(2).replace(".",",")+'</div><button class="btn" onclick="abrirPix('+i+')">Presentear via Pix</button></div>'}).join("");
+function abrirPix(i){var p=PRESENTES[i];
+ document.getElementById("pixTitulo").textContent=p.nome+" — R$ "+p.valor.toFixed(2).replace(".",",");
+ document.getElementById("modalPix").classList.add("aberto");
+ var lista=ler("eujuro-demo-presentes",[]);lista.push({nome:p.nome,valor:p.valor,quando:new Date().toISOString(),status:"Pix aberto (demo)"});salvar("eujuro-demo-presentes",lista)}
+function fecharPix(){document.getElementById("modalPix").classList.remove("aberto")}
+function copiarPix(){navigator.clipboard&&navigator.clipboard.writeText(document.getElementById("pixCodigo").textContent)}
+function desenharRecados(){var extras=ler("eujuro-demo-recados",[]);
+ document.getElementById("recados").innerHTML=RECADOS_PADRAO.concat(extras).map(function(r){
+ return '<div class="recado"><b>'+r.nome.replace(/</g,"&lt;")+'</b><p>'+r.texto.replace(/</g,"&lt;")+'</p></div>'}).join("")}
+desenharRecados();
+document.getElementById("formRsvp").addEventListener("submit",function(e){e.preventDefault();
+ var nome=document.getElementById("rsvpNome").value.trim();if(!nome)return;
+ var conf=ler("eujuro-demo-confirmacoes",[]);
+ conf.push({nome:nome,vai:document.getElementById("rsvpVai").value,acompanhantes:+document.getElementById("rsvpAcomp").value,quando:new Date().toISOString()});
+ salvar("eujuro-demo-confirmacoes",conf);
+ var rec=document.getElementById("rsvpRecado").value.trim();
+ if(rec){var rs=ler("eujuro-demo-recados",[]);rs.push({nome:nome,texto:rec});salvar("eujuro-demo-recados",rs);desenharRecados()}
+ document.getElementById("rsvpOk").style.display="block";this.reset()});
+</script></body></html>
