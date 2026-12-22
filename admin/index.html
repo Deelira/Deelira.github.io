@@ -3329,7 +3329,7 @@ function verificarNotificacoes(){
 }
 renderNotif();
 
-setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},5000);
+setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},15000);
 /* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
    para visita/download novo aparecer com +1 sem pesar no banco. */
 setInterval(function(){
