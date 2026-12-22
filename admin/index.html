@@ -1236,6 +1236,27 @@ function renderThumbs(fotos,publico){
     if(!usados[img.getAttribute("data-src")])img.remove();
   });
 }
+/* Leitura leve a cada 5s: só online agora, máximo simultâneo e
+   downloads (consultas pequenas). O resto (fotos, acessos, taxa)
+   atualiza na leitura completa, mais espaçada, pra não sobrecarregar
+   o banco gratuito. */
+function atualizarLiveLeve(){
+  if(!codigoAtual||document.hidden)return;
+  var codigo=codigoAtual;
+  Promise.allSettled([
+    sb("live_metricas?codigo=eq."+encodeURIComponent(codigo)+"&select=downloads,pico_simultaneo"),
+    sbRpc("contar_online_live",{p_codigo:codigo})
+  ]).then(function(res){
+    if(codigo!==codigoAtual)return;
+    var met=res[0].status==="fulfilled"?(res[0].value||[])[0]:null;
+    var online=res[1].status==="fulfilled"&&typeof res[1].value==="number"?res[1].value:null;
+    if(online!=null)atualizarContadorAnimado("k-online",online,"live:"+codigo+":ao-vivo",true);
+    var picoSrv=met&&typeof met.pico_simultaneo==="number"?met.pico_simultaneo:0;
+    var pico=Math.max(picoSrv,online||0);
+    if(pico>0)$("k-pico").textContent=fmt(pico);
+    if(met&&met.downloads!=null)atualizarContadorAnimado("k-downloads",met.downloads,"live:"+codigo);
+  }).catch(function(){});
+}
 function atualizarLive(forcarManifesto){
   if(!codigoAtual)return Promise.resolve({ok:false,codigo:"",erro:"nenhum evento selecionado"});
   var codigo=codigoAtual;
@@ -3329,7 +3350,7 @@ function verificarNotificacoes(){
 }
 renderNotif();
 
-setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},15000);
+setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},30000);setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$('detalhe').hidden)atualizarLiveLeve()},5000);
 /* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
    para visita/download novo aparecer com +1 sem pesar no banco. */
 setInterval(function(){
