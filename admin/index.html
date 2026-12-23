@@ -576,7 +576,7 @@ var SISTEMAS=[
  {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com",contadores:["visita","login"]},
  {id:"luciano",desativado:true,nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
- {id:"drip",nome:"Drip Lira Look",desc:"Vitrine streetwear masculina e feminina — Shopee e Mercado Livre, com comissão.",url:"https://drip.alissonlira.com.br",admin:"https://drip.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
+ {id:"drip",nome:"Drip Lira Look",desc:"Vitrine streetwear masculina e feminina — Shopee e Mercado Livre, com comissão.",url:"https://drip.alissonlira.com.br",admin:"https://drip.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","clique_comprar","venda_confirmada"]},
  {id:"moto-jefferson",nome:"Jefferson Motos",desc:"Peças de moto em estoque com pedido pelo WhatsApp.",url:"https://moto-jefferson.alissonlira.com.br",admin:"https://moto-jefferson.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"eujuro",nome:"Eu Juro",desc:"Sites de casamento com confirmação de presença e presentes sem taxa.",url:"https://alissonlira.com.br/eujuro/",admin:"https://alissonlira.com.br/eujuro/admin.html",contadores:["visita","pedido_finalizado"]},
  {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas. Edite conteúdo, preços e identidades pelo PDF.",url:"https://alissonlira.com.br",admin:"/admin/portfolio.html",contadores:["visita"]}
@@ -1075,7 +1075,7 @@ $("fechar-diagnostico").addEventListener("click",fecharDiagnostico);
 $("diagnostico-modal").addEventListener("click",function(e){if(e.target===this)fecharDiagnostico()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&diagnosticoAberto)fecharDiagnostico()});
 /* ---------- Contadores por sistema (metricas_sistemas) ---------- */
-var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"]];
+var TIPOS=[["visita","visitas"],["login","logins"],["carrinho_criado","carrinhos criados"],["produto_adicionado","produtos adicionados"],["pedido_finalizado","pedidos finalizados"],["clique_comprar","cliques pra comprar"],["venda_confirmada","vendas confirmadas"]];
 function carregarMetricas(s,preservar){
   var tipos=TIPOS.filter(function(t){return (s.contadores||[]).indexOf(t[0])>=0});
   if(!tipos.length)return;
