@@ -576,7 +576,7 @@ var SISTEMAS=[
  {id:"bugarena",nome:"BugArena",desc:"Quiz de programação com duelos online e ranking.",url:"https://bugarena-yxdo.onrender.com",contadores:["visita","login"]},
  {id:"luciano",desativado:true,nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
- {id:"drip",nome:"DRIP",desc:"Vitrine de afiliado de moda — Shopee e Mercado Livre.",url:"https://drip.alissonlira.com.br",admin:"https://drip.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
+ {id:"drip",nome:"Drip Lira Look",desc:"Vitrine streetwear masculina e feminina — Shopee e Mercado Livre, com comissão.",url:"https://drip.alissonlira.com.br",admin:"https://drip.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"moto-jefferson",nome:"Jefferson Motos",desc:"Peças de moto em estoque com pedido pelo WhatsApp.",url:"https://moto-jefferson.alissonlira.com.br",admin:"https://moto-jefferson.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"eujuro",nome:"Eu Juro",desc:"Sites de casamento com confirmação de presença e presentes sem taxa.",url:"https://alissonlira.com.br/eujuro/",admin:"https://alissonlira.com.br/eujuro/admin.html",contadores:["visita","pedido_finalizado"]},
  {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas. Edite conteúdo, preços e identidades pelo PDF.",url:"https://alissonlira.com.br",admin:"/admin/portfolio.html",contadores:["visita"]}
@@ -839,6 +839,7 @@ function iconeDesktop(nome){
     camera:'<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
     presente:'<path d="M4 10h16v10H4zM12 10v10M4 10c-1.8 0-2.6-2.8-.8-4C5 4.8 8.4 6.4 12 10c3.6-3.6 7-5.2 8.8-4 1.8 1.2 1 4-.8 4"/>',
     portfolio:'<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
+    camiseta:'<path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z"/>',
     usuarios:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5M16 5.7a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/>',
     sala:'<path d="M4 19V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V19M4 19h16M8 15.5l2.5-3 2.2 2L16 10"/>',
     sino:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/>',
@@ -851,7 +852,7 @@ function iconeDesktop(nome){
 function nomeMenuDesktop(s){return s.id==="jobs"?"Jobs Fotografia":s.nome}
 function itemSistemaDesktop(s,i){
   var st=s.desativado?"off":statusAtual[i];
-  var icone=s.id==="jobs"?"camera":s.id==="sl-presents"?"presente":s.id==="portfolio"?"portfolio":"grade";
+  var icone=s.id==="jobs"?"camera":s.id==="sl-presents"?"presente":s.id==="drip"?"camiseta":s.id==="portfolio"?"portfolio":"grade";
   return '<button class="desktop-nav-item'+(s.desativado?" desativada":"")+'" type="button" data-menu-sistema="'+i+'" data-menu-id="'+esc(s.id)+'">'+iconeDesktop(icone)+
     '<span class="rotulo">'+esc(nomeMenuDesktop(s))+'</span>'+
     '<span class="mini-status"><span class="dot'+(st==="on"?" on":st==="off"?" off":"")+'" data-dot="'+i+'"></span><span data-st="'+i+'">'+(st==="on"?"no ar":st==="off"?"fora do ar":"conferindo…")+'</span></span></button>';
@@ -2164,6 +2165,7 @@ async function selecionarEventoCorujeta(termo){
 var ALIASES_SISTEMAS_CORUJETA={
   "jobs":["jobs fotografias","jobs fotografia","live fotos","jobs","job"],
   "sl-presents":["sl presents","slpresents","presents","loja da mae","sl"],
+  "drip":["drip lira look","lira look","drip","loja de roupa","streetwear"],
   "portfolio":["portfolio","pagina de vendas","pagina principal de vendas"],
   "bugarena":["bugarena","bug arena","quiz de programacao"],
   "casamento":["casamento ana e pedro","ana e pedro","casamento"],
@@ -2360,7 +2362,7 @@ function analisarComandosCorujeta(textoOriginal){
     if(melhor)add("abrirSistema",melhor.pos,{sistemaId:s.id});
   });
   if(!acoes.length&&/\b(abre|abrir|entra|entrar|acessa|acessar)\b[^]{0,35}\b(sistema|pagina)\b/.test(t))
-    add("ambiguo",t.search(/\b(abre|abrir|entra|entrar|acessa|acessar)\b/),{texto:"qual sistema, chefe? Jobs, SL Presents, Portfólio ou outro da lista?"});
+    add("ambiguo",t.search(/\b(abre|abrir|entra|entrar|acessa|acessar)\b/),{texto:"qual sistema, chefe? Jobs, SL Presents, Drip Lira Look, Portfólio ou outro da lista?"});
   if(!acoes.length&&/^(abre|abrir|entra|entrar|mostra|mostrar)( ai| agora| por favor)?$/.test(t))
     add("ambiguo",0,{texto:"abrir o quê, chefe? Me diz o sistema, a Sala de controle ou o evento."});
 
