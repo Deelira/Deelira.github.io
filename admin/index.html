@@ -296,6 +296,21 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 #loading-sistema p{margin:0;font-size:14px;color:#b9b2a4;letter-spacing:.06em}
 #loading-sistema.sumindo{opacity:0;pointer-events:none}
 @keyframes ls-girar{to{transform:rotate(360deg)}}
+
+/* Comentarios dos clientes por pagina (22/12/2026): so leitura. */
+.comlive-resumo{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.comlive-chip{border:1px solid rgba(128,128,128,.35);border-radius:999px;padding:5px 12px;font-size:.85em}
+.comlive-destaque{border:1px solid #c9a227;border-radius:14px;padding:14px 16px;margin:10px 0;background:rgba(201,162,39,.08)}
+.comlive-destaque .comlive-selo{color:#c9a227;font-weight:700;font-size:.85em;letter-spacing:.04em}
+.comlive-pagina{border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:12px 16px;margin:10px 0}
+.comlive-pagina summary{cursor:pointer;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:baseline}
+.comlive-item{border-top:1px solid rgba(128,128,128,.25);padding:10px 0}
+.comlive-item p{margin:6px 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.comlive-meta{opacity:.75;font-size:.85em}
+.comlive-status{border-radius:999px;padding:2px 9px;font-size:.78em;border:1px solid rgba(128,128,128,.4)}
+.comlive-status.aprovado{color:#2e9e5b;border-color:#2e9e5b}
+.comlive-status.pendente{color:#c98a1b;border-color:#c98a1b}
+.comlive-status.rejeitado{color:#c0392b;border-color:#c0392b}
 </style>
 </head>
 <body>
@@ -439,6 +454,12 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
     <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
   </div>
+</section>
+<section class="card" id="comentarios-live" style="margin-top:16px">
+  <h3>Comentários dos clientes</h3>
+  <p class="note" id="comentarios-live-nota">Separado por página do evento, atualiza sozinho.</p>
+  <div class="row"><button class="btn" type="button" onclick="atualizarComentariosLive(true)">Atualizar comentários</button></div>
+  <div id="comentarios-live-lista"><p class="note">Carregando comentários…</p></div>
 </section>
 <div class="diagnostico-modal" id="diagnostico-modal" hidden><section class="card comando" id="sala-controle" role="dialog" aria-modal="true" aria-labelledby="sala-titulo"><button class="btn diagnostico-fechar" id="fechar-diagnostico" type="button" aria-label="Fechar diagnóstico">Fechar ×</button>
   <div class="row">
@@ -1100,6 +1121,7 @@ var totaisLiveUltima=0;
 function atualizarTotaisLive(forcar){
   if(!forcar&&Date.now()-totaisLiveUltima<60000)return;
   totaisLiveUltima=Date.now();
+  atualizarComentariosLive();
   sbRpc("totais_live_fotos",{}).then(function(t){
     if(!t||typeof t!=="object")throw new Error("totais vazios");
     atualizarContadorAnimado("t-eventos",t.eventos,"totais-live");
@@ -1123,6 +1145,100 @@ function atualizarTotaisLive(forcar){
     }).catch(function(){});
   });
 }
+
+/* Comentarios dos clientes separados por pagina/evento
+   (22/12/2026): so leitura, moderacao existente intocada.
+   Fonte: RPC listar_comentarios_admin (admin autenticado). */
+var comentariosLiveUltima=0,comentariosLiveCarregando=false;
+function pontuarComentario(c){
+  var t=String(c.texto||"").toLowerCase(),pontos=Math.min(t.length,220);
+  if(c.status==="aprovado")pontos+=400;else if(c.status==="pendente")pontos+=80;else pontos-=400;
+  ["lindo","linda","maravilh","perfeit","incrivel","incrível","amei","ador","obrigad","parabens","parabéns","emocion","inesquec","top","show","massa","belissim","belíssim"].forEach(function(p){if(t.indexOf(p)>=0)pontos+=60});
+  return pontos;
+}
+function telefoneComentario(t){
+  var d=String(t||"").replace(/\D/g,"");
+  if(d.length===11)return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+  if(d.length===10)return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+  return d;
+}
+function atualizarComentariosLive(forcar){
+  var caixa=document.getElementById("comentarios-live-lista");
+  if(!caixa||comentariosLiveCarregando)return;
+  if(!forcar&&Date.now()-comentariosLiveUltima<60000)return;
+  comentariosLiveUltima=Date.now();comentariosLiveCarregando=true;
+  var nota=document.getElementById("comentarios-live-nota");
+  sb("eventos_live?select=codigo,nome,ativo&order=ativo.desc,codigo.asc").then(function(evs){
+    evs=(Array.isArray(evs)?evs:[]).filter(function(e){
+      return ["EXEMPLO2026","EXEMPLOCOMENTARIOS","PAGINATESTE","TESTEROSTO"].indexOf(e.codigo)<0});
+    return Promise.all(evs.map(function(ev){
+      return sbAuth.rpc("listar_comentarios_admin",{p_codigo:ev.codigo}).then(function(r){if(r.error)throw r.error;return r.data})
+        .then(function(cs){return{ev:ev,comentarios:Array.isArray(cs)?cs:[]}})
+        .catch(function(){return{ev:ev,comentarios:null}});
+    }));
+  }).then(function(paginas){
+    comentariosLiveCarregando=false;
+    var comComentarios=paginas.filter(function(p){return p.comentarios&&p.comentarios.length});
+    var todos=[];comComentarios.forEach(function(p){p.comentarios.forEach(function(c){todos.push({c:c,ev:p.ev})})});
+    var clientes={};todos.forEach(function(x){clientes[x.c.telefone||x.c.nome||x.c.id]=1});
+    caixa.innerHTML="";
+    var resumo=document.createElement("div");resumo.className="comlive-resumo";
+    [todos.length+" comentário(s)",Object.keys(clientes).length+" cliente(s) comentaram",
+     comComentarios.length+" página(s) com comentários",
+     todos.filter(function(x){return x.c.status==="pendente"}).length+" aguardando aprovação"]
+    .forEach(function(txt){var chip=document.createElement("span");chip.className="comlive-chip";chip.textContent=txt;resumo.appendChild(chip)});
+    caixa.appendChild(resumo);
+    if(!todos.length){
+      var vazio=document.createElement("p");vazio.className="note";
+      vazio.textContent="Nenhum cliente comentou ainda. Quando comentarem na página do evento, aparece aqui separado por página.";
+      caixa.appendChild(vazio);
+      if(nota)nota.textContent="Separado por página do evento, atualiza sozinho.";
+      return;
+    }
+    var melhor=todos.slice().sort(function(a,b){return pontuarComentario(b.c)-pontuarComentario(a.c)})[0];
+    function montarItem(x,destaque){
+      var item=document.createElement("div");item.className=destaque?"comlive-destaque":"comlive-item";
+      if(destaque){var selo=document.createElement("div");selo.className="comlive-selo";
+        selo.textContent="★ MELHOR COMENTÁRIO";item.appendChild(selo)}
+      var topo=document.createElement("div");
+      var quem=document.createElement("strong");quem.textContent=x.c.nome||"Cliente";topo.appendChild(quem);
+      topo.appendChild(document.createTextNode(" "));
+      var st=document.createElement("span");st.className="comlive-status "+x.c.status;
+      st.textContent={aprovado:"aprovado",pendente:"aguardando aprovação",rejeitado:"rejeitado"}[x.c.status]||x.c.status;
+      topo.appendChild(st);item.appendChild(topo);
+      var texto=document.createElement("p");texto.textContent=x.c.texto||"";item.appendChild(texto);
+      var meta=document.createElement("div");meta.className="comlive-meta";
+      meta.textContent=[destaque?(x.ev.nome||x.ev.codigo):"",telefoneComentario(x.c.telefone),
+        x.c.criado_em?new Date(x.c.criado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):""]
+        .filter(Boolean).join(" · ");
+      item.appendChild(meta);return item;
+    }
+    caixa.appendChild(montarItem(melhor,true));
+    comComentarios.sort(function(a,b){return b.comentarios.length-a.comentarios.length});
+    comComentarios.forEach(function(p,idx){
+      var det=document.createElement("details");det.className="comlive-pagina";if(idx===0)det.open=true;
+      var sum=document.createElement("summary");
+      var titulo=document.createElement("strong");titulo.textContent=p.ev.nome||p.ev.codigo;sum.appendChild(titulo);
+      var cont=document.createElement("span");cont.className="comlive-meta";
+      var cli={};p.comentarios.forEach(function(c){cli[c.telefone||c.nome||c.id]=1});
+      cont.textContent=p.comentarios.length+" comentário(s) · "+Object.keys(cli).length+" cliente(s) · "+
+        p.comentarios.filter(function(c){return c.status==="pendente"}).length+" aguardando";
+      sum.appendChild(cont);det.appendChild(sum);
+      var abrir=document.createElement("a");abrir.className="comlive-chip";
+      abrir.href="https://jobs-fotografias.alissonlira.com.br/evento.html?codigo="+encodeURIComponent(p.ev.codigo);
+      abrir.target="_blank";abrir.rel="noopener";abrir.textContent="Abrir página do evento";
+      abrir.style.cssText="display:inline-block;margin:10px 0;text-decoration:none";
+      det.appendChild(abrir);
+      p.comentarios.forEach(function(c){det.appendChild(montarItem({c:c,ev:p.ev},c.id===melhor.c.id&&p.ev.codigo===melhor.ev.codigo))});
+      caixa.appendChild(det);
+    });
+    if(nota)nota.textContent="Separado por página do evento, atualiza sozinho. Moderação continua no painel do Jobs, dentro do evento.";
+  }).catch(function(){
+    comentariosLiveCarregando=false;
+    if(nota)nota.textContent="Não consegui ler os comentários agora (precisa estar logado como admin).";
+  });
+}
+
 function manifestoPublicoCentral(codigo){
   return fetchComTimeout(SB_URL+"/functions/v1/live-fotos-publico/evento?codigo="+encodeURIComponent(codigo),
     {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"},20000)
