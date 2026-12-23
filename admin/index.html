@@ -40,6 +40,14 @@ h1{font-weight:800;letter-spacing:-.03em;margin:0;font-size:clamp(28px,4vw,44px)
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;margin:0 0 6px}
 .live{border:1px solid #ff6a2655;background:linear-gradient(160deg,#2a1a10,#161310 55%)}
+/* Abas do sistema Jobs (23/12/2026): AO VIVO e Resultados gerais
+   sao visoes separadas dentro do detalhe; o AO VIVO aprovado nao muda. */
+.abas-jobs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.abas-jobs .aba{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+.abas-jobs .aba:hover{border-color:#ff6a2688}
+.abas-jobs .aba.ativa{background:var(--gold);color:#161310;border-color:transparent;font-weight:800}
+.aba-resultados-cabeca{margin:16px 0 0}
+.aba-resultados-cabeca h2{margin:6px 0 6px}
 .livehead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-flex;gap:8px;align-items:center;background:#ff3b3022;border:1px solid #ff6b6b66;color:#ffb3ad;border-radius:999px;padding:7px 12px;font-weight:900;letter-spacing:.08em}
 .badge.neutro{background:#ffffff14;border-color:var(--line);color:var(--ink-soft)}
@@ -423,6 +431,10 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
       <div class="kpis" id="met-kpis" style="margin-bottom:0"></div>
     </section>
   <div id="detalhe-live" hidden>
+  <nav class="abas-jobs" aria-label="Visões do sistema Jobs">
+    <button type="button" class="aba ativa" id="aba-jobs-aovivo" aria-pressed="true" onclick="mostrarAbaJobs('aovivo')">AO VIVO</button>
+    <button type="button" class="aba" id="aba-jobs-resultados" aria-pressed="false" onclick="mostrarAbaJobs('resultados')">Resultados gerais</button>
+  </nav>
 <section class="card live" id="ao-vivo">
   <div class="livehead">
     <div><span class="badge neutro" id="live-badge">EVENTO</span><h2 style="margin-top:12px">Live Fotos — Jobs Fotografias</h2><p class="note" id="live-status">Conectando ao evento…</p></div>
@@ -443,24 +455,31 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a><button class="btn gold" id="abrir-diagnostico" type="button">Diagnóstico</button></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
-<section class="card" id="totais-live" style="margin-top:16px">
-  <h3>Live Fotos — números totais</h3>
-  <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p>
-  <div class="kpis" style="margin-bottom:0">
-    <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
-    <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
-    <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
-    <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
-    <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
-    <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
+  <div id="aba-resultados-gerais" hidden>
+    <div class="aba-resultados-cabeca">
+      <span class="tag">Live Fotos</span>
+      <h2>Resultados gerais</h2>
+      <p class="note">O desempenho somado de todos os eventos do Jobs: números totais e comentários dos clientes, atualizando sozinho.</p>
+    </div>
+  <section class="card" id="totais-live" style="margin-top:16px">
+    <h3>Live Fotos — números totais</h3>
+    <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p>
+    <div class="kpis" style="margin-bottom:0">
+      <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
+      <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
+      <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
+      <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
+      <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
+      <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
+    </div>
+  </section>
+  <section class="card" id="comentarios-live" style="margin-top:16px">
+    <h3>Comentários dos clientes</h3>
+    <p class="note" id="comentarios-live-nota">Separado por página do evento, atualiza sozinho.</p>
+    <div class="row"><button class="btn" type="button" onclick="atualizarComentariosLive(true)">Atualizar comentários</button></div>
+    <div id="comentarios-live-lista"><p class="note">Carregando comentários…</p></div>
+  </section>
   </div>
-</section>
-<section class="card" id="comentarios-live" style="margin-top:16px">
-  <h3>Comentários dos clientes</h3>
-  <p class="note" id="comentarios-live-nota">Separado por página do evento, atualiza sozinho.</p>
-  <div class="row"><button class="btn" type="button" onclick="atualizarComentariosLive(true)">Atualizar comentários</button></div>
-  <div id="comentarios-live-lista"><p class="note">Carregando comentários…</p></div>
-</section>
 <div class="diagnostico-modal" id="diagnostico-modal" hidden><section class="card comando" id="sala-controle" role="dialog" aria-modal="true" aria-labelledby="sala-titulo"><button class="btn diagnostico-fechar" id="fechar-diagnostico" type="button" aria-label="Fechar diagnóstico">Fechar ×</button>
   <div class="row">
     <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px" id="sala-titulo">Diagnóstico do evento</h2>
@@ -1000,6 +1019,18 @@ function aplicarHashDesktop(){
   else sincronizarMenuDesktop("todos");
 }
 window.addEventListener("hashchange",function(){if(entrou)aplicarHashDesktop()});
+/* Aba Resultados gerais do Jobs (23/12/2026): alterna entre o
+   AO VIVO aprovado (intocado) e os resultados de todos os eventos. */
+function mostrarAbaJobs(aba){
+  var resultados=aba==="resultados";
+  $("ao-vivo").hidden=resultados;
+  $("aba-resultados-gerais").hidden=!resultados;
+  $("aba-jobs-aovivo").classList.toggle("ativa",!resultados);
+  $("aba-jobs-aovivo").setAttribute("aria-pressed",String(!resultados));
+  $("aba-jobs-resultados").classList.toggle("ativa",resultados);
+  $("aba-jobs-resultados").setAttribute("aria-pressed",String(resultados));
+  if(resultados){atualizarTotaisLive(true);atualizarComentariosLive(true)}
+}
 function abrirDetalhe(i){
   detalheAtual=i;var s=TODOS[i];
   esquecerContadores("sistema:");
@@ -1011,6 +1042,7 @@ function abrirDetalhe(i){
   $("det-abrir").href=s.url;
   $("det-painel").hidden=!s.admin;if(s.admin)$("det-painel").href=s.admin;
   $("detalhe-live").hidden=!s.jobs;
+  if(s.jobs)mostrarAbaJobs("aovivo");
   atualizarStatusContextualCorujeta(true);
   $("detalhe-contadores").hidden=!(s.contadores&&s.contadores.length);
   aplicarStatus(i);ajustarKpis();sincronizarMenuDesktop("sistema");
