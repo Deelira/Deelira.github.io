@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="InfraCore — managed PostgreSQL database infrastructure with daily backups, an automatic reserve copy Plans from US$ 30/mo.">
-<title>InfraCore — Managed PostgreSQL Database</title>
+<meta name="description" content="InfraCore — banco PostgreSQL gerenciado com backups diários e cópia reserva automática. Planos a partir de US$ 30/mês.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061211'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%233ee6c4' font-family='sans-serif' font-weight='900'%3E◈%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="InfraCore — Banco PostgreSQL Gerenciado">
+<meta property="og:description" content="Backups diários, cópia reserva automática e fôlego para picos de tráfego. Planos a partir de US$ 30/mês.">
+<meta property="og:url" content="https://infracoredb.com.br/">
+<meta name="twitter:card" content="summary">
+<title>InfraCore — Banco PostgreSQL Gerenciado</title>
 <style>
 :root{--bg:#061211;--panel:#0b2222;--panel2:#0d2b2b;--line:rgba(62,230,196,.18);--acc:#3ee6c4;--txt:#eef7f4;--mut:#a8c4bd;--dim:#8fb3aa}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -19,7 +25,13 @@ nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);background:rgba(
 .nav-links{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--mut)}
 .nav-links a{text-decoration:none}.nav-links a:hover{color:var(--txt)}
 .nav-cta{background:var(--acc);color:#04211b!important;font-weight:800;padding:9px 16px;border-radius:10px}
-@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+@media(max-width:560px){.nav-cta{display:none}}
+@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}.nav-links{gap:8px}.nav-in{gap:10px;padding:12px 14px}.logo{font-size:13px;letter-spacing:.08em}.nav-cta{padding:8px 10px;font-size:13px;white-space:nowrap}}
+.langsel{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px}
+.langsel button{background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;padding:5px 8px;border-radius:7px;cursor:pointer}
+.langsel button.on{background:var(--acc);color:#04211b}
+.langsel select{background:none;border:0;color:var(--mut);font:inherit;font-size:12.5px;max-width:52px;cursor:pointer}
+.langsel select option{color:#111}
 /* hero */
 .hero{text-align:center;padding:74px 20px 30px}
 .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;color:var(--mut);background:rgba(11,34,34,.6)}
@@ -124,6 +136,10 @@ footer{border-top:1px solid rgba(62,230,196,.12);margin-top:64px;padding:44px 0 
 <a href="#how">How it works</a>
 <a href="#pricing">Pricing</a>
 <a href="#faq">FAQ</a>
+<span class="langsel" role="group" aria-label="Language / Idioma">
+<button type="button" data-lang="pt" onclick="setLang('pt')">PT</button><button type="button" data-lang="en" onclick="setLang('en')">EN</button><button type="button" data-lang="es" onclick="setLang('es')">ES</button>
+<select aria-label="Other languages" onchange="otherLang(this)"><option value="">🌐 +</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh-CN">中文</option><option value="hi">हिन्दी</option></select>
+</span>
 <a class="nav-cta" href="#pricing">Get started</a>
 </div>
 </div></nav>
@@ -147,16 +163,47 @@ footer{border-top:1px solid rgba(62,230,196,.12);margin-top:64px;padding:44px 0 
 </header>
 
 <main class="wrap">
+<section id="pricing">
+<div class="eyebrow">Pricing</div>
+<h2 class="sec">Simple, predictable plans</h2>
+<p class="sec-sub">Every plan includes daily backups, the automatic reserve copy, 60 active hours per month and assisted setup. Cancel anytime.</p>
+
+<div class="planos" id="planos">
+<button class="plano" onclick="sel(0)"><div class="nome">Essential</div><div class="valor">US$ 30<small>/mo</small></div><div class="real">≈ R$ 170/mo</div><div class="ram">1 GB RAM capacity</div><div class="desc">For a system getting started, with light daily traffic.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul><div class="extra"><b>Need more than 60 hours?</b> Extra usage is paid per hour — <b>US$ 0.35/h</b>, capped at +50%, with a heads-up at 80%. No need to switch plans.</div></button>
+<button class="plano ativo" onclick="sel(1)"><span class="badge">MOST POPULAR</span><div class="nome">Professional</div><div class="valor">US$ 42<small>/mo</small></div><div class="real">≈ R$ 240/mo</div><div class="ram">2 GB RAM capacity</div><div class="desc">For a production system with people using it every day.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul></button>
+<button class="plano" onclick="sel(2)"><div class="nome">Performance</div><div class="valor">US$ 62<small>/mo</small></div><div class="real">≈ R$ 350/mo</div><div class="ram">4 GB RAM capacity</div><div class="desc">For large events and heavy usage, with top priority.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul></button>
+</div>
+
+<div class="detalhes">
+<h3 id="d-titulo">The Professional plan — how it works</h3>
+<p id="d-como">A managed PostgreSQL database in São Paulo with twice the memory of Essential, daily backups, an automatic reserve copy and headroom for traffic peaks and downloads at the same time. Setup, migration and ongoing care are on us.</p>
+<div class="specs" id="d-specs"></div>
+<h3 style="font-size:16px">Free tier vs. <span id="d-nome">Professional</span></h3>
+<table>
+<tr><th></th><th class="c">Free database</th><th class="c" style="color:var(--acc)" id="d-nome2">Professional</th></tr>
+<tr><td>Memory</td><td class="c dim">Minimal, shared</td><td class="c"><b id="d-ram">2 GB RAM capacity</b></td></tr>
+<tr><td>At peak traffic</td><td class="c dim">Throttles and goes down</td><td class="c"><b id="d-pico">Handles the peak</b></td></tr>
+<tr><td>Pauses when idle</td><td class="c dim">Pauses on its own</td><td class="c"><b>Never pauses</b></td></tr>
+<tr><td>Backups</td><td class="c dim">None</td><td class="c"><b>Daily, 7-day retention</b></td></tr>
+<tr><td>Reserve copy</td><td class="c dim">None</td><td class="c"><b>Automatic</b></td></tr>
+<tr><td>Included active hours</td><td class="c dim">—</td><td class="c"><b>60 h/mo</b></td></tr>
+<tr><td>Overage</td><td class="c dim">—</td><td class="c"><b>US$ 0.35/h, capped at +50%</b></td></tr>
+</table>
+<button class="btn btn-acc btn-full" id="abrir">Subscribe to Professional — US$ 42/mo</button>
+</div>
+
+<p class="nota">A detailed invoice is sent to your registered email on the billing date. One monthly charge by credit card, with 60 active hours included. Usage beyond the included hours is billed at US$ 0.35/hour, capped at +50% of your monthly plan, with a heads-up when you reach 80% of the included hours. Cancel anytime, no cancellation fee. Usage tracking and invoicing are handled with our team's assistance.</p>
+</section>
 
 <section id="features">
 <div class="eyebrow">Platform</div>
 <h2 class="sec">Production-grade, without the ops</h2>
 <p class="sec-sub">Everything a growing system needs from its database — managed end to end, so downtime stops being your problem.</p>
 <div class="grid">
-<div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>Managed PostgreSQL</h3><p>A dedicated PostgreSQL database for your system, provisioned and maintained by our team in a São Paulo datacenter.</p></div>
+<div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>Managed PostgreSQL</h3><p>A managed PostgreSQL database for your system, provisioned and maintained by our team in a São Paulo datacenter.</p></div>
 <div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><h3>Daily backups</h3><p>Automatic backups every day with 7-day retention. If something goes wrong, your data comes back.</p></div>
 <div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><rect x="3" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg></div><h3>Automatic reserve copy</h3><p>A reserve copy of your data is kept outside the main database, so your system stays reachable even under failure.</p></div>
-<div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><path d="M4 19V9m6 10V5m6 14v-8m4 8H2"/></svg></div><h3>Scales with your traffic</h3><p>Dedicated memory per plan and headroom for peaks — events, launches and busy hours without throttling.</p></div>
+<div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><path d="M4 19V9m6 10V5m6 14v-8m4 8H2"/></svg></div><h3>Scales with your traffic</h3><p>Memory capacity per plan and headroom for peaks — events, launches and busy hours without throttling.</p></div>
 <div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Security built in</h3><p>Encrypted connections, isolated databases per customer and access controlled by your application's credentials.</p></div>
 <div class="card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><h3>Always on</h3><p>Your database never pauses when idle. The first request of the day is as fast as the thousandth.</p></div>
 </div>
@@ -173,37 +220,6 @@ footer{border-top:1px solid rgba(62,230,196,.12);margin-top:64px;padding:44px 0 
 </div>
 </section>
 
-<section id="pricing">
-<div class="eyebrow">Pricing</div>
-<h2 class="sec">Simple, predictable plans</h2>
-<p class="sec-sub">Every plan includes daily backups, the automatic reserve copy, 60 active hours per month and assisted setup. Cancel anytime.</p>
-
-<div class="planos" id="planos">
-<button class="plano" onclick="sel(0)"><div class="nome">Essential</div><div class="valor">US$ 30<small>/mo</small></div><div class="real">≈ R$ 170/mo</div><div class="ram">1 GB dedicated RAM</div><div class="desc">For a system getting started, with light daily traffic.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul><div class="extra"><b>Need more than 60 hours?</b> Extra usage is paid per hour — <b>US$ 0.35/h</b>, capped at +50%, with a heads-up at 80%. No need to switch plans.</div></button>
-<button class="plano ativo" onclick="sel(1)"><span class="badge">MOST POPULAR</span><div class="nome">Professional</div><div class="valor">US$ 42<small>/mo</small></div><div class="real">≈ R$ 240/mo</div><div class="ram">2 GB dedicated RAM</div><div class="desc">For a production system with people using it every day.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul></button>
-<button class="plano" onclick="sel(2)"><div class="nome">Performance</div><div class="valor">US$ 62<small>/mo</small></div><div class="real">≈ R$ 350/mo</div><div class="ram">4 GB dedicated RAM</div><div class="desc">For large events and heavy usage, with top priority.</div><ul><li>Daily backups, 7-day retention</li><li>Automatic reserve copy</li><li>60 active hours included</li><li>Never pauses</li></ul></button>
-</div>
-
-<div class="detalhes">
-<h3 id="d-titulo">The Professional plan — how it works</h3>
-<p id="d-como">A dedicated PostgreSQL database in São Paulo with twice the memory of Essential, daily backups, an automatic reserve copy and headroom for traffic peaks and downloads at the same time. Setup, migration and ongoing care are on us.</p>
-<div class="specs" id="d-specs"></div>
-<h3 style="font-size:16px">Free tier vs. <span id="d-nome">Professional</span></h3>
-<table>
-<tr><th></th><th class="c">Free database</th><th class="c" style="color:var(--acc)" id="d-nome2">Professional</th></tr>
-<tr><td>Memory</td><td class="c dim">Minimal, shared</td><td class="c"><b id="d-ram">2 GB dedicated RAM</b></td></tr>
-<tr><td>At peak traffic</td><td class="c dim">Throttles and goes down</td><td class="c"><b id="d-pico">Handles the peak</b></td></tr>
-<tr><td>Pauses when idle</td><td class="c dim">Pauses on its own</td><td class="c"><b>Never pauses</b></td></tr>
-<tr><td>Backups</td><td class="c dim">None</td><td class="c"><b>Daily, 7-day retention</b></td></tr>
-<tr><td>Reserve copy</td><td class="c dim">None</td><td class="c"><b>Automatic</b></td></tr>
-<tr><td>Included active hours</td><td class="c dim">—</td><td class="c"><b>60 h/mo</b></td></tr>
-<tr><td>Overage</td><td class="c dim">—</td><td class="c"><b>US$ 0.35/h, capped at +50%</b></td></tr>
-</table>
-<button class="btn btn-acc btn-full" id="abrir">Subscribe to Professional — US$ 42/mo</button>
-</div>
-
-<p class="nota">A detailed invoice is sent to your registered email on the billing date. One monthly charge by credit card, with 60 active hours included. Usage beyond the included hours is billed at US$ 0.35/hour, capped at +50% of your monthly plan, with a heads-up when you reach 80% of the included hours. Cancel anytime, no cancellation fee. Usage tracking and invoicing are handled with our team's assistance.</p>
-</section>
 
 <section id="faq">
 <div class="eyebrow">FAQ</div>
@@ -269,24 +285,23 @@ footer{border-top:1px solid rgba(62,230,196,.12);margin-top:64px;padding:44px 0 
 <div style="text-align:center;letter-spacing:.35em;font-size:11px;color:var(--acc)">INFRACORE</div>
 <h2 style="text-align:center;margin:12px 0 4px">How would you like to subscribe?</h2>
 <p id="m-plano" style="text-align:center;color:var(--mut);line-height:1.6"></p>
-<input id="m-email" type="email" placeholder="Email for invoices">
 <a class="btn btn-acc" id="m-cartao" href="#">Subscribe by credit card</a>
 <button id="fechar">Back</button>
 </div></div>
 
 <script>
 var PLANOS=[
-{nome:'Essential',usd:30,real:170,ram:'1 GB dedicated RAM',desc:'For a system getting started, with light daily traffic.',link:'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=6d0354a1cdc84585a06961c4ed56b8af',
- como:'Your system runs on a dedicated PostgreSQL database in a São Paulo datacenter, with daily backups and an automatic reserve copy kept outside the main database. Setup and migration are on us. It includes 60 active hours per month — and if you ever need more, extra usage is simply paid per hour at US$ 0.35/h, capped at +50% of the plan, with a heads-up at 80% of the included hours. No need to switch plans.',
- specs:[['1 GB dedicated RAM','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
+{nome:'Essential',usd:30,real:170,ram:'1 GB RAM capacity',desc:'For a system getting started, with light daily traffic.',link:'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=6d0354a1cdc84585a06961c4ed56b8af',
+ como:'Your system runs on a managed PostgreSQL database in a São Paulo datacenter, with daily backups and an automatic reserve copy kept outside the main database. Setup and migration are on us. It includes 60 active hours per month — and if you ever need more, extra usage is simply paid per hour at US$ 0.35/h, capped at +50% of the plan, with a heads-up at 80% of the included hours. No need to switch plans.',
+ specs:[['1 GB RAM capacity','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
  pico:'Handles everyday load'},
-{nome:'Professional',usd:42,real:240,ram:'2 GB dedicated RAM',desc:'For a production system with people using it every day.',link:'https://mpago.la/1fLodmC',badge:'MOST POPULAR',
- como:'A dedicated PostgreSQL database in São Paulo with twice the memory of Essential, daily backups, an automatic reserve copy and headroom for traffic peaks and downloads at the same time. Setup, migration and ongoing care are on us.',
- specs:[['2 GB dedicated RAM','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
+{nome:'Professional',usd:42,real:240,ram:'2 GB RAM capacity',desc:'For a production system with people using it every day.',link:'https://mpago.la/1fLodmC',badge:'MOST POPULAR',
+ como:'A managed PostgreSQL database in São Paulo with twice the memory of Essential, daily backups, an automatic reserve copy and headroom for traffic peaks and downloads at the same time. Setup, migration and ongoing care are on us.',
+ specs:[['2 GB RAM capacity','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
  pico:'Handles the peak'},
-{nome:'Performance',usd:62,real:350,ram:'4 GB dedicated RAM',desc:'For large events and heavy usage, with top priority.',link:'https://mpago.la/2xWPtVc',
- como:'The top of the line: a dedicated PostgreSQL database with 4 GB of RAM in São Paulo, daily backups, an automatic reserve copy and full priority at large events with hundreds of simultaneous users.',
- specs:[['4 GB dedicated RAM','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
+{nome:'Performance',usd:62,real:350,ram:'4 GB RAM capacity',desc:'For large events and heavy usage, with top priority.',link:'https://mpago.la/2xWPtVc',
+ como:'The top of the line: a managed PostgreSQL database with 4 GB of RAM in São Paulo, daily backups, an automatic reserve copy and full priority at large events with hundreds of simultaneous users.',
+ specs:[['4 GB RAM capacity','Memory for your system'],['Daily backups','7-day retention'],['Automatic reserve copy','Your data, always reachable'],['Never pauses','Always on']],
  pico:'Top priority'}];
 var atual=1;
 function render(){
@@ -308,10 +323,155 @@ document.getElementById('abrir').onclick=function(){var p=PLANOS[atual];
  document.getElementById('m-plano').innerHTML='The '+p.nome+' plan · US$ '+p.usd+'/mo (≈ R$ '+p.real+')<br>Cancel anytime, no cancellation fee.';
  document.getElementById('m-cartao').href=p.link;
  m.style.display='flex'};
-document.querySelectorAll('#m-cartao').forEach(function(a){a.onclick=function(e){var em=document.getElementById('m-email').value.trim();if(!em||em.indexOf('@')<0){e.preventDefault();document.getElementById('m-email').focus();document.getElementById('m-email').style.borderColor='#ff9c9c'}else localStorage.setItem('infra-email-fatura',em)}});
 document.getElementById('fechar').onclick=function(){m.style.display='none'};
 m.onclick=function(e){if(e.target===m)m.style.display='none'};
 render();
+</script>
+<script>
+/* InfraCore i18n — PT padrão, EN/ES nativos, outros via tradução automática */
+var I18N={
+pt:{
+"Features":"Recursos","How it works":"Como funciona","Pricing":"Planos","Get started":"Começar",
+"Managed PostgreSQL · São Paulo region":"PostgreSQL gerenciado · região de São Paulo",
+"The database layer your system":"A camada de banco que o seu sistema","never has to worry about":"nunca precisa se preocupar",
+"InfraCore runs your production database for you — daily backups, an automatic reserve copy and headroom for peak traffic. Connect your system and focus on your product.":"A InfraCore opera o banco de produção para você — backups diários, cópia reserva automática e fôlego para picos de tráfego. Conecte seu sistema e foque no seu produto.",
+"See plans — from US$ 30/mo":"Ver planos — a partir de US$ 30/mês",
+"Credit card · Cancel anytime · No cancellation fee":"Cartão de crédito · Cancele quando quiser · Sem taxa de cancelamento",
+"Daily backups":"Backups diários","Automatic, with 7-day retention":"Automáticos, com retenção de 7 dias",
+"Reserve copy":"Cópia reserva","Your data kept reachable, always":"Seus dados acessíveis, sempre",
+"Never pauses":"Nunca pausa","Always on — no idle shutdowns":"Sempre no ar — sem desligar por inatividade",
+"Assisted setup":"Implantação assistida","Migration and testing handled for you":"Migração e testes feitos para você",
+"Platform":"Plataforma","Production-grade, without the ops":"Nível de produção, sem a operação",
+"Everything a growing system needs from its database — managed end to end, so downtime stops being your problem.":"Tudo que um sistema em crescimento precisa do banco — gerenciado de ponta a ponta, para a indisponibilidade deixar de ser seu problema.",
+"Managed PostgreSQL":"PostgreSQL gerenciado",
+"A managed PostgreSQL database for your system, provisioned and maintained by our team in a São Paulo datacenter.":"Um banco PostgreSQL gerenciado para o seu sistema, provisionado e mantido pela nossa equipe em datacenter em São Paulo.",
+"Automatic backups every day with 7-day retention. If something goes wrong, your data comes back.":"Backups automáticos todos os dias, com retenção de 7 dias. Se algo der errado, seus dados voltam.",
+"Automatic reserve copy":"Cópia reserva automática",
+"A reserve copy of your data is kept outside the main database, so your system stays reachable even under failure.":"Uma cópia reserva dos seus dados fica fora do banco principal, para o seu sistema continuar acessível mesmo em caso de falha.",
+"Scales with your traffic":"Escala com o seu tráfego",
+"Memory capacity per plan and headroom for peaks — events, launches and busy hours without throttling.":"Capacidade de memória por plano e fôlego para picos — eventos, lançamentos e horários de pico sem estrangulamento.",
+"Security built in":"Segurança integrada",
+"Encrypted connections, isolated databases per customer and access controlled by your application's credentials.":"Conexões criptografadas, bancos isolados por cliente e acesso controlado pelas credenciais da sua aplicação.",
+"Your database never pauses when idle. The first request of the day is as fast as the thousandth.":"Seu banco nunca pausa por inatividade. A primeira requisição do dia é tão rápida quanto a milésima.",
+"Live in three steps":"No ar em três passos",
+"No rebuild, no downtime window to plan around. We handle the migration and test everything before the switch.":"Sem reconstruir nada, sem janela de indisponibilidade para planejar. Cuidamos da migração e testamos tudo antes da virada.",
+"STEP 01":"PASSO 01","STEP 02":"PASSO 02","STEP 03":"PASSO 03",
+"Choose your plan":"Escolha seu plano",
+"Pick the memory your system needs and subscribe by credit card. One monthly charge, detailed invoice by email.":"Escolha a capacidade que seu sistema precisa e assine no cartão de crédito. Uma cobrança mensal, fatura detalhada por e-mail.",
+"We set it up for you":"Configuramos para você",
+"Our team provisions your database, turns on daily backups and the automatic reserve copy, and validates everything before going live.":"Nossa equipe provisiona seu banco, ativa os backups diários e a cópia reserva automática, e valida tudo antes de entrar no ar.",
+"You ship, we operate":"Você entrega, nós operamos",
+"Backups, reserve copy and capacity are handled for you. You focus on your product — we keep the data layer up.":"Backups, cópia reserva e capacidade ficam com a gente. Você foca no produto — nós mantemos a camada de dados no ar.",
+"Simple, predictable plans":"Planos simples e previsíveis",
+"Every plan includes daily backups, the automatic reserve copy, 60 active hours per month and assisted setup. Cancel anytime.":"Todos os planos incluem backups diários, cópia reserva automática, 60 horas ativas por mês e implantação assistida. Cancele quando quiser.",
+"MOST POPULAR":"MAIS POPULAR","/mo":"/mês",
+"For a system getting started, with light daily traffic.":"Para um sistema começando, com tráfego diário leve.",
+"For a production system with people using it every day.":"Para um sistema em produção, com gente usando todos os dias.",
+"For large events and heavy usage, with top priority.":"Para grandes eventos e uso intenso, com prioridade máxima.",
+"Daily backups, 7-day retention":"Backups diários, retenção de 7 dias",
+"60 active hours included":"60 horas ativas incluídas",
+"Need more than 60 hours?":"Precisa de mais de 60 horas?",
+"Extra usage is paid per hour —":"O uso extra é pago por hora —",
+", capped at +50%, with a heads-up at 80%. No need to switch plans.":", com teto de +50% e aviso aos 80%. Sem precisar trocar de plano.",
+"Free tier vs.":"Plano gratuito vs.","Free database":"Banco gratuito","Memory":"Memória","Minimal, shared":"Mínima, compartilhada",
+"At peak traffic":"No pico de tráfego","Throttles and goes down":"Estrangula e cai",
+"Pauses when idle":"Pausa por inatividade","Pauses on its own":"Pausa sozinho",
+"Backups":"Backups","None":"Nenhum","Daily, 7-day retention":"Diários, retenção de 7 dias",
+"Included active hours":"Horas ativas incluídas","Overage":"Excedente","US$ 0.35/h, capped at +50%":"US$ 0,35/h, teto de +50%",
+"A detailed invoice is sent to your registered email on the billing date. One monthly charge by credit card, with 60 active hours included. Usage beyond the included hours is billed at US$ 0.35/hour, capped at +50% of your monthly plan, with a heads-up when you reach 80% of the included hours. Cancel anytime, no cancellation fee. Usage tracking and invoicing are handled with our team's assistance.":"A fatura detalhada é enviada ao seu e-mail cadastrado na data da cobrança. Uma cobrança mensal no cartão de crédito, com 60 horas ativas incluídas. O uso além das horas incluídas é cobrado a US$ 0,35/hora, com teto de +50% do seu plano mensal, e aviso ao atingir 80% das horas incluídas. Cancele quando quiser, sem taxa de cancelamento. A medição de uso e a fatura são feitas com assistência da nossa equipe.",
+"Frequently asked questions":"Perguntas frequentes",
+"How do I pay?":"Como pago?",
+"One monthly charge by credit card. Overage applies only beyond the included active hours, and it is capped at +50% of your plan.":"Uma cobrança mensal no cartão de crédito. O excedente só se aplica além das horas ativas incluídas, com teto de +50% do seu plano.",
+"What are the included active hours?":"O que são as horas ativas incluídas?",
+"Every plan includes 60 active hours per month. Usage beyond that is billed at US$ 0.35/hour, capped at +50% of your monthly plan, and we give you a heads-up at 80% of the included hours. Usage tracking and invoicing are handled with our team's assistance.":"Todos os planos incluem 60 horas ativas por mês. O uso além disso é cobrado a US$ 0,35/hora, com teto de +50% do plano mensal, e avisamos aos 80% das horas incluídas. A medição e a fatura são feitas com assistência da nossa equipe.",
+"Can I change plans later?":"Posso trocar de plano depois?",
+"Yes. Upgrade or downgrade anytime, paying only the difference between plans.":"Sim. Faça upgrade ou downgrade quando quiser, pagando só a diferença entre os planos.",
+"How does support work?":"Como funciona o suporte?",
+"Support is fully online and virtual, through your registered email. Anything beyond the database, we talk through there.":"O suporte é totalmente online e virtual, pelo seu e-mail cadastrado. Qualquer assunto além do banco, conversamos por lá.",
+"What happens if the database goes down?":"E se o banco cair?",
+"Your automatic reserve copy keeps your data reachable while the main database recovers, and daily backups with 7-day retention protect you against data loss.":"Sua cópia reserva automática mantém os dados acessíveis enquanto o banco principal se recupera, e os backups diários com retenção de 7 dias protegem contra perda de dados.",
+"What if I want to cancel?":"E se eu quiser cancelar?",
+"Cancel anytime, with no cancellation fee. Your data remains yours — we help you export it.":"Cancele quando quiser, sem taxa de cancelamento. Seus dados continuam seus — ajudamos você a exportá-los.",
+"Support":"Suporte","Online support, wherever you are":"Suporte online, onde você estiver",
+"Our support is 100% online. Virtual assistance for setup, migration and day-to-day questions about your database — no phone queues, no in-person visits. Everything is handled remotely, and updates about your account arrive at your registered email.":"Nosso suporte é 100% online. Assistência virtual para implantação, migração e dúvidas do dia a dia sobre seu banco — sem fila de telefone, sem visita presencial. Tudo é feito remotamente, e as atualizações da sua conta chegam ao seu e-mail cadastrado.",
+"Virtual assistance":"Assistência virtual",
+"Setup and migration are guided remotely by our team, with testing before the switch.":"Implantação e migração são guiadas remotamente pela nossa equipe, com testes antes da virada.",
+"Help center":"Central de ajuda",
+"Answers about plans, billing, backups and cancellation are in the":"Respostas sobre planos, cobrança, backups e cancelamento estão no",
+"above.":"acima.",
+"Account updates by email":"Atualizações da conta por e-mail",
+"Invoices and usage heads-ups are sent to the email you register when subscribing.":"Faturas e avisos de uso são enviados ao e-mail que você cadastra ao assinar.",
+"Give your system a database that keeps up":"Dê ao seu sistema um banco que acompanha o ritmo",
+"Daily backups, an automatic reserve copy and capacity for your busiest day — from US$ 30/mo, cancel anytime.":"Backups diários, cópia reserva automática e capacidade para o seu dia mais movimentado — a partir de US$ 30/mês, cancele quando quiser.",
+"Choose your plan":"Escolha seu plano","Online support":"Suporte online",
+"Managed PostgreSQL database infrastructure for production systems — daily backups, and an automatic reserve copy.":"Infraestrutura de banco PostgreSQL gerenciado para sistemas em produção — backups diários e cópia reserva automática.",
+"Product":"Produto","Resources":"Recursos","Plans & limits":"Planos e limites","Backups & reserve copy":"Backups e cópia reserva",
+"Company":"Empresa","About InfraCore":"Sobre a InfraCore",
+"© 2026 InfraCore. All rights reserved.":"© 2026 InfraCore. Todos os direitos reservados.",
+"Managed cloud database · São Paulo region":"Banco em nuvem gerenciado · região de São Paulo",
+"How would you like to subscribe?":"Como você quer assinar?",
+"Subscribe by credit card":"Assinar no cartão de crédito","Back":"Voltar",
+"1 GB RAM capacity":"Capacidade de 1 GB de RAM","2 GB RAM capacity":"Capacidade de 2 GB de RAM","4 GB RAM capacity":"Capacidade de 4 GB de RAM",
+"Memory for your system":"Capacidade para o seu sistema","7-day retention":"Retenção de 7 dias",
+"Your data, always reachable":"Seus dados, sempre acessíveis","Always on":"Sempre no ar",
+"≈ R$ 170/mo":"≈ R$ 170/mês","≈ R$ 240/mo":"≈ R$ 240/mês","≈ R$ 350/mo":"≈ R$ 350/mês","Handles everyday load":"Aguenta o uso do dia a dia","Handles the peak":"Aguenta o pico","Top priority":"Prioridade máxima"
+},
+es:{
+"Features":"Funciones","How it works":"Cómo funciona","Pricing":"Planes","Get started":"Empezar",
+"See plans — from US$ 30/mo":"Ver planes — desde US$ 30/mes",
+"Simple, predictable plans":"Planes simples y predecibles",
+"MOST POPULAR":"MÁS POPULAR","/mo":"/mes",
+"Daily backups":"Copias diarias","Never pauses":"Nunca se pausa",
+"Choose your plan":"Elige tu plan","Online support":"Soporte en línea",
+"Subscribe by credit card":"Suscribirse con tarjeta de crédito","Back":"Volver",
+"Frequently asked questions":"Preguntas frecuentes","How do I pay?":"¿Cómo pago?"
+}};
+var LANG=localStorage.getItem('infra-lang')||'pt';
+var ORIG=[];
+function collect(){ORIG=[];var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.trim())ORIG.push([n,n.nodeValue])}}
+function applyLang(){
+ document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;
+ document.querySelectorAll('.langsel button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===LANG)});
+ if(LANG==='en'){ORIG.forEach(function(o){o[0].nodeValue=o[1]});return}
+ var dict=I18N[LANG]||{};
+ ORIG.forEach(function(o){
+   var raw=o[1],key=raw.trim();
+   if(dict[key]){o[0].nodeValue=raw.replace(key,dict[key]);return}
+   var out=raw,changed=false;
+   Object.keys(dict).sort(function(a,b){return b.length-a.length}).forEach(function(k){
+     if(k.length>12&&out.indexOf(k)>=0){out=out.split(k).join(dict[k]);changed=true}
+   });
+   o[0].nodeValue=changed?out:raw;
+ });
+}
+function setLang(l){LANG=l;localStorage.setItem('infra-lang',l);collect();applyLang()}
+function otherLang(sel){if(!sel.value)return;var u='https://infracoredb-com-br.translate.goog/?_x_tr_sl=auto&_x_tr_tl='+sel.value+'&_x_tr_hl='+sel.value;window.open(u,'_blank');sel.value=''}
+var _render=render;render=function(){_render();collect();applyLang()};
+var _sel=sel;sel=function(i){_sel(i)};
+/* modal text per language */
+var _abrir=document.getElementById('abrir').onclick;
+document.getElementById('abrir').onclick=function(){_abrir();var p=PLANOS[atual];
+ var t={pt:'Plano '+p.nome+' · US$ '+p.usd+'/mês (≈ R$ '+p.real+')<br>Cancele quando quiser, sem taxa de cancelamento.',
+        en:'The '+p.nome+' plan · US$ '+p.usd+'/mo (≈ R$ '+p.real+')<br>Cancel anytime, no cancellation fee.',
+        es:'Plan '+p.nome+' · US$ '+p.usd+'/mes (≈ R$ '+p.real+')<br>Cancela cuando quieras, sin cargo de cancelación.'};
+ document.getElementById('m-plano').innerHTML=t[LANG]||t.pt;
+ if(window.fbq)fbq('track','InitiateCheckout',{content_name:p.nome,value:p.usd,currency:'USD'});
+};
+/* dynamic headings */
+var _apply=applyLang;
+applyLang=function(){_apply();var p=PLANOS[atual];
+ var h={pt:['O plano '+p.nome+' — como funciona','Assinar o '+p.nome+' — US$ '+p.usd+'/mês'],
+        en:['The '+p.nome+' plan — how it works','Subscribe to '+p.nome+' — US$ '+p.usd+'/mo'],
+        es:['El plan '+p.nome+' — cómo funciona','Suscribirse a '+p.nome+' — US$ '+p.usd+'/mes']}[LANG];
+ if(h){document.getElementById('d-titulo').textContent=h[0];document.getElementById('abrir').textContent=h[1]}
+};
+collect();applyLang();
+</script>
+<script>
+/* Meta Pixel — aguardando aceite dos Termos do Pixel pelo titular da conta de anúncios.
+   Ao criar o dataset, preencher PIXEL_ID abaixo: PageView e InitiateCheckout já estão ligados. */
+var PIXEL_ID='';
+if(PIXEL_ID){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',PIXEL_ID);fbq('track','PageView')}
 </script>
 </body>
 </html>
