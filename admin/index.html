@@ -428,6 +428,18 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a><button class="btn gold" id="abrir-diagnostico" type="button">Diagnóstico</button></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
+<section class="card" id="totais-live" style="margin-top:16px">
+  <h3>Live Fotos — números totais</h3>
+  <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p>
+  <div class="kpis" style="margin-bottom:0">
+    <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
+    <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
+    <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
+    <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
+    <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
+    <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
+  </div>
+</section>
 <div class="diagnostico-modal" id="diagnostico-modal" hidden><section class="card comando" id="sala-controle" role="dialog" aria-modal="true" aria-labelledby="sala-titulo"><button class="btn diagnostico-fechar" id="fechar-diagnostico" type="button" aria-label="Fechar diagnóstico">Fechar ×</button>
   <div class="row">
     <div><span class="tag">Sala de controle</span><h2 style="margin-top:6px" id="sala-titulo">Diagnóstico do evento</h2>
@@ -982,7 +994,7 @@ function abrirDetalhe(i){
   aplicarStatus(i);ajustarKpis();sincronizarMenuDesktop("sistema");
   window.scrollTo(0,0);
   carregarMetricas(s);
-  if(s.jobs){if(codigoAtual)pintarCacheLive(codigoAtual);atualizarLive()}
+  if(s.jobs){if(codigoAtual)pintarCacheLive(codigoAtual);atualizarLive();atualizarTotaisLive()}
 }
 $("voltar").addEventListener("click",function(){voltarTodosDesktop()});
 $("det-copiar").addEventListener("click",function(){
@@ -1078,6 +1090,37 @@ function sb(caminho){
         return buscar(SB_KEY).then(function(r){return r.ok?r.json():dados}).catch(function(){return dados});
       return dados;
     });
+  });
+}
+/* Numeros totais do Live Fotos (22/12/2026): soma de todos os
+   eventos. Fonte: RPC totais_live_fotos (so contagens, sem dado
+   pessoal). Se o SQL ainda nao rodou, soma acessos/downloads de
+   live_metricas e deixa clientes/comentaram em espera. */
+var totaisLiveUltima=0;
+function atualizarTotaisLive(forcar){
+  if(!forcar&&Date.now()-totaisLiveUltima<60000)return;
+  totaisLiveUltima=Date.now();
+  sbRpc("totais_live_fotos",{}).then(function(t){
+    if(!t||typeof t!=="object")throw new Error("totais vazios");
+    atualizarContadorAnimado("t-eventos",t.eventos,"totais-live");
+    atualizarContadorAnimado("t-fotos",t.fotos,"totais-live");
+    atualizarContadorAnimado("t-acessos",t.acessos,"totais-live");
+    atualizarContadorAnimado("t-downloads",t.downloads,"totais-live");
+    atualizarContadorAnimado("t-clientes",t.clientes_cadastrados,"totais-live");
+    atualizarContadorAnimado("t-comentaram",t.clientes_comentaram,"totais-live");
+    $("totais-live-nota").textContent="Soma de todos os eventos, atualiza sozinho.";
+  }).catch(function(){
+    sb("live_metricas?select=codigo,acessos,downloads").then(function(rows){
+      var acessos=0,downloads=0,eventos=0;
+      (rows||[]).forEach(function(r){
+        if(["EXEMPLO2026","EXEMPLOCOMENTARIOS","PAGINATESTE","TESTEROSTO"].indexOf(r.codigo)>=0)return;
+        eventos++;acessos+=r.acessos||0;downloads+=r.downloads||0;
+      });
+      atualizarContadorAnimado("t-eventos",eventos,"totais-live");
+      atualizarContadorAnimado("t-acessos",acessos,"totais-live");
+      atualizarContadorAnimado("t-downloads",downloads,"totais-live");
+      $("totais-live-nota").innerHTML='<span class="warn">Fotos, clientes cadastrados e comentários entram quando o SQL totais_live_fotos rodar no Supabase.</span>';
+    }).catch(function(){});
   });
 }
 function manifestoPublicoCentral(codigo){
@@ -3353,7 +3396,7 @@ function verificarNotificacoes(){
 }
 renderNotif();
 
-setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden)atualizarLive()},30000);setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$('detalhe').hidden)atualizarLiveLeve()},5000);
+setInterval(function(){if(!document.hidden&&detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$("detalhe").hidden){atualizarLive();atualizarTotaisLive()}},30000);setInterval(function(){if(detalheAtual>=0&&TODOS[detalheAtual]&&TODOS[detalheAtual].jobs&&!$('detalhe').hidden)atualizarLiveLeve()},5000);
 /* Contadores do sistema aberto: relê a cada 15s só com a aba visível,
    para visita/download novo aparecer com +1 sem pesar no banco. */
 setInterval(function(){
