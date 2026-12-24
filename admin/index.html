@@ -312,15 +312,31 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .est-link b{font-size:17px}
 .est-link span{color:var(--mut);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .est-link .abrir{color:var(--gold);font-weight:800;font-size:14px;margin-top:auto;padding-top:8px}
-.evnum-lista{display:grid;gap:10px;margin-top:14px}
-.evnum{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#ffffff05;min-width:0}
-.evnum-topo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
-.evnum-topo b{font-size:16px;overflow-wrap:anywhere}
-.evnum-meta{color:var(--mut);font-size:13px}
-.evnum-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:8px;margin-top:10px}
-.evnum-kpis .mini{padding:10px}
-.evnum-kpis .mini b{font-size:20px}
-@media(max-width:560px){.evnum{padding:14px}.evnum-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.evnum-kpis .mini{padding:10px 8px}.evnum-kpis .mini b{font-size:19px}}
+/* Botao das ESTATISTICAS GERAIS (24/12/2026): fica antes do bloco
+   Live Fotos; os totais de todos os eventos ficam escondidos e so
+   aparecem no modal. O botao Diagnostico dentro do AO VIVO segue
+   sendo do evento selecionado. */
+.estatisticas-gerais-acao{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 -12px}
+.estatisticas-gerais-acao .note{margin:0}
+.estatisticas-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.74);backdrop-filter:blur(5px)}
+.estatisticas-modal-card{width:min(920px,100%);max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ff6a26aa transparent}
+.estatisticas-modal-card::-webkit-scrollbar{width:6px}.estatisticas-modal-card::-webkit-scrollbar-track{background:transparent}.estatisticas-modal-card::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffb27a,#ff6a26);border-radius:999px}
+.estatisticas-modal-topo{display:flex;gap:14px;align-items:flex-start}
+.estatisticas-modal-topo>div{min-width:0;flex:1}
+.estatisticas-modal-topo h2{margin:6px 0 6px}
+.estatisticas-modal-fechar{flex:none}
+.estatisticas-modal .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){
+  .estatisticas-gerais-acao .btn{flex:1 1 100%;padding:13px 16px}
+  .estatisticas-modal{padding:10px}
+  .estatisticas-modal-card{max-height:calc(100dvh - 20px);padding:16px;border-radius:20px}
+  .estatisticas-modal-topo{gap:10px}
+  .estatisticas-modal-fechar{padding:10px 13px}
+  .estatisticas-modal-topo h2{font-size:23px;white-space:nowrap}
+  .estatisticas-modal-topo .tag{font-size:10.5px;letter-spacing:.08em}
+  .estatisticas-modal .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .estatisticas-modal .kpi{padding:14px}
+}
 
 #loading-sistema{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d0d0f;color:#f5f5f7;transition:opacity .45s ease;font-family:Inter,system-ui,sans-serif}
 #loading-sistema .ls-marca{font-size:clamp(26px,6vw,42px);font-weight:800;letter-spacing:.12em;text-align:center}
@@ -429,7 +445,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 <section id="estatisticas">
   <h2>Estatísticas da página</h2>
   <p class="note">Visitas, anúncios, erros e e-mail do alissonlira.com.br — direto aqui, sem sair da central.</p>
-  <div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="est-abrir-resultados">Números de todos os eventos do Jobs</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="est-abrir-resultados">Estatísticas gerais do Jobs</button></div>
   <div class="est-grid">
     <div class="est-card"><span class="tag">Google Analytics</span><h3 style="margin-top:8px">Visitas da página</h3>
       <div class="est-kpis">
@@ -492,6 +508,10 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
     <button type="button" class="aba ativa" id="aba-jobs-aovivo" aria-pressed="true" onclick="mostrarAbaJobs('aovivo')">AO VIVO</button>
     <button type="button" class="aba" id="aba-jobs-resultados" aria-pressed="false" onclick="mostrarAbaJobs('resultados')">Resultados gerais</button>
   </nav>
+  <div class="estatisticas-gerais-acao">
+    <button class="btn gold" type="button" id="abrir-estatisticas-gerais" aria-haspopup="dialog" aria-controls="estatisticas-gerais-modal">Estatísticas gerais</button>
+    <p class="note">Totais de todos os eventos do Live Fotos, num modal — sem sair da central.</p>
+  </div>
 <section class="card live" id="ao-vivo">
   <div class="livehead">
     <div><span class="badge neutro" id="live-badge">EVENTO</span><h2 style="margin-top:12px">Live Fotos — Jobs Fotografias</h2><p class="note" id="live-status">Conectando ao evento…</p></div>
@@ -512,30 +532,12 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a><button class="btn gold" id="abrir-diagnostico" type="button">Diagnóstico</button></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
-  <section class="card" id="eventos-live-numeros" style="margin-top:16px">
-    <h3>Números por evento</h3>
-    <p class="note" id="eventos-live-nota">Diagnóstico de todos os eventos do Jobs, um por um. Atualiza sozinho.</p>
-    <div class="row"><button class="btn" type="button" onclick="atualizarNumerosPorEvento(true)">Atualizar números por evento</button></div>
-    <div class="evnum-lista" id="eventos-live-lista"><p class="note">Carregando os eventos…</p></div>
-  </section>
   <div id="aba-resultados-gerais" hidden>
     <div class="aba-resultados-cabeca">
       <span class="tag">Live Fotos</span>
       <h2>Resultados gerais</h2>
-      <p class="note">O desempenho somado de todos os eventos do Jobs: números totais e comentários dos clientes, atualizando sozinho.</p>
+      <p class="note">Comentários dos clientes de todos os eventos do Jobs, atualizando sozinho. Os números totais ficam no botão Estatísticas gerais, antes do Live Fotos.</p>
     </div>
-  <section class="card" id="totais-live" style="margin-top:16px">
-    <h3>Live Fotos — números totais</h3>
-    <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p>
-    <div class="kpis" style="margin-bottom:0">
-      <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
-      <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
-      <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
-      <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
-      <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
-      <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
-    </div>
-  </section>
   <section class="card" id="comentarios-live" style="margin-top:16px">
     <h3>Comentários dos clientes</h3>
     <p class="note" id="comentarios-live-nota">Separado por página do evento, atualiza sozinho.</p>
@@ -578,6 +580,25 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <p class="note" id="cmd-feedback" role="status" style="margin-top:12px"></p>
   <div class="qr-box" id="qr-box"><div id="qr-code"></div><p class="note" id="qr-link"></p></div>
 </section></div>
+<div class="estatisticas-modal" id="estatisticas-gerais-modal" hidden>
+  <section class="card estatisticas-modal-card" role="dialog" aria-modal="true" aria-labelledby="estatisticas-gerais-titulo">
+    <div class="estatisticas-modal-topo">
+      <div><span class="tag">Live Fotos · todos os eventos</span>
+      <h2 id="estatisticas-gerais-titulo">Estatísticas gerais</h2>
+      <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p></div>
+      <button class="btn estatisticas-modal-fechar" id="fechar-estatisticas-gerais" type="button" aria-label="Fechar estatísticas gerais">Fechar ×</button>
+    </div>
+    <div class="kpis" id="totais-live" style="margin-bottom:0">
+      <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
+      <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
+      <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
+      <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
+      <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
+      <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="atualizarTotaisLive(true)">Atualizar estatísticas</button></div>
+  </section>
+</div>
   </div>
 </div>
 <footer><b>Central administrativa — Alisson Lira</b>Todos os sistemas num só lugar.</footer>
@@ -1108,8 +1129,7 @@ function mostrarAbaJobs(aba){
   $("aba-jobs-aovivo").setAttribute("aria-pressed",String(!resultados));
   $("aba-jobs-resultados").classList.toggle("ativa",resultados);
   $("aba-jobs-resultados").setAttribute("aria-pressed",String(resultados));
-  atualizarNumerosPorEvento();
-  if(resultados){atualizarTotaisLive(true);atualizarNumerosPorEvento(true);atualizarComentariosLive(true)}
+  if(resultados){atualizarTotaisLive(true);atualizarComentariosLive(true)}
 }
 function abrirDetalhe(i){
   detalheAtual=i;var s=TODOS[i];
@@ -1237,7 +1257,6 @@ function atualizarTotaisLive(forcar){
   if(!forcar&&Date.now()-totaisLiveUltima<60000)return;
   totaisLiveUltima=Date.now();
   atualizarComentariosLive();
-  atualizarNumerosPorEvento();
   sbRpc("totais_live_fotos",{}).catch(function(){return sbRpc("totais_live_fotos",{})}).then(function(t){
     if(!t||typeof t!=="object")throw new Error("totais vazios");
     atualizarContadorAnimado("t-eventos",t.eventos,"totais-live");
@@ -1262,50 +1281,32 @@ function atualizarTotaisLive(forcar){
   });
 }
 
-/* Numeros por evento (24/12/2026): diagnostico de TODOS os eventos
-   do Jobs direto na tela do Jobs, logo abaixo do AO VIVO — nao duplica na secao
-   Estatisticas nem dentro de outro sistema. Leitura leve:
-   eventos_live (sem manifesto) + live_metricas. */
-var numerosEventoUltima=0,numerosEventoCarregando=false;
-function atualizarNumerosPorEvento(forcar){
-  var caixa=$("eventos-live-lista");if(!caixa||numerosEventoCarregando)return;
-  if(!forcar&&Date.now()-numerosEventoUltima<60000)return;
-  numerosEventoUltima=Date.now();numerosEventoCarregando=true;
-  var nota=$("eventos-live-nota");
-  Promise.all([
-    sb("eventos_live?select=codigo,nome,ativo,dataEvento:manifesto->>dataEvento&order=ativo.desc,codigo.asc"),
-    sb("live_metricas?select=codigo,acessos,downloads,pico_simultaneo")
-  ]).then(function(res){
-    numerosEventoCarregando=false;
-    var testes=["EXEMPLO2026","EXEMPLOCOMENTARIOS","PAGINATESTE","TESTEROSTO"];
-    var met={};(res[1]||[]).forEach(function(r){met[r.codigo]=r});
-    var evs=(Array.isArray(res[0])?res[0]:[]).filter(function(e){return testes.indexOf(e.codigo)<0});
-    evs.sort(function(a,b){return String(b.dataEvento||"").localeCompare(String(a.dataEvento||""))||String(a.codigo).localeCompare(String(b.codigo))});
-    if(!evs.length){caixa.innerHTML='<p class="note">Nenhum evento encontrado no banco agora.</p>';return}
-    caixa.innerHTML=evs.map(function(e){
-      var m=met[e.codigo]||{};
-      var acessos=m.acessos!=null?m.acessos:null,downloads=m.downloads!=null?m.downloads:null;
-      var taxa=(acessos&&downloads!=null)?Math.round(downloads/acessos*100)+"%":"—";
-      var data=e.dataEvento?new Date(String(e.dataEvento).slice(0,10)+"T12:00:00").toLocaleDateString("pt-BR"):"sem data";
-      var estado=rotuloEstadoEvento(estadoDataEvento(e.dataEvento,e.ativo));
-      return '<div class="evnum"><div class="evnum-topo"><b>'+esc(e.nome||e.codigo)+'</b><span class="evnum-meta">'+esc(data)+' · '+esc(estado)+'</span></div>'+
-        '<div class="evnum-kpis">'+
-        '<div class="mini"><b>'+fmt(acessos)+'</b><span>acessos</span></div>'+
-        '<div class="mini"><b>'+fmt(downloads)+'</b><span>downloads</span></div>'+
-        '<div class="mini"><b>'+taxa+'</b><span>taxa de download</span></div>'+
-        '<div class="mini"><b>'+fmt(m.pico_simultaneo!=null?m.pico_simultaneo:null)+'</b><span>máximo simultâneo</span></div>'+
-        '</div></div>';
-    }).join("");
-    if(nota)nota.textContent="Diagnóstico de todos os "+evs.length+" eventos do Jobs, um por um. Atualiza sozinho.";
-  }).catch(function(){
-    numerosEventoCarregando=false;numerosEventoUltima=0;
-    if(nota)nota.innerHTML='<span class="warn">Não consegui ler os números por evento agora — toca em atualizar pra tentar de novo.</span>';
-  });
+/* Estatisticas gerais (24/12/2026): totais de todos os eventos
+   escondidos num modal, aberto pelo botao antes do bloco Live
+   Fotos. Diagnostico dentro do AO VIVO e do evento selecionado. */
+var estatisticasGeraisAberto=false,estatisticasGeraisFocoAnterior=null;
+function abrirEstatisticasGerais(){
+  estatisticasGeraisAberto=true;
+  estatisticasGeraisFocoAnterior=document.activeElement;
+  $("estatisticas-gerais-modal").hidden=false;
+  document.body.style.overflow="hidden";
+  atualizarTotaisLive(true);
+  $("fechar-estatisticas-gerais").focus();
 }
+function fecharEstatisticasGerais(){
+  estatisticasGeraisAberto=false;
+  $("estatisticas-gerais-modal").hidden=true;
+  document.body.style.overflow="";
+  if(estatisticasGeraisFocoAnterior&&estatisticasGeraisFocoAnterior.focus)estatisticasGeraisFocoAnterior.focus();
+}
+$("abrir-estatisticas-gerais").addEventListener("click",abrirEstatisticasGerais);
+$("fechar-estatisticas-gerais").addEventListener("click",fecharEstatisticasGerais);
+$("estatisticas-gerais-modal").addEventListener("click",function(e){if(e.target===this)fecharEstatisticasGerais()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&estatisticasGeraisAberto)fecharEstatisticasGerais()});
 $("est-abrir-resultados").addEventListener("click",function(){
   var i=TODOS.findIndex(function(s){return s.jobs});
   if(i<0)return;
-  abrirDetalhe(i);mostrarAbaJobs("resultados");
+  abrirDetalhe(i);abrirEstatisticasGerais();
 });
 
 /* Comentarios dos clientes separados por pagina/evento
