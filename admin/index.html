@@ -40,8 +40,9 @@ h1{font-weight:800;letter-spacing:-.03em;margin:0;font-size:clamp(28px,4vw,44px)
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
 section{margin:28px 0}h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.03em;margin:0 0 6px}
 .live{border:1px solid #ff6a2655;background:linear-gradient(160deg,#2a1a10,#161310 55%)}
-/* Abas do sistema Jobs (23/12/2026): AO VIVO e Resultados gerais
-   sao visoes separadas dentro do detalhe; o AO VIVO aprovado nao muda. */
+/* Abas do sistema Jobs: AO VIVO e Estatisticas gerais (aba unica
+   com totais de todos os eventos + comentarios, 24/12/2026);
+   o AO VIVO aprovado nao muda. */
 .abas-jobs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
 .abas-jobs .aba{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
 .abas-jobs .aba:hover{border-color:#ff6a2688}
@@ -312,30 +313,14 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .est-link b{font-size:17px}
 .est-link span{color:var(--mut);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .est-link .abrir{color:var(--gold);font-weight:800;font-size:14px;margin-top:auto;padding-top:8px}
-/* Botao das ESTATISTICAS GERAIS (24/12/2026): fica antes do bloco
-   Live Fotos; os totais de todos os eventos ficam escondidos e so
-   aparecem no modal. O botao Diagnostico dentro do AO VIVO segue
-   sendo do evento selecionado. */
-.estatisticas-gerais-acao{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 -12px}
-.estatisticas-gerais-acao .note{margin:0}
-.estatisticas-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.74);backdrop-filter:blur(5px)}
-.estatisticas-modal-card{width:min(920px,100%);max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ff6a26aa transparent}
-.estatisticas-modal-card::-webkit-scrollbar{width:6px}.estatisticas-modal-card::-webkit-scrollbar-track{background:transparent}.estatisticas-modal-card::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffb27a,#ff6a26);border-radius:999px}
-.estatisticas-modal-topo{display:flex;gap:14px;align-items:flex-start}
-.estatisticas-modal-topo>div{min-width:0;flex:1}
-.estatisticas-modal-topo h2{margin:6px 0 6px}
-.estatisticas-modal-fechar{flex:none}
-.estatisticas-modal .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Aba unica ESTATISTICAS GERAIS (24/12/2026): totais de todos os
+   eventos + comentarios na mesma aba, sem botao/modal duplicado.
+   O botao Diagnostico dentro do AO VIVO segue sendo do evento
+   selecionado. */
+#totais-live{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:640px){
-  .estatisticas-gerais-acao .btn{flex:1 1 100%;padding:13px 16px}
-  .estatisticas-modal{padding:10px}
-  .estatisticas-modal-card{max-height:calc(100dvh - 20px);padding:16px;border-radius:20px}
-  .estatisticas-modal-topo{gap:10px}
-  .estatisticas-modal-fechar{padding:10px 13px}
-  .estatisticas-modal-topo h2{font-size:23px;white-space:nowrap}
-  .estatisticas-modal-topo .tag{font-size:10.5px;letter-spacing:.08em}
-  .estatisticas-modal .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .estatisticas-modal .kpi{padding:14px}
+  #totais-live{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #totais-live .kpi{padding:14px}
 }
 
 #loading-sistema{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d0d0f;color:#f5f5f7;transition:opacity .45s ease;font-family:Inter,system-ui,sans-serif}
@@ -506,12 +491,8 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div id="detalhe-live" hidden>
   <nav class="abas-jobs" aria-label="Visões do sistema Jobs">
     <button type="button" class="aba ativa" id="aba-jobs-aovivo" aria-pressed="true" onclick="mostrarAbaJobs('aovivo')">AO VIVO</button>
-    <button type="button" class="aba" id="aba-jobs-resultados" aria-pressed="false" onclick="mostrarAbaJobs('resultados')">Resultados gerais</button>
+    <button type="button" class="aba" id="aba-jobs-resultados" aria-pressed="false" onclick="mostrarAbaJobs('resultados')">Estatísticas gerais</button>
   </nav>
-  <div class="estatisticas-gerais-acao">
-    <button class="btn gold" type="button" id="abrir-estatisticas-gerais" aria-haspopup="dialog" aria-controls="estatisticas-gerais-modal">Estatísticas gerais</button>
-    <p class="note">Totais de todos os eventos do Live Fotos, num modal — sem sair da central.</p>
-  </div>
 <section class="card live" id="ao-vivo">
   <div class="livehead">
     <div><span class="badge neutro" id="live-badge">EVENTO</span><h2 style="margin-top:12px">Live Fotos — Jobs Fotografias</h2><p class="note" id="live-status">Conectando ao evento…</p></div>
@@ -534,10 +515,23 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 </section>
   <div id="aba-resultados-gerais" hidden>
     <div class="aba-resultados-cabeca">
-      <span class="tag">Live Fotos</span>
-      <h2>Resultados gerais</h2>
-      <p class="note">Comentários dos clientes de todos os eventos do Jobs, atualizando sozinho. Os números totais ficam no botão Estatísticas gerais, antes do Live Fotos.</p>
+      <span class="tag">Live Fotos · todos os eventos</span>
+      <h2>Estatísticas gerais</h2>
+      <p class="note">Totais de todos os eventos do Live Fotos e comentários dos clientes, tudo nesta aba, atualizando sozinho.</p>
     </div>
+  <section class="card" style="margin-top:16px">
+    <h3>Totais de todos os eventos</h3>
+    <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p>
+    <div class="kpis" id="totais-live" style="margin-bottom:0">
+      <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
+      <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
+      <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
+      <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
+      <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
+      <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="atualizarTotaisLive(true)">Atualizar estatísticas</button></div>
+  </section>
   <section class="card" id="comentarios-live" style="margin-top:16px">
     <h3>Comentários dos clientes</h3>
     <p class="note" id="comentarios-live-nota">Separado por página do evento, atualiza sozinho.</p>
@@ -580,25 +574,6 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <p class="note" id="cmd-feedback" role="status" style="margin-top:12px"></p>
   <div class="qr-box" id="qr-box"><div id="qr-code"></div><p class="note" id="qr-link"></p></div>
 </section></div>
-<div class="estatisticas-modal" id="estatisticas-gerais-modal" hidden>
-  <section class="card estatisticas-modal-card" role="dialog" aria-modal="true" aria-labelledby="estatisticas-gerais-titulo">
-    <div class="estatisticas-modal-topo">
-      <div><span class="tag">Live Fotos · todos os eventos</span>
-      <h2 id="estatisticas-gerais-titulo">Estatísticas gerais</h2>
-      <p class="note" id="totais-live-nota">Soma de todos os eventos, atualiza sozinho.</p></div>
-      <button class="btn estatisticas-modal-fechar" id="fechar-estatisticas-gerais" type="button" aria-label="Fechar estatísticas gerais">Fechar ×</button>
-    </div>
-    <div class="kpis" id="totais-live" style="margin-bottom:0">
-      <div class="kpi"><b id="t-eventos">—</b><span>eventos</span></div>
-      <div class="kpi"><b id="t-fotos">—</b><span>fotos publicadas</span></div>
-      <div class="kpi"><b id="t-acessos">—</b><span>acessos às páginas</span></div>
-      <div class="kpi"><b id="t-downloads">—</b><span>downloads de fotos</span></div>
-      <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
-      <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
-    </div>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="atualizarTotaisLive(true)">Atualizar estatísticas</button></div>
-  </section>
-</div>
   </div>
 </div>
 <footer><b>Central administrativa — Alisson Lira</b>Todos os sistemas num só lugar.</footer>
@@ -1119,8 +1094,9 @@ function aplicarHashDesktop(){
   else sincronizarMenuDesktop("todos");
 }
 window.addEventListener("hashchange",function(){if(entrou)aplicarHashDesktop()});
-/* Aba Resultados gerais do Jobs (23/12/2026): alterna entre o
-   AO VIVO aprovado (intocado) e os resultados de todos os eventos. */
+/* Aba unica Estatisticas gerais do Jobs (24/12/2026): alterna
+   entre o AO VIVO aprovado (intocado) e a aba com totais de todos
+   os eventos + comentarios. */
 function mostrarAbaJobs(aba){
   var resultados=aba==="resultados";
   $("ao-vivo").hidden=resultados;
@@ -1281,32 +1257,14 @@ function atualizarTotaisLive(forcar){
   });
 }
 
-/* Estatisticas gerais (24/12/2026): totais de todos os eventos
-   escondidos num modal, aberto pelo botao antes do bloco Live
-   Fotos. Diagnostico dentro do AO VIVO e do evento selecionado. */
-var estatisticasGeraisAberto=false,estatisticasGeraisFocoAnterior=null;
-function abrirEstatisticasGerais(){
-  estatisticasGeraisAberto=true;
-  estatisticasGeraisFocoAnterior=document.activeElement;
-  $("estatisticas-gerais-modal").hidden=false;
-  document.body.style.overflow="hidden";
-  atualizarTotaisLive(true);
-  $("fechar-estatisticas-gerais").focus();
-}
-function fecharEstatisticasGerais(){
-  estatisticasGeraisAberto=false;
-  $("estatisticas-gerais-modal").hidden=true;
-  document.body.style.overflow="";
-  if(estatisticasGeraisFocoAnterior&&estatisticasGeraisFocoAnterior.focus)estatisticasGeraisFocoAnterior.focus();
-}
-$("abrir-estatisticas-gerais").addEventListener("click",abrirEstatisticasGerais);
-$("fechar-estatisticas-gerais").addEventListener("click",fecharEstatisticasGerais);
-$("estatisticas-gerais-modal").addEventListener("click",function(e){if(e.target===this)fecharEstatisticasGerais()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&estatisticasGeraisAberto)fecharEstatisticasGerais()});
+/* Estatisticas gerais (24/12/2026): aba unica com totais de
+   todos os eventos + comentarios, sem modal duplicado. O atalho
+   na secao Estatisticas da pagina abre o Jobs ja nessa aba.
+   Diagnostico dentro do AO VIVO e do evento selecionado. */
 $("est-abrir-resultados").addEventListener("click",function(){
   var i=TODOS.findIndex(function(s){return s.jobs});
   if(i<0)return;
-  abrirDetalhe(i);abrirEstatisticasGerais();
+  abrirDetalhe(i);mostrarAbaJobs("resultados");
 });
 
 /* Comentarios dos clientes separados por pagina/evento
