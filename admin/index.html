@@ -320,6 +320,7 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .evnum-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:8px;margin-top:10px}
 .evnum-kpis .mini{padding:10px}
 .evnum-kpis .mini b{font-size:20px}
+@media(max-width:560px){.evnum{padding:14px}.evnum-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.evnum-kpis .mini{padding:10px 8px}.evnum-kpis .mini b{font-size:19px}}
 
 #loading-sistema{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d0d0f;color:#f5f5f7;transition:opacity .45s ease;font-family:Inter,system-ui,sans-serif}
 #loading-sistema .ls-marca{font-size:clamp(26px,6vw,42px);font-weight:800;letter-spacing:.12em;text-align:center}
@@ -511,6 +512,12 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="row"><a class="btn" id="abrir-evento" target="_blank" rel="noopener">Abrir página do evento</a><a class="btn" href="https://jobs-fotografias.alissonlira.com.br/admin.html" target="_blank" rel="noopener">Painel do Jobs</a><button class="btn gold" id="abrir-diagnostico" type="button">Diagnóstico</button></div>
   <div class="thumbs" id="thumbs"></div>
 </section>
+  <section class="card" id="eventos-live-numeros" style="margin-top:16px">
+    <h3>Números por evento</h3>
+    <p class="note" id="eventos-live-nota">Diagnóstico de todos os eventos do Jobs, um por um. Atualiza sozinho.</p>
+    <div class="row"><button class="btn" type="button" onclick="atualizarNumerosPorEvento(true)">Atualizar números por evento</button></div>
+    <div class="evnum-lista" id="eventos-live-lista"><p class="note">Carregando os eventos…</p></div>
+  </section>
   <div id="aba-resultados-gerais" hidden>
     <div class="aba-resultados-cabeca">
       <span class="tag">Live Fotos</span>
@@ -528,12 +535,6 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
       <div class="kpi"><b id="t-clientes">—</b><span>clientes cadastrados</span></div>
       <div class="kpi"><b id="t-comentaram">—</b><span>clientes que comentaram</span></div>
     </div>
-  </section>
-  <section class="card" id="eventos-live-numeros" style="margin-top:16px">
-    <h3>Números por evento</h3>
-    <p class="note" id="eventos-live-nota">Diagnóstico de todos os eventos do Jobs, um por um. Atualiza sozinho.</p>
-    <div class="row"><button class="btn" type="button" onclick="atualizarNumerosPorEvento(true)">Atualizar números por evento</button></div>
-    <div class="evnum-lista" id="eventos-live-lista"><p class="note">Carregando os eventos…</p></div>
   </section>
   <section class="card" id="comentarios-live" style="margin-top:16px">
     <h3>Comentários dos clientes</h3>
@@ -1107,6 +1108,7 @@ function mostrarAbaJobs(aba){
   $("aba-jobs-aovivo").setAttribute("aria-pressed",String(!resultados));
   $("aba-jobs-resultados").classList.toggle("ativa",resultados);
   $("aba-jobs-resultados").setAttribute("aria-pressed",String(resultados));
+  atualizarNumerosPorEvento();
   if(resultados){atualizarTotaisLive(true);atualizarNumerosPorEvento(true);atualizarComentariosLive(true)}
 }
 function abrirDetalhe(i){
@@ -1261,7 +1263,7 @@ function atualizarTotaisLive(forcar){
 }
 
 /* Numeros por evento (24/12/2026): diagnostico de TODOS os eventos
-   do Jobs dentro de Resultados gerais — nao duplica na secao
+   do Jobs direto na tela do Jobs, logo abaixo do AO VIVO — nao duplica na secao
    Estatisticas nem dentro de outro sistema. Leitura leve:
    eventos_live (sem manifesto) + live_metricas. */
 var numerosEventoUltima=0,numerosEventoCarregando=false;
