@@ -296,6 +296,22 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   .live .kpis{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
 .diagnostico-modal{position:fixed;inset:0;z-index:80;overflow:auto;background:rgba(0,0,0,.72);padding:18px}.diagnostico-modal .comando{max-width:1100px;margin:24px auto}.diagnostico-fechar{float:right}
+/* Estatísticas reunidas (24/12/2026): contadores de todos os sistemas
+   num lugar só + atalhos das ferramentas de medição. Mesmo padrão
+   visual dos cartões e KPIs da central. */
+.est-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:16px}
+.est-card{background:linear-gradient(180deg,#ffffff08,transparent),var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0006;min-width:0}
+.est-card h3{margin:0 0 4px;font-size:19px}
+.est-card .note{margin:0}
+.est-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px;margin-top:14px}
+.est-kpis .kpi{padding:14px}
+.est-kpis .kpi b{font-size:clamp(20px,36cqi,34px)}
+.est-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:14px}
+.est-link{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:linear-gradient(180deg,#ffffff08,transparent),var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0006;min-width:0}
+.est-link:hover{border-color:#ff6a2688}
+.est-link b{font-size:17px}
+.est-link span{color:var(--mut);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.est-link .abrir{color:var(--gold);font-weight:800;font-size:14px;margin-top:auto;padding-top:8px}
 
 #loading-sistema{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d0d0f;color:#f5f5f7;transition:opacity .45s ease;font-family:Inter,system-ui,sans-serif}
 #loading-sistema .ls-marca{font-size:clamp(26px,6vw,42px);font-weight:800;letter-spacing:.12em;text-align:center}
@@ -400,6 +416,21 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 <section>
   <h2>Sistemas principais</h2><p class="note">Os que estão no ar. Toca num sistema para ver status e opções dele.</p>
   <div class="lista" id="lista-principais" style="margin-top:16px"></div>
+</section>
+<section id="estatisticas">
+  <div class="row"><div><h2>Estatísticas</h2><p class="note">Contadores de todos os sistemas num lugar só, ao vivo. <span id="est-nota">Lendo os números…</span></p></div><span class="spacer"></span><button class="btn" id="est-atualizar" type="button">Atualizar números</button></div>
+  <div class="est-grid" id="est-sistemas"></div>
+  <h3 style="margin:26px 0 0;font-size:20px">Ferramentas de medição</h3>
+  <p class="note" style="margin-top:4px">Atalhos diretos pras contas onde os números de visita, anúncio, erro e e-mail moram.</p>
+  <div class="est-links">
+    <a class="est-link" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener"><b>Google Analytics — alissonlira.com.br</b><span>Visitas do portfólio, Live Fotos, jogos e Eu Juro. Medição G-FLCPBMQDYR.</span><span class="abrir">Abrir GA4 ↗</span></a>
+    <a class="est-link" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener"><b>Google Analytics — InfraCore</b><span>Visitas do infracoredb.com.br. Medição G-ESD27SPTCT.</span><span class="abrir">Abrir GA4 ↗</span></a>
+    <a class="est-link" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=109630566452871" target="_blank" rel="noopener"><b>Meta Ads</b><span>Campanhas InfraCore e Live Fotos: impressões, cliques e gasto.</span><span class="abrir">Abrir Gerenciador de Anúncios ↗</span></a>
+    <a class="est-link" href="https://alisson-lira.sentry.io/projects/sl-presentes/" target="_blank" rel="noopener"><b>Sentry — SL Presents</b><span>Erros de código da loja da mãe, em tempo real.</span><span class="abrir">Abrir Sentry ↗</span></a>
+    <a class="est-link" href="https://alisson-lira.sentry.io/projects/live-fotos/" target="_blank" rel="noopener"><b>Sentry — Live Fotos</b><span>Erros de código da galeria do Jobs, em tempo real.</span><span class="abrir">Abrir Sentry ↗</span></a>
+    <a class="est-link" href="https://resend.com/domains" target="_blank" rel="noopener"><b>Resend</b><span>E-mail transacional do alissonlira.com.br — domínio aguardando verificação de DNS.</span><span class="abrir">Abrir Resend ↗</span></a>
+    <a class="est-link" href="https://supabase.com/dashboard/project/xlwtwfnfkpsuktjhlraf" target="_blank" rel="noopener"><b>Supabase — jobs-fotografias</b><span>Banco do Live Fotos e dos contadores. Conferir uso/egress: prazo de 26/12/2026.</span><span class="abrir">Abrir Supabase ↗</span></a>
+  </div>
 </section>
 <section>
   <button class="recolhivel" id="toggle-prospectos" aria-expanded="false" aria-controls="lista-prospectos">
@@ -693,7 +724,7 @@ var entrou=false;
 function entrar(){
   if(entrou)return;entrou=true;
   $("login").hidden=true;$("painel").hidden=false;
-  montarLista();montarMenuDesktop();ajustarKpis();conferirStatus();carregarEventos();if(window.requestIdleCallback)requestIdleCallback(verificarNotificacoes,{timeout:3000});else setTimeout(verificarNotificacoes,800);setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();aplicarHashDesktop();
+  montarLista();montarMenuDesktop();ajustarKpis();conferirStatus();carregarEventos();carregarEstatisticas();if(window.requestIdleCallback)requestIdleCallback(verificarNotificacoes,{timeout:3000});else setTimeout(verificarNotificacoes,800);setInterval(verificarNotificacoes,30000);$("corujeta-widget").hidden=false;ligarComando();aplicarHashDesktop();
 }
 function erroLogin(msg,ok){var e=$("login-erro");e.textContent=msg;e.hidden=!msg;e.style.color=ok?"var(--green)":""}
 /* Modos da tela de login: entrar e recuperar (regra de todos os
@@ -863,6 +894,7 @@ function iconeDesktop(nome){
     sala:'<path d="M4 19V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V19M4 19h16M8 15.5l2.5-3 2.2 2L16 10"/>',
     sino:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/>',
     atualizar:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>',
+    grafico:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
     chave:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l3 3M14 9l2.2 2.2"/>',
     sair:'<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9"/>'
   };
@@ -883,6 +915,7 @@ function montarMenuDesktop(){
   nav.innerHTML=
     '<p class="desktop-nav-label">Navegação</p>'+
     '<button class="desktop-nav-item" type="button" id="desktop-todos">'+iconeDesktop("grade")+'<span class="rotulo">Todos os sistemas</span></button>'+
+    '<button class="desktop-nav-item" type="button" id="desktop-estatisticas">'+iconeDesktop("grafico")+'<span class="rotulo">Estatísticas</span></button>'+
     '<p class="desktop-nav-label">Sistemas principais</p>'+principais+
     '<button class="desktop-nav-item" type="button" id="desktop-sala" hidden>'+iconeDesktop("sala")+'<span class="rotulo">Sala de controle</span></button>'+
     '<p class="desktop-nav-label">Clientes</p>'+
@@ -894,6 +927,7 @@ function montarMenuDesktop(){
   $("desktop-trocar-senha").innerHTML=iconeDesktop("chave")+'<span class="rotulo">Trocar senha</span>';
   $("desktop-sair").innerHTML=iconeDesktop("sair")+'<span class="rotulo">Sair</span>';
   $("desktop-todos").addEventListener("click",voltarTodosDesktop);
+  $("desktop-estatisticas").addEventListener("click",abrirEstatisticasDesktop);
   nav.querySelectorAll("[data-menu-sistema]").forEach(function(b){
     b.addEventListener("click",function(){abrirDetalhe(Number(b.dataset.menuSistema))});
   });
@@ -951,6 +985,7 @@ function sincronizarMenuDesktop(vista){
   var ativo=null;
   if(vistaDesktop==="todos")ativo=$("desktop-todos");
   else if(vistaDesktop==="sala")ativo=sala;
+  else if(vistaDesktop==="estatisticas")ativo=$("desktop-estatisticas");
   else if(vistaDesktop==="notificacoes")ativo=$("desktop-notificacoes");
   else if(vistaDesktop==="senha")ativo=$("desktop-trocar-senha");
   else if(atual){
@@ -965,6 +1000,9 @@ function sincronizarMenuDesktop(vista){
     if(vistaDesktop==="sala"){
       eyebrow.textContent="Jobs Fotografia · Live Fotos";titulo.textContent="Sala de controle";
       sub.textContent="Diagnóstico do evento selecionado.";
+    }else if(vistaDesktop==="estatisticas"){
+      eyebrow.textContent="Central administrativa";titulo.textContent="Estatísticas";
+      sub.textContent="Contadores de todos os sistemas e ferramentas de medição num lugar só.";
     }else if(vistaDesktop==="notificacoes"){
       eyebrow.textContent="Central administrativa";titulo.textContent="Notificações";
       sub.textContent="Novidades dos sistemas e dos eventos.";
@@ -980,14 +1018,22 @@ function sincronizarMenuDesktop(vista){
       sub.textContent="Status e opções dos sistemas num lugar só.";
     }
   }
-  if(vistaDesktop==="todos")hashDesktop("#todos");
+  if(vistaDesktop==="estatisticas")hashDesktop("#estatisticas");
+  else if(vistaDesktop==="todos")hashDesktop("#todos");
   else if(vistaDesktop==="sala")hashDesktop("#sala-de-controle");
   else if(vistaDesktop==="notificacoes")hashDesktop("#notificacoes");
   else if(vistaDesktop==="sistema"&&atual&&atual.id)hashDesktop("#sistema/"+encodeURIComponent(atual.id));
 }
+function abrirEstatisticasDesktop(){
+  $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
+  sincronizarMenuDesktop("estatisticas");
+  carregarEstatisticas();
+  var sec=$("estatisticas");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function voltarTodosDesktop(){
   $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
   sincronizarMenuDesktop("todos");
+  carregarEstatisticas();
   atualizarStatusContextualCorujeta(true);
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1008,6 +1054,7 @@ function aplicarHashDesktop(){
     else sincronizarMenuDesktop("todos");
     return;
   }
+  if(h==="estatisticas"){abrirEstatisticasDesktop();return}
   if(h==="sala-de-controle"||h==="sala"){abrirSalaDesktop();return}
   if(h==="notificacoes"){abrirNotificacoesDesktop();return}
   if(h.indexOf("sistema/")===0){
@@ -1125,6 +1172,51 @@ function carregarMetricas(s,preservar){
     $("met-nota").innerHTML='<span class="warn">Contador ainda não ligado no banco — rodar o SQL metricas-sistemas.sql para os números entrarem aqui.</span>';
   });
 }
+
+/* ---------- Estatísticas reunidas (24/12/2026) ----------
+   Uma leitura só de metricas_sistemas monta os cartões de todos os
+   sistemas com contador. Jobs entra como cartão de atalho: os
+   números dele moram no AO VIVO/Resultados, que não mudam. */
+var estUltimaLeitura=0;
+function montarCartaoEstatisticas(s,mapa){
+  var tipos=TIPOS.filter(function(t){return (s.contadores||[]).indexOf(t[0])>=0});
+  var kpis=tipos.map(function(t){
+    return '<div class="kpi"><b id="est-'+s.id+'-'+t[0]+'">—</b><span>'+t[1]+'</span></div>';
+  }).join("");
+  return '<div class="est-card"><h3>'+esc(s.nome)+'</h3><p class="note">'+esc(s.desc||"")+'</p>'+
+    '<div class="est-kpis">'+kpis+'</div></div>';
+}
+function carregarEstatisticas(forcar){
+  var caixa=$("est-sistemas");if(!caixa)return;
+  if(!forcar&&Date.now()-estUltimaLeitura<30000&&caixa.children.length)return;
+  estUltimaLeitura=Date.now();
+  var comContador=SISTEMAS.filter(function(s){return s.contadores&&s.contadores.length});
+  if(!caixa.children.length){
+    caixa.innerHTML=comContador.map(function(s){return montarCartaoEstatisticas(s,{})}).join("")+
+      '<div class="est-card"><h3>Jobs Fotografia — Live Fotos</h3><p class="note">Acessos, downloads e fotos de todos os eventos ficam no detalhe do Jobs, nas abas AO VIVO e Resultados gerais.</p>'+
+      '<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="est-abrir-jobs">Ver números do Live Fotos</button></div></div>';
+    var bj=$("est-abrir-jobs");
+    if(bj)bj.addEventListener("click",function(){
+      var i=indiceSistemaCorujeta("jobs");if(i>=0)abrirDetalhe(i);
+    });
+  }
+  sb("metricas_sistemas?select=sistema,tipo,contagem").then(function(rows){
+    var mapa={};
+    (rows||[]).forEach(function(r){mapa[r.sistema+"|"+r.tipo]=r.contagem});
+    comContador.forEach(function(s){
+      (s.contadores||[]).forEach(function(tipo){
+        var v=mapa[s.id+"|"+tipo];
+        atualizarContadorAnimado("est-"+s.id+"-"+tipo,v==null?null:v,"estatisticas");
+      });
+    });
+    var nota=$("est-nota");
+    if(nota)nota.textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR")+". Contagem agregada, sem dados pessoais.";
+  }).catch(function(){
+    var nota=$("est-nota");
+    if(nota)nota.innerHTML='<span class="warn">Não consegui ler os contadores agora — toca em Atualizar números.</span>';
+  });
+}
+$("est-atualizar").addEventListener("click",function(){carregarEstatisticas(true)});
 
 /* ---------- Live Fotos ao vivo (somente leitura, login do painel) ---------- */
 var historico=[],historicoRitmo=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="",eventosDisponiveis=[];
