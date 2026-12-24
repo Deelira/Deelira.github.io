@@ -418,18 +418,34 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="lista" id="lista-principais" style="margin-top:16px"></div>
 </section>
 <section id="estatisticas">
-  <div class="row"><div><h2>Estatísticas</h2><p class="note">Contadores de todos os sistemas num lugar só, ao vivo. <span id="est-nota">Lendo os números…</span></p></div><span class="spacer"></span><button class="btn" id="est-atualizar" type="button">Atualizar números</button></div>
-  <div class="est-grid" id="est-sistemas"></div>
-  <h3 style="margin:26px 0 0;font-size:20px">Ferramentas de medição</h3>
-  <p class="note" style="margin-top:4px">Atalhos diretos pras contas onde os números de visita, anúncio, erro e e-mail moram.</p>
-  <div class="est-links">
-    <a class="est-link" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener"><b>Google Analytics — alissonlira.com.br</b><span>Visitas do portfólio, Live Fotos, jogos e Eu Juro. Medição G-FLCPBMQDYR.</span><span class="abrir">Abrir GA4 ↗</span></a>
-    <a class="est-link" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener"><b>Google Analytics — InfraCore</b><span>Visitas do infracoredb.com.br. Medição G-ESD27SPTCT.</span><span class="abrir">Abrir GA4 ↗</span></a>
-    <a class="est-link" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=109630566452871" target="_blank" rel="noopener"><b>Meta Ads</b><span>Campanhas InfraCore e Live Fotos: impressões, cliques e gasto.</span><span class="abrir">Abrir Gerenciador de Anúncios ↗</span></a>
-    <a class="est-link" href="https://alisson-lira.sentry.io/projects/sl-presentes/" target="_blank" rel="noopener"><b>Sentry — SL Presents</b><span>Erros de código da loja da mãe, em tempo real.</span><span class="abrir">Abrir Sentry ↗</span></a>
-    <a class="est-link" href="https://alisson-lira.sentry.io/projects/live-fotos/" target="_blank" rel="noopener"><b>Sentry — Live Fotos</b><span>Erros de código da galeria do Jobs, em tempo real.</span><span class="abrir">Abrir Sentry ↗</span></a>
-    <a class="est-link" href="https://resend.com/domains" target="_blank" rel="noopener"><b>Resend</b><span>E-mail transacional do alissonlira.com.br — domínio aguardando verificação de DNS.</span><span class="abrir">Abrir Resend ↗</span></a>
-    <a class="est-link" href="https://supabase.com/dashboard/project/xlwtwfnfkpsuktjhlraf" target="_blank" rel="noopener"><b>Supabase — jobs-fotografias</b><span>Banco do Live Fotos e dos contadores. Conferir uso/egress: prazo de 26/12/2026.</span><span class="abrir">Abrir Supabase ↗</span></a>
+  <h2>Estatísticas da página</h2>
+  <p class="note">Visitas, anúncios, erros e e-mail do alissonlira.com.br — direto aqui, sem sair da central.</p>
+  <div class="est-grid">
+    <div class="est-card"><span class="tag">Google Analytics</span><h3 style="margin-top:8px">Visitas da página</h3>
+      <div class="est-kpis">
+        <div class="kpi"><b>Ativo</b><span>alissonlira.com.br · G-FLCPBMQDYR</span></div>
+        <div class="kpi"><b>Ativo</b><span>InfraCore · G-ESD27SPTCT</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">Medição ligada em 23/12/2026 no portfólio, Live Fotos, jogos e InfraCore. Os números de visita acumulam a partir daí.</p></div>
+    <div class="est-card"><span class="tag">Meta Ads</span><h3 style="margin-top:8px">Anúncios</h3>
+      <div class="est-kpis">
+        <div class="kpi"><b>2.149</b><span>impressões</span></div>
+        <div class="kpi"><b>55</b><span>cliques</span></div>
+        <div class="kpi"><b>R$ 7,35</b><span>gasto desde 22/12</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">R$ 5,79/dia em 3 conjuntos: InfraCore (devs + engajamento) e Live Fotos para fotógrafos de Cajazeiras. Números de 23/12/2026.</p></div>
+    <div class="est-card"><span class="tag">Sentry</span><h3 style="margin-top:8px">Erros de código</h3>
+      <div class="est-kpis">
+        <div class="kpi"><b>0</b><span>erros · SL Presents</span></div>
+        <div class="kpi"><b>0</b><span>erros · Live Fotos</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">Monitoramento ligado em 23/12/2026. Nenhum erro registrado até agora — se quebrar, aparece aqui.</p></div>
+    <div class="est-card"><span class="tag">Resend</span><h3 style="margin-top:8px">E-mail do domínio</h3>
+      <div class="est-kpis">
+        <div class="kpi"><b>Verificado</b><span>alissonlira.com.br</span></div>
+        <div class="kpi"><b>Ligado</b><span>envio de e-mail</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">Domínio verificado no Resend: já dá pra enviar e-mail profissional do teu domínio pelos sistemas.</p></div>
   </div>
 </section>
 <section>
@@ -1173,50 +1189,7 @@ function carregarMetricas(s,preservar){
   });
 }
 
-/* ---------- Estatísticas reunidas (24/12/2026) ----------
-   Uma leitura só de metricas_sistemas monta os cartões de todos os
-   sistemas com contador. Jobs entra como cartão de atalho: os
-   números dele moram no AO VIVO/Resultados, que não mudam. */
-var estUltimaLeitura=0;
-function montarCartaoEstatisticas(s,mapa){
-  var tipos=TIPOS.filter(function(t){return (s.contadores||[]).indexOf(t[0])>=0});
-  var kpis=tipos.map(function(t){
-    return '<div class="kpi"><b id="est-'+s.id+'-'+t[0]+'">—</b><span>'+t[1]+'</span></div>';
-  }).join("");
-  return '<div class="est-card"><h3>'+esc(s.nome)+'</h3><p class="note">'+esc(s.desc||"")+'</p>'+
-    '<div class="est-kpis">'+kpis+'</div></div>';
-}
-function carregarEstatisticas(forcar){
-  var caixa=$("est-sistemas");if(!caixa)return;
-  if(!forcar&&Date.now()-estUltimaLeitura<30000&&caixa.children.length)return;
-  estUltimaLeitura=Date.now();
-  var comContador=SISTEMAS.filter(function(s){return s.contadores&&s.contadores.length});
-  if(!caixa.children.length){
-    caixa.innerHTML=comContador.map(function(s){return montarCartaoEstatisticas(s,{})}).join("")+
-      '<div class="est-card"><h3>Jobs Fotografia — Live Fotos</h3><p class="note">Acessos, downloads e fotos de todos os eventos ficam no detalhe do Jobs, nas abas AO VIVO e Resultados gerais.</p>'+
-      '<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="est-abrir-jobs">Ver números do Live Fotos</button></div></div>';
-    var bj=$("est-abrir-jobs");
-    if(bj)bj.addEventListener("click",function(){
-      var i=indiceSistemaCorujeta("jobs");if(i>=0)abrirDetalhe(i);
-    });
-  }
-  sb("metricas_sistemas?select=sistema,tipo,contagem").then(function(rows){
-    var mapa={};
-    (rows||[]).forEach(function(r){mapa[r.sistema+"|"+r.tipo]=r.contagem});
-    comContador.forEach(function(s){
-      (s.contadores||[]).forEach(function(tipo){
-        var v=mapa[s.id+"|"+tipo];
-        atualizarContadorAnimado("est-"+s.id+"-"+tipo,v==null?null:v,"estatisticas");
-      });
-    });
-    var nota=$("est-nota");
-    if(nota)nota.textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR")+". Contagem agregada, sem dados pessoais.";
-  }).catch(function(){
-    var nota=$("est-nota");
-    if(nota)nota.innerHTML='<span class="warn">Não consegui ler os contadores agora — toca em Atualizar números.</span>';
-  });
-}
-$("est-atualizar").addEventListener("click",function(){carregarEstatisticas(true)});
+function carregarEstatisticas(){}
 
 /* ---------- Live Fotos ao vivo (somente leitura, login do painel) ---------- */
 var historico=[],historicoRitmo=[],fotosBase=null,codigoAtual="",thumbsAssinatura="",liveStatusAssinatura="",metricaNotaAssinatura="",eventosDisponiveis=[];
