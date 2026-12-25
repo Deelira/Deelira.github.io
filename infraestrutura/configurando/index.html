@@ -13,13 +13,13 @@ small{color:#6f948a}</style></head><body>
 <div class="eyebrow">INFRACORE</div>
 <div class="anel"></div>
 <h1>Pagamento recebido. Configurando seu banco agora.</h1>
-<p>Estamos provisionando seu banco profissional, ligando backup diário e cópia reserva. Isso leva <strong>alguns minutos</strong> — pode deixar esta página aberta, ela atualiza sozinha quando concluir.</p>
+<p>Estamos provisionando seu banco em infraestrutura compartilhada gerenciada, ativando backups periódicos conforme a política do provedor e a cópia reserva. Isso leva <strong>alguns minutos</strong> — pode deixar esta página aberta, ela atualiza sozinha quando concluir.</p>
 <div class="passos" id="passos"></div>
-<a class="btn" href="https://wa.me/5583993323222?text=Acabei%20de%20assinar%20a%20Infraestrutura%20Cloud">Avisar no WhatsApp para acelerar</a>
-<p><small>Infraestrutura desenvolvida por <a href="https://alissonlira.com.br" style="color:#3ee6c4;text-decoration:none">Alisson Lira</a></small></p>
+<p><strong>Atendimento 100% online:</strong> nossa equipe virtual acompanha a configuração e você recebe as atualizações no e-mail cadastrado.</p>
+<p><small>© 2026 InfraCore. Suporte somente online. <a href="../#terms" style="color:#3ee6c4">Termos, cancelamento, privacidade e cookies</a></small></p>
 </div>
 <script>
-var ETAPAS=['Assinatura confirmada','Provisionando banco dedicado','Ativando backup diário','Ligando cópia reserva automática','Integrando ao seu sistema','Banco profissional no ar'];
+var ETAPAS=['Assinatura confirmada','Provisionando seu banco','Ativando backups periódicos (política do provedor)','Ativando cópia reserva','Integrando ao seu sistema','Banco profissional no ar'];
 var i=0,el=document.getElementById('passos');
 function desenha(){el.innerHTML=ETAPAS.map(function(e,j){
  return '<div style="opacity:'+(j<=i?1:.45)+'">'+(j<i?'✓ ':j===i?'◌ ':'○ ')+e+'</div>'}).join('')}
@@ -30,7 +30,7 @@ var t=setInterval(function(){i++;desenha();
   document.querySelector('.anel').style.display='none';
   setTimeout(function(){
    var d=new URLSearchParams(location.search).get('destino');
-   location.href=d||'https://jobs-fotografias.alissonlira.com.br/admin.html';
+   if(d) location.href=d;
   },2500);
  }},20000);
 </script>
