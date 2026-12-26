@@ -482,7 +482,9 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
   <div class="card" style="margin-top:16px">
     <div class="row usuarios-botoes">
       <button class="btn gold" type="button" id="usuarios-carregar">Carregar usuários</button>
-      <button class="btn" type="button" id="usuarios-compartilhar" disabled>Compartilhar arquivo</button>
+      <button class="btn" type="button" id="usuarios-compartilhar" disabled>Compartilhar CSV</button>
+      <button class="btn" type="button" id="usuarios-compartilhar-pdf" disabled>Compartilhar PDF</button>
+      <button class="btn" type="button" id="usuarios-baixar-pdf" disabled>Baixar PDF</button>
       <button class="btn" type="button" id="usuarios-baixar" disabled>Baixar CSV</button>
       <button class="btn" type="button" id="usuarios-copiar" disabled>Copiar lista</button>
     </div>
@@ -3840,6 +3842,8 @@ function pintarUsuarios(){
   var lista=usuariosFiltrados(),caixa=$("usuarios-lista");
   var tem=usuariosCadastrados.length>0;
   $("usuarios-compartilhar").disabled=!lista.length;
+  $("usuarios-compartilhar-pdf").disabled=!lista.length;
+  $("usuarios-baixar-pdf").disabled=!lista.length;
   $("usuarios-baixar").disabled=!lista.length;
   $("usuarios-copiar").disabled=!lista.length;
   if(!tem){
@@ -3936,25 +3940,118 @@ function arquivoUsuariosCSV(){
   var hoje=new Date().toISOString().slice(0,10);
   return new File(["\ufeff"+linhas.join("\r\n")],"usuarios-cadastrados-"+hoje+".csv",{type:"text/csv;charset=utf-8"});
 }
-function baixarArquivoUsuarios(){
-  var arquivo=arquivoUsuariosCSV(),url=URL.createObjectURL(arquivo);
+
+function pdfTextoSeguro(v){
+  var t=textoUsuario(v)
+    .replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
+    .replace(/•/g,"-").replace(/✓/g,"ok");
+  var out="";
+  for(var i=0;i<t.length;i++){
+    var c=t.charCodeAt(i),ch=t[i];
+    if(ch==="\\"||ch==="("||ch===")")out+="\\"+ch;
+    else if(c>=32&&c<=126)out+=ch;
+    else if(c>=160&&c<=255)out+="\\"+c.toString(8).padStart(3,"0");
+    else if(c===10||c===13||c===9)out+=" ";
+    else out+="?";
+  }
+  return out;
+}
+function pdfQuebrar(v,largura){
+  var max=Math.max(8,Math.floor(largura/4.55)),palavras=textoUsuario(v).split(/\s+/).filter(Boolean),linhas=[],atual="";
+  if(!palavras.length)return [""];
+  palavras.forEach(function(palavra){
+    while(palavra.length>max){
+      if(atual){linhas.push(atual);atual=""}
+      linhas.push(palavra.slice(0,max));palavra=palavra.slice(max);
+    }
+    if(!atual)atual=palavra;
+    else if((atual+" "+palavra).length<=max)atual+=" "+palavra;
+    else{linhas.push(atual);atual=palavra}
+  });
+  if(atual)linhas.push(atual);
+  return linhas.slice(0,5);
+}
+function arquivoUsuariosPDF(){
+  var lista=usuariosFiltrados();
+  var colunas=[
+    {titulo:"Sistema",x:36,largura:82,valor:function(u){return u.sistema}},
+    {titulo:"Nome",x:122,largura:142,valor:function(u){return u.nome}},
+    {titulo:"Telefone / WhatsApp",x:268,largura:104,valor:function(u){return u.telefone}},
+    {titulo:"E-mail",x:376,largura:164,valor:function(u){return u.email}},
+    {titulo:"Origem / detalhes",x:544,largura:168,valor:function(u){return [u.origem,u.cidade,u.tipo,u.detalhes].filter(Boolean).join(" · ")}},
+    {titulo:"Cadastro",x:716,largura:90,valor:function(u){return dataUsuario(u.cadastrado_em)}}
+  ];
+  var paginas=[],comandos=[],y=0;
+  function texto(x,yy,valor,tamanho,negrito,cor){
+    comandos.push("BT /"+(negrito?"F2":"F1")+" "+tamanho+" Tf "+(cor||"0.13 0.12 0.11")+" rg 1 0 0 1 "+x+" "+yy+" Tm ("+pdfTextoSeguro(valor)+") Tj ET");
+  }
+  function linha(yy){comandos.push("0.82 0.80 0.76 RG 0.6 w 36 "+yy+" m 806 "+yy+" l S")}
+  function novaPagina(){
+    if(comandos.length)paginas.push(comandos.join("\n"));
+    comandos=[];
+    comandos.push("0.07 0.07 0.07 rg 0 535 842 60 re f");
+    texto(36,565,"Usuários cadastrados",22,true,"1 1 1");
+    texto(36,547,"Central Alisson Lira · "+lista.length+" cadastro(s) · "+new Date().toLocaleString("pt-BR"),10,false,"1 0.78 0.62");
+    y=512;
+    colunas.forEach(function(c){texto(c.x,y,c.titulo,8.5,true,"0.85 0.32 0.05")});
+    y-=10;linha(y);y-=16;
+  }
+  novaPagina();
+  lista.forEach(function(u,indice){
+    var celulas=colunas.map(function(c){return pdfQuebrar(c.valor(u),c.largura)});
+    var qtd=Math.max.apply(null,celulas.map(function(c){return c.length}));
+    var altura=Math.max(22,qtd*11+8);
+    if(y-altura<42){novaPagina()}
+    if(indice%2===0)comandos.push("0.98 0.96 0.93 rg 32 "+(y-altura+12)+" 778 "+altura+" re f");
+    celulas.forEach(function(linhas,ci){
+      linhas.forEach(function(linhaTexto,li){texto(colunas[ci].x,y-li*11,linhaTexto,8.5,ci===1)});
+    });
+    y-=altura;linha(y+7);y-=7;
+  });
+  if(comandos.length)paginas.push(comandos.join("\n"));
+  var objetos=[];
+  objetos[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  var filhos=paginas.map(function(_,i){return (5+i*2)+" 0 R"}).join(" ");
+  objetos[2]="<< /Type /Pages /Kids ["+filhos+"] /Count "+paginas.length+" >>";
+  objetos[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objetos[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  paginas.forEach(function(conteudo,i){
+    var pagina=5+i*2,fluxo=pagina+1;
+    objetos[pagina]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+fluxo+" 0 R >>";
+    objetos[fluxo]="<< /Length "+conteudo.length+" >>\nstream\n"+conteudo+"\nendstream";
+  });
+  var pdf="%PDF-1.4\n",offsets=[0];
+  for(var n=1;n<objetos.length;n++){
+    offsets[n]=pdf.length;
+    pdf+=n+" 0 obj\n"+objetos[n]+"\nendobj\n";
+  }
+  var xref=pdf.length;
+  pdf+="xref\n0 "+objetos.length+"\n0000000000 65535 f \n";
+  for(var m=1;m<objetos.length;m++)pdf+=String(offsets[m]).padStart(10,"0")+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+objetos.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var hoje=new Date().toISOString().slice(0,10);
+  return new File([pdf],"usuarios-cadastrados-"+hoje+".pdf",{type:"application/pdf"});
+}
+function baixarArquivo(arquivo){
+  var url=URL.createObjectURL(arquivo);
   var a=document.createElement("a");a.href=url;a.download=arquivo.name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},4000);
 }
-async function compartilharUsuarios(){
-  var arquivo=arquivoUsuariosCSV();
+async function compartilharArquivoUsuarios(arquivo,rotulo){
   try{
     if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
       await navigator.share({title:"Usuários cadastrados",text:"Lista de usuários cadastrados exportada da central.",files:[arquivo]});
-      $("usuarios-status").textContent="Arquivo pronto para compartilhar. Escolhe o WhatsApp na folha de compartilhamento.";
+      $("usuarios-status").textContent=rotulo+" pronto para compartilhar. Escolhe o WhatsApp na folha de compartilhamento.";
       return;
     }
-  }catch(e){
-    if(e&&e.name==="AbortError")return;
-  }
-  baixarArquivoUsuarios();
-  $("usuarios-status").textContent="Este aparelho não compartilhou o arquivo direto; baixei o CSV para você anexar no WhatsApp.";
+  }catch(e){if(e&&e.name==="AbortError")return}
+  baixarArquivo(arquivo);
+  $("usuarios-status").textContent="Este aparelho não compartilhou o "+rotulo+" direto; baixei o arquivo para você anexar no WhatsApp.";
 }
+function baixarArquivoUsuarios(){baixarArquivo(arquivoUsuariosCSV())}
+async function compartilharUsuarios(){await compartilharArquivoUsuarios(arquivoUsuariosCSV(),"CSV")}
+async function compartilharUsuariosPDF(){await compartilharArquivoUsuarios(arquivoUsuariosPDF(),"PDF")}
+function baixarUsuariosPDF(){baixarArquivo(arquivoUsuariosPDF())}
 async function copiarUsuarios(){
   var texto=usuariosFiltrados().map(function(u){
     return [u.nome,u.telefone,u.email,u.sistema,u.origem].filter(Boolean).join(" · ");
@@ -3964,6 +4061,8 @@ async function copiarUsuarios(){
 }
 $("usuarios-carregar").addEventListener("click",carregarUsuariosCadastrados);
 $("usuarios-compartilhar").addEventListener("click",compartilharUsuarios);
+$("usuarios-compartilhar-pdf").addEventListener("click",compartilharUsuariosPDF);
+$("usuarios-baixar-pdf").addEventListener("click",baixarUsuariosPDF);
 $("usuarios-baixar").addEventListener("click",baixarArquivoUsuarios);
 $("usuarios-copiar").addEventListener("click",copiarUsuarios);
 $("usuarios-busca").addEventListener("input",pintarUsuarios);
