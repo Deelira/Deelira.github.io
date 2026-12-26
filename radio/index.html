@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rádio — Alisson Lira</title>
+<meta name="description" content="Rádio online de Alisson Lira: cole o link de uma playlist do Spotify e ouça aqui, com play de quem entra.">
+<meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#1c1a16;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:28px 20px 48px}
+.top{font-size:14px;margin:0 0 18px}.top a{color:#c23e00;font-weight:700;text-decoration:none}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+h1 .dot{color:#ff6a26}
+.sub{color:#4d473d;margin:0 0 26px;font-size:17px}
+.card{border:2px solid #1c1a16;border-radius:18px;padding:20px;box-shadow:6px 6px 0 #ff6a26}
+label{font-weight:700;display:block;margin-bottom:8px}
+input{width:100%;font:inherit;padding:14px;border:2px solid #8a8378;border-radius:12px;background:#fff;color:#1c1a16}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff6a26;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-weight:800;border-radius:999px;padding:13px 22px;cursor:pointer;border:2px solid #1c1a16;min-height:48px}
+.primary{background:#ff6a26;color:#201005}
+.secondary{background:#fff;color:#1c1a16}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.hint{font-size:14px;color:#4d473d;margin:12px 0 0}
+.error{color:#b00020;font-weight:700;margin:12px 0 0}
+.player{margin-top:26px}
+.player iframe{width:100%;height:352px;border:0;border-radius:16px;background:#121212}
+.empty{margin-top:26px;border:2px dashed #c9c2b4;border-radius:16px;padding:28px 20px;text-align:center;color:#4d473d}
+.empty strong{color:#1c1a16;display:block;font-size:18px;margin-bottom:4px}
+footer{border-top:1px solid #e3ded2;margin-top:40px;padding-top:16px;font-size:14px;color:#4d473d}
+footer a{color:#c23e00;font-weight:600}
+@media(max-width:480px){main{padding:22px 16px 40px}.card{padding:16px}.row button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="/">← Alisson Lira</a></p>
+<h1>Rádio<span class="dot">.</span></h1>
+<p class="sub">Cole o link de uma playlist do Spotify e ouça aqui. Quem entra dá o play — nada toca sozinho.</p>
+
+<section class="card" aria-labelledby="titulo-playlist">
+<label id="titulo-playlist" for="link">Link da playlist do Spotify</label>
+<input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+  placeholder="https://open.spotify.com/playlist/…" aria-describedby="ajuda erro">
+<p class="hint" id="ajuda">No Spotify: abrir a playlist → compartilhar → copiar link. Também aceita link de álbum ou música. O link fica salvo só neste navegador.</p>
+<p class="error" id="erro" role="alert" hidden></p>
+<div class="row">
+<button class="primary" id="carregar" type="button">Carregar player</button>
+<button class="secondary" id="compartilhar" type="button" disabled>Compartilhar esta rádio</button>
+<button class="secondary" id="limpar" type="button" disabled>Limpar</button>
+</div>
+</section>
+
+<div class="player" id="player" hidden></div>
+<div class="empty" id="vazio">
+<strong>Nenhuma playlist carregada</strong>
+Cole o link acima e toque em “Carregar player”. Depois é só dar play no player do Spotify.
+</div>
+
+<footer>
+<p>O player é do <strong>Spotify</strong>: ao carregar, ele pode usar cookies próprios conforme a política dele. Esta página não usa analytics nem rastreadores e não coleta dados — o link da playlist fica apenas no seu navegador.</p>
+<p><a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos</a> · Desenvolvido por Alisson Lira</p>
+</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var input=document.getElementById("link"), erro=document.getElementById("erro"),
+      player=document.getElementById("player"), vazio=document.getElementById("vazio"),
+      btnShare=document.getElementById("compartilhar"), btnClear=document.getElementById("limpar"),
+      atual=null;
+  function parse(valor){
+    var m=String(valor||"").trim().match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album|track|artist)\/([A-Za-z0-9]+)/);
+    if(m) return {tipo:m[1],id:m[2]};
+    m=String(valor||"").trim().match(/^spotify:(playlist|album|track|artist):([A-Za-z0-9]+)$/);
+    return m?{tipo:m[1],id:m[2]}:null;
+  }
+  function mostrarErro(msg){erro.textContent=msg;erro.hidden=!msg;}
+  function carregar(ref){
+    atual=ref;
+    player.innerHTML="";
+    var f=document.createElement("iframe");
+    f.src="https://open.spotify.com/embed/"+ref.tipo+"/"+ref.id+"?utm_source=generator&theme=0";
+    f.title="Player do Spotify";
+    f.loading="lazy";
+    f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    player.appendChild(f);
+    player.hidden=false; vazio.hidden=true;
+    btnShare.disabled=false; btnClear.disabled=false;
+    try{localStorage.setItem("radio-spotify",ref.tipo+"/"+ref.id);}catch(e){}
+    var url=new URL(location.href);
+    url.searchParams.set("p",ref.tipo+"/"+ref.id);
+    history.replaceState(null,"",url);
+  }
+  document.getElementById("carregar").addEventListener("click",function(){
+    var ref=parse(input.value);
+    if(!ref){mostrarErro("Esse link não parece do Spotify. Cole um link de playlist, álbum ou música.");input.focus();return;}
+    mostrarErro(""); carregar(ref);
+  });
+  input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();document.getElementById("carregar").click();}});
+  btnClear.addEventListener("click",function(){
+    atual=null; input.value=""; player.innerHTML=""; player.hidden=true; vazio.hidden=false;
+    btnShare.disabled=true; btnClear.disabled=true; mostrarErro("");
+    try{localStorage.removeItem("radio-spotify");}catch(e){}
+    var url=new URL(location.href); url.searchParams.delete("p"); history.replaceState(null,"",url);
+    input.focus();
+  });
+  btnShare.addEventListener("click",function(){
+    var url=location.href;
+    if(navigator.share){navigator.share({title:"Rádio — Alisson Lira",url:url}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){btnShare.textContent="Link copiado ✓";setTimeout(function(){btnShare.textContent="Compartilhar esta rádio";},2500);});}
+  });
+  // Restaura a última playlist (sem tocar: o play é sempre de quem entra).
+  var inicial=new URLSearchParams(location.search).get("p");
+  if(!inicial){try{inicial=localStorage.getItem("radio-spotify");}catch(e){}}
+  if(inicial){
+    var ref=parse("https://open.spotify.com/"+inicial);
+    if(ref){input.value="https://open.spotify.com/"+ref.tipo+"/"+ref.id;
+      vazio.innerHTML="<strong>Playlist pronta</strong>Toque em “Carregar player” e depois dê play. O player do Spotify só carrega com o seu toque.";}
+  }
+})();
+</script>
+</body>
+</html>
