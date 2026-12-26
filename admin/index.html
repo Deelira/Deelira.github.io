@@ -345,6 +345,22 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 .comlive-status.aprovado{color:#2e9e5b;border-color:#2e9e5b}
 .comlive-status.pendente{color:#c98a1b;border-color:#c98a1b}
 .comlive-status.rejeitado{color:#c0392b;border-color:#c0392b}
+
+/* Usuários cadastrados de todos os sistemas (26/12/2026): dados só
+   depois do login e só quando o chefe toca em carregar. */
+.usuarios-ferramentas{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,280px);gap:10px;margin:14px 0}
+.usuarios-ferramentas input,.usuarios-ferramentas select{width:100%;min-height:48px;font-size:16px}
+.usuarios-fontes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.usuarios-fonte{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--mut);font-size:13px;font-weight:700}
+.usuarios-fonte.ok{color:#b9e7c4;border-color:#2ea44f66}.usuarios-fonte.erro{color:#ffb3ad;border-color:#ff6b6b66}
+.usuarios-lista{display:grid;gap:10px;margin-top:14px}
+.usuario-card{background:#12111088;border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.usuario-topo{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.usuario-nome{font-weight:800;overflow-wrap:anywhere}.usuario-sistema{flex:none;color:var(--gold);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:right}
+.usuario-dados{color:var(--mut);line-height:1.55;margin-top:6px;overflow-wrap:anywhere}
+.usuario-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.usuario-acoes .btn{padding:8px 12px}
+.usuarios-vazio{border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--mut);line-height:1.5}
+@media(max-width:640px){.usuarios-ferramentas{grid-template-columns:1fr}.usuario-topo{flex-direction:column}.usuario-sistema{text-align:left}.usuarios-botoes .btn{flex:1 1 44%}}
 </style>
 </head>
 <body>
@@ -457,6 +473,27 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
         <div class="kpi"><b>Ligado</b><span>envio de e-mail</span></div>
       </div>
       <p class="note" style="margin-top:12px">Domínio verificado no Resend: já dá pra enviar e-mail profissional do teu domínio pelos sistemas.</p></div>
+  </div>
+</section>
+
+<section id="usuarios-cadastrados">
+  <h2>Usuários cadastrados</h2>
+  <p class="note">Nome, telefone, e-mail e demais dados de cadastro dos sistemas, num lugar só. Por segurança, a lista só carrega quando você toca no botão e nunca fica salva neste aparelho.</p>
+  <div class="card" style="margin-top:16px">
+    <div class="row usuarios-botoes">
+      <button class="btn gold" type="button" id="usuarios-carregar">Carregar usuários</button>
+      <button class="btn" type="button" id="usuarios-compartilhar" disabled>Compartilhar arquivo</button>
+      <button class="btn" type="button" id="usuarios-baixar" disabled>Baixar CSV</button>
+      <button class="btn" type="button" id="usuarios-copiar" disabled>Copiar lista</button>
+    </div>
+    <p class="note" id="usuarios-status" style="margin-top:12px" role="status">Nenhum dado carregado ainda.</p>
+    <div class="usuarios-fontes" id="usuarios-fontes" aria-label="Situação das fontes"></div>
+    <div class="usuarios-ferramentas">
+      <label><span class="note">Buscar</span><input id="usuarios-busca" type="search" placeholder="Nome, telefone, e-mail ou evento" autocomplete="off"></label>
+      <label><span class="note">Sistema</span><select id="usuarios-filtro"><option value="">Todos os sistemas</option></select></label>
+    </div>
+    <p class="note">Use só para atendimento e operação do sistema onde a pessoa se cadastrou. No Live Fotos, nome e telefone foram deixados para favoritos/comentários, sem publicidade.</p>
+    <div class="usuarios-lista" id="usuarios-lista"><div class="usuarios-vazio">Toque em “Carregar usuários” para puxar Live Fotos, ConectaServ, SL Presents e BugArena.</div></div>
   </div>
 </section>
 <section>
@@ -950,6 +987,7 @@ function montarMenuDesktop(){
     '<button class="desktop-nav-toggle" type="button" id="desktop-toggle-prospectos" aria-expanded="false" aria-controls="desktop-lista-prospectos">'+iconeDesktop("usuarios")+'<span>Clientes prospectos</span><span class="qtd">'+q+' páginas</span><span class="chev">›</span></button>'+
     '<div class="desktop-prospectos" id="desktop-lista-prospectos" hidden></div>'+
     '<p class="desktop-nav-label">Gestão</p>'+
+    '<button class="desktop-nav-item" type="button" id="desktop-usuarios">'+iconeDesktop("usuarios")+'<span class="rotulo">Usuários cadastrados</span></button>'+
     '<button class="desktop-nav-item" type="button" id="desktop-notificacoes">'+iconeDesktop("sino")+'<span class="rotulo">Notificações</span><span class="desktop-selo" id="desktop-selo-notif" hidden>0</span></button>'+
     '<button class="desktop-nav-item" type="button" id="desktop-atualizar">'+iconeDesktop("atualizar")+'<span class="rotulo">Atualizar status</span></button>';
   $("desktop-trocar-senha").innerHTML=iconeDesktop("chave")+'<span class="rotulo">Trocar senha</span>';
@@ -963,6 +1001,7 @@ function montarMenuDesktop(){
     definirProspectosDesktop(this.getAttribute("aria-expanded")!=="true");
   });
   $("desktop-sala").addEventListener("click",abrirSalaDesktop);
+  $("desktop-usuarios").addEventListener("click",abrirUsuariosDesktop);
   $("desktop-notificacoes").addEventListener("click",abrirNotificacoesDesktop);
   $("desktop-atualizar").addEventListener("click",function(){$("atualizar").click()});
   $("desktop-trocar-senha").addEventListener("click",function(){
@@ -1014,6 +1053,7 @@ function sincronizarMenuDesktop(vista){
   if(vistaDesktop==="todos")ativo=$("desktop-todos");
   else if(vistaDesktop==="sala")ativo=sala;
   else if(vistaDesktop==="estatisticas")ativo=$("desktop-estatisticas");
+  else if(vistaDesktop==="usuarios")ativo=$("desktop-usuarios");
   else if(vistaDesktop==="notificacoes")ativo=$("desktop-notificacoes");
   else if(vistaDesktop==="senha")ativo=$("desktop-trocar-senha");
   else if(atual){
@@ -1031,6 +1071,9 @@ function sincronizarMenuDesktop(vista){
     }else if(vistaDesktop==="estatisticas"){
       eyebrow.textContent="Central administrativa";titulo.textContent="Estatísticas";
       sub.textContent="Contadores de todos os sistemas e ferramentas de medição num lugar só.";
+    }else if(vistaDesktop==="usuarios"){
+      eyebrow.textContent="Central administrativa";titulo.textContent="Usuários cadastrados";
+      sub.textContent="Cadastros de todos os sistemas, com exportação para compartilhar.";
     }else if(vistaDesktop==="notificacoes"){
       eyebrow.textContent="Central administrativa";titulo.textContent="Notificações";
       sub.textContent="Novidades dos sistemas e dos eventos.";
@@ -1049,6 +1092,7 @@ function sincronizarMenuDesktop(vista){
   if(vistaDesktop==="estatisticas")hashDesktop("#estatisticas");
   else if(vistaDesktop==="todos")hashDesktop("#todos");
   else if(vistaDesktop==="sala")hashDesktop("#sala-de-controle");
+  else if(vistaDesktop==="usuarios")hashDesktop("#usuarios");
   else if(vistaDesktop==="notificacoes")hashDesktop("#notificacoes");
   else if(vistaDesktop==="sistema"&&atual&&atual.id)hashDesktop("#sistema/"+encodeURIComponent(atual.id));
 }
@@ -1070,6 +1114,11 @@ function abrirSalaDesktop(){
   if(i>=0&&(detalheAtual!==i||$("detalhe").hidden))abrirDetalhe(i);
   sincronizarMenuDesktop("sala");abrirDiagnostico();
 }
+function abrirUsuariosDesktop(){
+  $("detalhe").hidden=true;$("inicio").hidden=false;detalheAtual=-1;
+  sincronizarMenuDesktop("usuarios");
+  var sec=$("usuarios-cadastrados");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function abrirNotificacoesDesktop(){
   if($("notificacoes").hidden)$("sino").click();
   else sincronizarMenuDesktop("notificacoes");
@@ -1084,6 +1133,7 @@ function aplicarHashDesktop(){
   }
   if(h==="estatisticas"){abrirEstatisticasDesktop();return}
   if(h==="sala-de-controle"||h==="sala"){abrirSalaDesktop();return}
+  if(h==="usuarios"){abrirUsuariosDesktop();return}
   if(h==="notificacoes"){abrirNotificacoesDesktop();return}
   if(h.indexOf("sistema/")===0){
     var id=decodeURIComponent(h.slice(8));
@@ -3692,6 +3742,234 @@ function desenharGrafico(){
 var graficoTimer=null;
 window.addEventListener("resize",function(){clearTimeout(graficoTimer);graficoTimer=setTimeout(desenharGrafico,120)});
 if(window.ResizeObserver)new ResizeObserver(function(){desenharGrafico()}).observe($("grafico"));
+
+/* ---------- Usuários cadastrados de todos os sistemas ----------
+   Privacidade: nada carrega no login; o chefe toca para carregar.
+   Cada fonte valida no servidor a sessão da central (e-mail exato).
+   Sem token/senha/hash/CPF/endereço completo na exportação. */
+var usuariosCadastrados=[],usuariosFontes=[],usuariosCarregando=false,tokenUsuariosSP="",tokenUsuariosSPExp=0;
+var FONTES_USUARIOS=[
+  {id:"live-antiga",nome:"Live Fotos · eventos antigos"},
+  {id:"live-sp",nome:"Live Fotos · eventos novos (SP)"},
+  {id:"conectaserv",nome:"ConectaServ"},
+  {id:"sl-presents",nome:"SL Presents"},
+  {id:"bugarena",nome:"BugArena"},
+  {id:"eujuro",nome:"Eu Juro",fixo:"sem cadastro no servidor ainda (demo fica no aparelho)"}
+];
+function textoUsuario(v){return v==null?"":String(v).trim()}
+function normalizarUsuario(u,sistemaPadrao){
+  u=u||{};
+  var detalhes=u.detalhes||u.detalhe||"";
+  if(detalhes&&typeof detalhes==="object")detalhes=Object.keys(detalhes).filter(function(k){return detalhes[k]!=null&&detalhes[k]!==""}).map(function(k){return k+": "+detalhes[k]}).join(" · ");
+  return {
+    sistema:textoUsuario(u.sistema||sistemaPadrao),
+    origem:textoUsuario(u.origem||u.evento||u.codigo_evento||u.codigo||""),
+    nome:textoUsuario(u.nome||u.name||u.username||u.usuario||"Sem nome"),
+    email:textoUsuario(u.email||""),
+    telefone:textoUsuario(u.telefone||u.phone||u.whatsapp||""),
+    cidade:textoUsuario(u.cidade||u.city||""),
+    tipo:textoUsuario(u.tipo||u.role||u.perfil||""),
+    detalhes:textoUsuario(detalhes),
+    cadastrado_em:textoUsuario(u.cadastrado_em||u.created_at||u.createdAt||u.criado_em||""),
+    atualizado_em:textoUsuario(u.atualizado_em||u.updated_at||u.updatedAt||u.ultimo_acesso||u.last_seen_at||"")
+  };
+}
+function usuariosDaResposta(dados,sistema){
+  var lista=Array.isArray(dados)?dados:(dados&&Array.isArray(dados.usuarios)?dados.usuarios:[]);
+  return lista.map(function(u){return normalizarUsuario(u,sistema)});
+}
+async function sessaoCentralUsuarios(){
+  if(!sbAuth)throw new Error("login não carregou");
+  var r=await sbAuth.auth.getSession();
+  var sessao=r&&r.data?r.data.session:null;
+  if(!sessao||!sessao.access_token||String(sessao.user&&sessao.user.email||"").toLowerCase()!==LOGIN_EMAIL)
+    throw new Error("entre novamente na central");
+  return sessao.access_token;
+}
+async function buscarUsuariosSistema(url,token){
+  var r=await fetchComTimeout(url,{cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/json"}},45000);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function tokenLiveSPUsuarios(tokenCentral){
+  if(tokenUsuariosSP&&tokenUsuariosSPExp>Date.now()+60000)return tokenUsuariosSP;
+  var r=await fetchComTimeout("https://ucmkcqxitdiisaiwsrgu.supabase.co/functions/v1/live-fotos-espelho-login",{
+    method:"POST",cache:"no-store",
+    headers:{apikey:"sb_publishable_Bc3k7RO3BCC1m9jl17ts8w_UbgSyZPs",Authorization:"Bearer "+tokenCentral,"Content-Type":"application/json"},
+    body:"{}"
+  },20000);
+  if(!r.ok)throw new Error("espelho SP HTTP "+r.status);
+  var d=await r.json();
+  if(!d||!d.access_token)throw new Error("espelho SP sem sessão");
+  tokenUsuariosSP=d.access_token;
+  tokenUsuariosSPExp=Date.now()+Math.max(60,(Number(d.expires_in)||3600)-120)*1000;
+  return tokenUsuariosSP;
+}
+async function rpcUsuariosLive(url,key,token){
+  var r=await fetchComTimeout(url+"/rest/v1/rpc/listar_usuarios_cadastrados_central",{
+    method:"POST",cache:"no-store",
+    headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+    body:"{}"
+  },30000);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function pintarFontesUsuarios(){
+  var caixa=$("usuarios-fontes");if(!caixa)return;caixa.innerHTML="";
+  FONTES_USUARIOS.forEach(function(f){
+    var estado=usuariosFontes.filter(function(x){return x.id===f.id})[0];
+    var chip=document.createElement("span");chip.className="usuarios-fonte"+(estado?(estado.ok?" ok":" erro"):"");
+    chip.textContent=f.nome+(f.fixo?" · "+f.fixo:estado?(estado.ok?" · "+estado.qtd+" cadastro(s)":" · "+estado.erro):" · aguardando");
+    caixa.appendChild(chip);
+  });
+}
+function usuariosFiltrados(){
+  var busca=textoUsuario($("usuarios-busca").value).toLowerCase();
+  var sistema=$("usuarios-filtro").value;
+  return usuariosCadastrados.filter(function(u){
+    if(sistema&&u.sistema!==sistema)return false;
+    if(!busca)return true;
+    return [u.sistema,u.origem,u.nome,u.email,u.telefone,u.cidade,u.tipo,u.detalhes].join(" ").toLowerCase().indexOf(busca)>=0;
+  });
+}
+function dataUsuario(v){
+  if(!v)return "";
+  var d=new Date(v);return isNaN(d)?v:d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+}
+function pintarUsuarios(){
+  var lista=usuariosFiltrados(),caixa=$("usuarios-lista");
+  var tem=usuariosCadastrados.length>0;
+  $("usuarios-compartilhar").disabled=!lista.length;
+  $("usuarios-baixar").disabled=!lista.length;
+  $("usuarios-copiar").disabled=!lista.length;
+  if(!tem){
+    caixa.innerHTML='<div class="usuarios-vazio">Nenhum cadastro carregado. Se alguma fonte falhar, o motivo aparece nos selos acima.</div>';
+    return;
+  }
+  if(!lista.length){
+    caixa.innerHTML='<div class="usuarios-vazio">Nenhum cadastro bate com a busca/filtro.</div>';return;
+  }
+  caixa.innerHTML="";
+  lista.slice(0,300).forEach(function(u){
+    var card=document.createElement("article");card.className="usuario-card";
+    var topo=document.createElement("div");topo.className="usuario-topo";
+    var nome=document.createElement("div");nome.className="usuario-nome";nome.textContent=u.nome;
+    var sistema=document.createElement("div");sistema.className="usuario-sistema";sistema.textContent=u.sistema;
+    topo.appendChild(nome);topo.appendChild(sistema);card.appendChild(topo);
+    var dados=document.createElement("div");dados.className="usuario-dados";
+    dados.textContent=[u.origem,u.telefone,u.email,u.cidade,u.tipo,u.detalhes,
+      u.cadastrado_em?"cadastro: "+dataUsuario(u.cadastrado_em):"",
+      u.atualizado_em?"atualização/último acesso: "+dataUsuario(u.atualizado_em):""].filter(Boolean).join(" · ");
+    card.appendChild(dados);
+    var tel=u.telefone.replace(/\D/g,"");
+    if(tel.length===10||tel.length===11){
+      var acoes=document.createElement("div");acoes.className="usuario-acoes";
+      var wa=document.createElement("a");wa.className="btn";wa.target="_blank";wa.rel="noopener";
+      wa.href="https://wa.me/55"+tel;wa.textContent="Abrir WhatsApp";acoes.appendChild(wa);card.appendChild(acoes);
+    }
+    caixa.appendChild(card);
+  });
+  if(lista.length>300){
+    var aviso=document.createElement("div");aviso.className="usuarios-vazio";
+    aviso.textContent="Mostrando os 300 primeiros na tela. A exportação leva todos os "+lista.length+" do filtro.";
+    caixa.appendChild(aviso);
+  }
+}
+async function carregarUsuariosCadastrados(){
+  if(usuariosCarregando)return;
+  usuariosCarregando=true;
+  var btn=$("usuarios-carregar");btn.disabled=true;btn.textContent="Carregando…";
+  $("usuarios-status").textContent="Puxando os cadastros com a tua sessão da central…";
+  usuariosFontes=[];pintarFontesUsuarios();
+  try{
+    var token=await sessaoCentralUsuarios();
+    var tarefas=[
+      {id:"live-antiga",sistema:"Live Fotos",fn:function(){return rpcUsuariosLive(SB_URL,SB_KEY,token)}},
+      {id:"live-sp",sistema:"Live Fotos",fn:async function(){
+        var tokenSP=await tokenLiveSPUsuarios(token);
+        return rpcUsuariosLive("https://ucmkcqxitdiisaiwsrgu.supabase.co","sb_publishable_Bc3k7RO3BCC1m9jl17ts8w_UbgSyZPs",tokenSP);
+      }},
+      {id:"conectaserv",sistema:"ConectaServ",fn:function(){return buscarUsuariosSistema("https://conectaserv.alissonlira.com.br/api/central/usuarios",token)}},
+      {id:"sl-presents",sistema:"SL Presents",fn:function(){return buscarUsuariosSistema("https://sl-presentes.alissonlira.com.br/api/central/usuarios",token)}},
+      {id:"bugarena",sistema:"BugArena",fn:function(){return buscarUsuariosSistema("https://bugarena-yxdo.onrender.com/api/central/usuarios",token)}}
+    ];
+    var resultados=await Promise.all(tarefas.map(async function(t){
+      try{
+        var dados=await t.fn();
+        var usuarios=usuariosDaResposta(dados,t.sistema);
+        usuariosFontes.push({id:t.id,ok:true,qtd:usuarios.length});
+        return usuarios;
+      }catch(e){
+        var msg=String(e&&e.message||e);
+        usuariosFontes.push({id:t.id,ok:false,erro:/404|PGRST202/.test(msg)?"ativação pendente":"não respondeu ("+msg+")"});
+        return [];
+      }finally{pintarFontesUsuarios()}
+    }));
+    usuariosCadastrados=[].concat.apply([],resultados).sort(function(a,b){
+      return String(b.cadastrado_em).localeCompare(String(a.cadastrado_em))||a.nome.localeCompare(b.nome,"pt-BR");
+    });
+    var sistemas=[...new Set(usuariosCadastrados.map(function(u){return u.sistema}))].sort();
+    var filtro=$("usuarios-filtro"),atual=filtro.value;
+    filtro.innerHTML='<option value="">Todos os sistemas</option>'+sistemas.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>'}).join("");
+    filtro.value=sistemas.indexOf(atual)>=0?atual:"";
+    var contatos=new Set(usuariosCadastrados.map(function(u){return (u.telefone.replace(/\D/g,"")||u.email.toLowerCase()||u.sistema+"|"+u.nome)}));
+    $("usuarios-status").textContent=usuariosCadastrados.length+" cadastro(s) carregado(s) · "+contatos.size+" contato(s) único(s) por telefone/e-mail.";
+    pintarUsuarios();
+  }catch(e){
+    $("usuarios-status").textContent="Não consegui carregar: "+String(e&&e.message||e)+".";
+  }finally{
+    usuariosCarregando=false;btn.disabled=false;btn.textContent="Atualizar usuários";
+  }
+}
+function csvCelula(v){
+  var t=textoUsuario(v);
+  if(/^[=+\-@\t\r]/.test(t))t="'"+t;
+  return '"'+t.replace(/"/g,'""')+'"';
+}
+function arquivoUsuariosCSV(){
+  var lista=usuariosFiltrados();
+  var cab=["Sistema","Origem/Evento","Nome","E-mail","Telefone/WhatsApp","Cidade","Tipo","Detalhes","Cadastro","Atualização/último acesso"];
+  var linhas=[cab.map(csvCelula).join(";")];
+  lista.forEach(function(u){
+    linhas.push([u.sistema,u.origem,u.nome,u.email,u.telefone,u.cidade,u.tipo,u.detalhes,dataUsuario(u.cadastrado_em),dataUsuario(u.atualizado_em)].map(csvCelula).join(";"));
+  });
+  var hoje=new Date().toISOString().slice(0,10);
+  return new File(["\ufeff"+linhas.join("\r\n")],"usuarios-cadastrados-"+hoje+".csv",{type:"text/csv;charset=utf-8"});
+}
+function baixarArquivoUsuarios(){
+  var arquivo=arquivoUsuariosCSV(),url=URL.createObjectURL(arquivo);
+  var a=document.createElement("a");a.href=url;a.download=arquivo.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+async function compartilharUsuarios(){
+  var arquivo=arquivoUsuariosCSV();
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+      await navigator.share({title:"Usuários cadastrados",text:"Lista de usuários cadastrados exportada da central.",files:[arquivo]});
+      $("usuarios-status").textContent="Arquivo pronto para compartilhar. Escolhe o WhatsApp na folha de compartilhamento.";
+      return;
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+  }
+  baixarArquivoUsuarios();
+  $("usuarios-status").textContent="Este aparelho não compartilhou o arquivo direto; baixei o CSV para você anexar no WhatsApp.";
+}
+async function copiarUsuarios(){
+  var texto=usuariosFiltrados().map(function(u){
+    return [u.nome,u.telefone,u.email,u.sistema,u.origem].filter(Boolean).join(" · ");
+  }).join("\n");
+  try{await navigator.clipboard.writeText(texto);$("usuarios-status").textContent="Lista copiada."}
+  catch(e){$("usuarios-status").textContent="Não consegui copiar neste aparelho; usa Compartilhar arquivo ou Baixar CSV."}
+}
+$("usuarios-carregar").addEventListener("click",carregarUsuariosCadastrados);
+$("usuarios-compartilhar").addEventListener("click",compartilharUsuarios);
+$("usuarios-baixar").addEventListener("click",baixarArquivoUsuarios);
+$("usuarios-copiar").addEventListener("click",copiarUsuarios);
+$("usuarios-busca").addEventListener("input",pintarUsuarios);
+$("usuarios-filtro").addEventListener("change",pintarUsuarios);
+pintarFontesUsuarios();
+
 /* Inicialização: sessão do Supabase Auth (persistida e renovada) entra
    direto — agora sim, com TODOS e demais estruturas já prontas. */
 if(sbAuth){
