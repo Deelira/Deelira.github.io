@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conversor de vídeo em música (MP3) — Alisson Lira</title>
+<meta name="description" content="Extraia o áudio de um vídeo seu e baixe em MP3. A conversão acontece no seu navegador: o arquivo não é enviado para servidor nenhum.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ff6a26'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23201005' font-family='sans-serif' font-weight='bold'%3E♪%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="Conversor de vídeo em música — Alisson Lira">
+<meta property="og:description" content="Vídeo vira MP3 direto no navegador, sem upload do seu arquivo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alissonlira.com.br/conversor/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#1c1a16;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
+.top{font-size:14px;margin:0 0 18px;text-align:center}
+.top a{color:#c23e00;font-weight:700;text-decoration:none}
+h1{font-size:clamp(34px,9vw,54px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-align:center}
+h1 .dot{color:#ff6a26}
+.sub{color:#4d473d;margin:0 auto 26px;font-size:17px;text-align:center;max-width:560px}
+.card{border:2px solid #1c1a16;border-radius:18px;padding:22px;box-shadow:6px 6px 0 #ff6a26;margin-bottom:22px;text-align:center}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+.card p{margin:0 0 14px;color:#4d473d}
+.drop{display:block;border:2px dashed #8a8378;border-radius:14px;padding:30px 18px;cursor:pointer;background:#fffaf6;transition:border-color .15s,background .15s}
+.drop:hover,.drop:focus-visible{border-color:#ff6a26;outline:3px solid #ff6a26;outline-offset:2px}
+.drop.drag{border-color:#ff6a26;background:#fff0e6}
+.drop strong{display:block;font-size:19px;margin-bottom:4px}
+.drop span{color:#4d473d;font-size:15px}
+.fileinfo{margin-top:14px;font-weight:700;word-break:break-word}
+.fileinfo small{display:block;font-weight:400;color:#4d473d}
+fieldset{border:0;margin:18px 0 0;padding:0}
+legend{font-weight:700;margin:0 auto 8px}
+.quality{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quality label{border:2px solid #1c1a16;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700;background:#fff}
+.quality input{position:absolute;opacity:0}
+.quality label:has(input:checked){background:#ff6a26;color:#201005}
+.quality label:has(input:focus-visible){outline:3px solid #ff6a26;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+button,.btnlink{font:inherit;font-weight:800;border-radius:999px;padding:13px 24px;cursor:pointer;border:2px solid #1c1a16;min-height:50px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:#ff6a26;color:#201005}
+.secondary{background:#fff;color:#1c1a16}
+button[disabled]{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input[type=url]:focus-visible{outline:3px solid #ff6a26;outline-offset:2px}
+.progresswrap{margin-top:18px}
+.bar{height:14px;border:2px solid #1c1a16;border-radius:999px;overflow:hidden;background:#fff}
+.bar>i{display:block;height:100%;width:0;background:#ff6a26;transition:width .2s}
+.status{margin:10px 0 0;font-weight:700}
+.error{color:#b00020;font-weight:700;margin:14px 0 0}
+.result audio{width:100%;margin-top:6px}
+input[type=url]{width:100%;font:inherit;padding:14px;border:2px solid #8a8378;border-radius:12px;background:#fff;color:#1c1a16;text-align:center}
+.embed{margin-top:18px}
+.embed iframe{width:100%;border:0;border-radius:14px;background:#121212}
+.embed .yt{aspect-ratio:16/9;height:auto}
+.notice{border:2px solid #1c1a16;border-radius:14px;padding:14px 16px;background:#fffaf6;text-align:center}
+.notice p{margin:0;color:#1c1a16}
+.faq{text-align:left}
+.faq h2{text-align:center}
+.faq h3{margin:18px 0 4px;font-size:17px}
+.faq p{margin:0;color:#4d473d}
+footer{border-top:1px solid #e3ded2;margin-top:40px;padding-top:16px;font-size:14px;color:#4d473d;text-align:center}
+footer a{color:#c23e00;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:480px){main{padding:22px 16px 40px}.card{padding:18px 16px}.row button,.row .btnlink{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="/">← Alisson Lira</a></p>
+<h1>Conversor de música<span class="dot">.</span></h1>
+<p class="sub">Transforme um vídeo seu em MP3. A conversão roda <strong>no seu navegador</strong> — seu arquivo não sai do aparelho e não é enviado pra servidor nenhum.</p>
+
+<section class="card" aria-labelledby="titulo-converter">
+<h2 id="titulo-converter">Vídeo ou áudio → MP3</h2>
+<p>MP4, MOV, WebM e outros formatos comuns. Recomendado até 200&nbsp;MB pra não travar o celular.</p>
+
+<label class="drop" id="drop" for="arquivo" tabindex="0">
+<strong>Toque pra escolher o arquivo</strong>
+<span>ou arraste o vídeo pra cá</span>
+</label>
+<input id="arquivo" type="file" accept="video/*,audio/*,.mkv,.mov,.mp4,.webm,.m4a,.mp3,.wav,.ogg,.flac" hidden>
+<p class="fileinfo" id="fileinfo" hidden></p>
+
+<fieldset>
+<legend>Qualidade do MP3</legend>
+<div class="quality">
+<label><input type="radio" name="qualidade" value="128">128 kbps</label>
+<label><input type="radio" name="qualidade" value="192" checked>192 kbps</label>
+<label><input type="radio" name="qualidade" value="320">320 kbps</label>
+</div>
+</fieldset>
+
+<div class="row">
+<button class="primary" id="converter" type="button" disabled>Converter pra MP3</button>
+<button class="secondary" id="cancelar" type="button" hidden>Cancelar</button>
+</div>
+
+<div class="progresswrap" id="progresswrap" hidden>
+<div class="bar" role="progressbar" id="progressbar" aria-label="Progresso da conversão" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barfill"></i></div>
+<p class="status" id="status" aria-live="polite"></p>
+</div>
+<p class="error" id="erro" role="alert" hidden></p>
+
+<div class="result" id="resultado" hidden>
+<p class="status" id="resultado-info"></p>
+<audio id="player" controls preload="metadata"></audio>
+<div class="row">
+<a class="btnlink primary" id="baixar" href="#" download>Baixar MP3</a>
+<button class="secondary" id="compartilhar" type="button" hidden>Compartilhar MP3</button>
+<button class="secondary" id="outro" type="button">Converter outro</button>
+</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="titulo-link">
+<h2 id="titulo-link">Link do YouTube ou Spotify</h2>
+<p>Cole o link pra identificar e ouvir no player oficial da plataforma.</p>
+<label for="link" hidden>Link do YouTube ou do Spotify</label>
+<input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+  placeholder="https://www.youtube.com/watch?v=… ou https://open.spotify.com/track/…">
+<div class="row">
+<button class="primary" id="abrir-link" type="button">Ouvir no player oficial</button>
+</div>
+<p class="error" id="erro-link" role="alert" hidden></p>
+<div class="embed" id="embed" hidden></div>
+<div class="notice" style="margin-top:18px">
+<p><strong>Por aqui não baixa do YouTube nem do Spotify.</strong> Baixar conteúdo dessas plataformas quebra os termos delas e os direitos de quem fez a música. Pra converter, use um arquivo seu ou que você tenha autorização pra usar — aí o conversor acima faz o MP3.</p>
+</div>
+</section>
+
+<section class="card faq" aria-labelledby="titulo-faq">
+<h2 id="titulo-faq">Como funciona</h2>
+<h3>Meu vídeo é enviado pra algum servidor?</h3>
+<p>Não. O arquivo é lido e convertido dentro do seu navegador, e o MP3 é gerado no seu aparelho. Esta página não usa analytics nem rastreadores e não coleta dados. Só ao converter é que o navegador baixa as bibliotecas de conversão (jsDelivr); o player do YouTube/Spotify só carrega quando você toca no botão, e aí valem os cookies da plataforma.</p>
+<h3>Quais formatos aceita?</h3>
+<p>Vídeos e áudios comuns — MP4, MOV, WebM, MKV, M4A, WAV, OGG, FLAC, MP3. Se o navegador não conseguir ler o formato de primeira, entra um motor de conversão mais pesado (uns 30&nbsp;MB de download, uma vez só). Arquivo sem faixa de áudio não converte.</p>
+<h3>Qual qualidade escolher?</h3>
+<p>192 kbps é o equilíbrio pra música. 320 kbps é o máximo do MP3, mas não melhora um vídeo que já tinha áudio fraco — só deixa o arquivo maior.</p>
+<h3>Posso converter qualquer vídeo?</h3>
+<p>Converta conteúdo seu ou que você tenha autorização pra usar. Respeite os direitos de quem criou a música ou o vídeo.</p>
+</section>
+
+<footer>
+<p><a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos</a> · <a href="/radio/">Rádio</a> · Desenvolvido por Alisson Lira</p>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var input=$("arquivo"), drop=$("drop"), fileinfo=$("fileinfo"),
+    btnConverter=$("converter"), btnCancelar=$("cancelar"),
+    progresswrap=$("progresswrap"), barfill=$("barfill"), progressbar=$("progressbar"),
+    statusEl=$("status"), erroEl=$("erro"), resultado=$("resultado"),
+    resultadoInfo=$("resultado-info"), player=$("player"), baixar=$("baixar"),
+    btnCompartilhar=$("compartilhar"), btnOutro=$("outro");
+var arquivo=null, convertendo=false, cancelado=false, resultadoUrl=null, resultadoFile=null, ffmpeg=null;
+var LIMITE_MB=500;
+
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(0)+" KB";
+  return (n/(1024*1024)).toFixed(1).replace(".",",")+" MB";
+}
+function fmtDuracao(s){
+  if(!isFinite(s)) return "";
+  var m=Math.floor(s/60), seg=Math.round(s%60);
+  return m+"min"+(seg?(" "+seg+"s"):"");
+}
+function mostrarErro(msg){erroEl.textContent=msg||"";erroEl.hidden=!msg;}
+function progresso(pct,texto){
+  pct=Math.max(0,Math.min(100,Math.round(pct)));
+  progresswrap.hidden=false;
+  barfill.style.width=pct+"%";
+  progressbar.setAttribute("aria-valuenow",String(pct));
+  if(texto) statusEl.textContent=texto;
+}
+function nomeMp3(nome){
+  var base=String(nome||"musica").replace(/\.[^.]+$/,"").trim()||"musica";
+  return base+".mp3";
+}
+function escolher(file){
+  mostrarErro("");
+  resultado.hidden=true;
+  if(resultadoUrl){URL.revokeObjectURL(resultadoUrl);resultadoUrl=null;}
+  arquivo=file||null;
+  if(!arquivo){fileinfo.hidden=true;btnConverter.disabled=true;return;}
+  if(arquivo.size===0){mostrarErro("Esse arquivo está vazio. Escolha outro.");arquivo=null;btnConverter.disabled=true;return;}
+  if(arquivo.size>LIMITE_MB*1024*1024){
+    mostrarErro("Arquivo maior que "+LIMITE_MB+" MB: o navegador pode travar convertendo. Corte o vídeo ou use um arquivo menor.");
+    arquivo=null;btnConverter.disabled=true;fileinfo.hidden=true;return;
+  }
+  fileinfo.innerHTML="";
+  fileinfo.appendChild(document.createTextNode(arquivo.name));
+  var small=document.createElement("small");
+  small.textContent=fmtBytes(arquivo.size)+(arquivo.size>200*1024*1024?" · arquivo grande, pode demorar":"");
+  fileinfo.appendChild(small);
+  fileinfo.hidden=false;
+  btnConverter.disabled=false;
+}
+input.addEventListener("change",function(){escolher(input.files&&input.files[0]);});
+drop.addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click();}
+});
+["dragenter","dragover"].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");});
+});
+["dragleave","drop"].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");});
+});
+drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f) escolher(f);
+});
+
+function carregarScript(src,integrity){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script");
+    s.src=src;
+    if(integrity){s.integrity=integrity;s.crossOrigin="anonymous";}
+    s.onload=resolve;
+    s.onerror=function(){reject(new Error("Não consegui baixar a biblioteca de conversão. Confira a internet e tente de novo."));};
+    document.head.appendChild(s);
+  });
+}
+
+/* Caminho rápido: decodifica o áudio no navegador e codifica MP3 (lamejs). */
+function decodificar(arrayBuffer){
+  return new Promise(function(resolve,reject){
+    var Ctx=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!Ctx){reject(new Error("sem Web Audio"));return;}
+    var ctx;
+    try{ctx=new Ctx(1,1,44100);}catch(e){reject(e);return;}
+    var done=false;
+    function ok(buf){if(!done){done=true;resolve(buf);}}
+    function fail(e){if(!done){done=true;reject(e||new Error("decode falhou"));}}
+    try{
+      var p=ctx.decodeAudioData(arrayBuffer,ok,fail);
+      if(p&&p.then) p.then(ok,fail);
+    }catch(e){fail(e);}
+  });
+}
+function floatParaInt16(canal,inicio,fim){
+  var out=new Int16Array(fim-inicio);
+  for(var i=inicio;i<fim;i++){
+    var v=Math.max(-1,Math.min(1,canal[i]));
+    out[i-inicio]=v<0?v*32768:v*32767;
+  }
+  return out;
+}
+async function converterRapido(file,kbps){
+  if(!window.lamejs){
+    progresso(2,"Baixando o codificador MP3…");
+    await carregarScript("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js",
+      "sha384-xuasJXVcyv3hZq0eYpelEkBC8l4yufatZXDsKuyCU2rqfhDCb+ftuE/mSfZAteiK");
+  }
+  progresso(5,"Lendo o áudio do arquivo…");
+  var buf=await decodificar(await file.arrayBuffer());
+  if(cancelado) throw new Error("__cancelado");
+  var canais=Math.min(2,buf.numberOfChannels||1);
+  var encoder=new window.lamejs.Mp3Encoder(canais,buf.sampleRate,kbps);
+  var esquerda=buf.getChannelData(0);
+  var direita=canais>1?buf.getChannelData(1):null;
+  var partes=[], bloco=44100, total=buf.length;
+  for(var i=0;i<total;i+=bloco){
+    if(cancelado) throw new Error("__cancelado");
+    var fim=Math.min(total,i+bloco);
+    var dados=direita
+      ? encoder.encodeBuffer(floatParaInt16(esquerda,i,fim),floatParaInt16(direita,i,fim))
+      : encoder.encodeBuffer(floatParaInt16(esquerda,i,fim));
+    if(dados.length) partes.push(new Uint8Array(dados));
+    progresso(5+90*(fim/total),"Convertendo pra MP3… "+Math.round(100*fim/total)+"%");
+    await new Promise(function(r){setTimeout(r,0);});
+  }
+  var resto=encoder.flush();
+  if(resto.length) partes.push(new Uint8Array(resto));
+  return {blob:new Blob(partes,{type:"audio/mpeg"}),duracao:buf.duration};
+}
+
+/* Caminho reserva: FFmpeg no navegador (formatos que o caminho rápido não lê). */
+async function blobUrl(url,mime,integrity){
+  var r=await fetch(url,integrity?{integrity:integrity}:{});
+  if(!r.ok) throw new Error("Não consegui baixar o motor de conversão. Confira a internet e tente de novo.");
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:mime}));
+}
+async function converterFfmpeg(file,kbps){
+  if(!window.FFmpegWASM){
+    progresso(2,"Baixando o motor de conversão (uns 30 MB, só desta vez)…");
+    await carregarScript("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js",
+      "sha384-HJcOheArWWImG8iIDY0pbuK4nyRXZYGkzfaCq+ghw2CcjBlDShKWGpC9sTL42Lcu");
+  }
+  if(!ffmpeg){
+    ffmpeg=new window.FFmpegWASM.FFmpeg();
+    ffmpeg.on("progress",function(ev){
+      if(ev&&isFinite(ev.progress)) progresso(10+85*Math.min(1,ev.progress),"Convertendo pra MP3… "+Math.round(100*Math.min(1,ev.progress))+"%");
+    });
+    var core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+    await ffmpeg.load({
+      classWorkerURL:await blobUrl("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js","text/javascript",
+        "sha384-FbQ8Kru8R64sYInfholnDBqLYOCaBYZ4dig9JygFkoVZfRBndt7WQJo6CSCeono9"),
+      coreURL:core+"/ffmpeg-core.js",
+      wasmURL:core+"/ffmpeg-core.wasm"
+    });
+  }
+  if(cancelado) throw new Error("__cancelado");
+  var ext=(file.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"bin";
+  var entrada="entrada."+ext.toLowerCase();
+  progresso(8,"Lendo o arquivo…");
+  await ffmpeg.writeFile(entrada,new Uint8Array(await file.arrayBuffer()));
+  try{
+    var rc=await ffmpeg.exec(["-i",entrada,"-vn","-codec:a","libmp3lame","-b:a",kbps+"k","-ar","44100","saida.mp3"]);
+    if(cancelado) throw new Error("__cancelado");
+    if(rc!==0) throw new Error("sem áudio legível");
+    var dados=await ffmpeg.readFile("saida.mp3");
+    return {blob:new Blob([dados],{type:"audio/mpeg"}),duracao:NaN};
+  }finally{
+    try{await ffmpeg.deleteFile(entrada);}catch(e){}
+    try{await ffmpeg.deleteFile("saida.mp3");}catch(e){}
+  }
+}
+
+btnConverter.addEventListener("click",async function(){
+  if(!arquivo||convertendo) return;
+  var kbps=parseInt((document.querySelector('input[name="qualidade"]:checked')||{}).value||"192",10);
+  convertendo=true;cancelado=false;
+  mostrarErro("");resultado.hidden=true;
+  btnConverter.disabled=true;btnCancelar.hidden=false;
+  progresso(1,"Começando…");
+  try{
+    var saida;
+    try{
+      saida=await converterRapido(arquivo,kbps);
+    }catch(e1){
+      if(cancelado||(e1&&e1.message==="__cancelado")) throw e1;
+      progresso(3,"Esse formato pede o motor completo de conversão…");
+      saida=await converterFfmpeg(arquivo,kbps);
+    }
+    if(!saida.blob||saida.blob.size===0) throw new Error("vazio");
+    if(resultadoUrl) URL.revokeObjectURL(resultadoUrl);
+    resultadoUrl=URL.createObjectURL(saida.blob);
+    resultadoFile=new File([saida.blob],nomeMp3(arquivo.name),{type:"audio/mpeg"});
+    player.src=resultadoUrl;
+    baixar.href=resultadoUrl;
+    baixar.setAttribute("download",nomeMp3(arquivo.name));
+    baixar.textContent="Baixar "+nomeMp3(arquivo.name);
+    resultadoInfo.textContent="Pronto ✓ "+fmtBytes(saida.blob.size)+(saida.duracao?" · "+fmtDuracao(saida.duracao):"")+" · "+kbps+" kbps";
+    resultado.hidden=false;
+    progresso(100,"Conversão concluída ✓");
+    btnCompartilhar.hidden=!(navigator.canShare&&navigator.canShare({files:[resultadoFile]}));
+    baixar.focus();
+  }catch(e){
+    if(cancelado||(e&&e.message==="__cancelado")){
+      progresso(0,"Conversão cancelada.");
+    }else{
+      progresswrap.hidden=true;
+      mostrarErro("Não consegui converter esse arquivo. Confira se ele tem áudio e tente outro formato (MP4 ou WebM costumam funcionar). Se for muito grande, corte o vídeo e tente de novo.");
+    }
+  }finally{
+    convertendo=false;
+    btnCancelar.hidden=true;
+    btnConverter.disabled=!arquivo;
+  }
+});
+btnCancelar.addEventListener("click",function(){
+  cancelado=true;
+  if(ffmpeg){try{ffmpeg.terminate();}catch(e){} ffmpeg=null;}
+});
+btnOutro.addEventListener("click",function(){
+  input.value="";escolher(null);progresswrap.hidden=true;drop.focus();
+});
+btnCompartilhar.addEventListener("click",function(){
+  if(resultadoFile&&navigator.share) navigator.share({files:[resultadoFile],title:resultadoFile.name}).catch(function(){});
+});
+
+/* Link do YouTube/Spotify: só player oficial, sem download. */
+var linkInput=$("link"), erroLink=$("erro-link"), embed=$("embed");
+function parseLink(valor){
+  var v=String(valor||"").trim(), m;
+  m=v.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/|music\.youtube\.com\/watch\?[^#]*v=)([A-Za-z0-9_-]{6,})/);
+  if(m) return {tipo:"youtube",id:m[1]};
+  m=v.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/);
+  if(m) return {tipo:"spotify",categoria:m[1],id:m[2]};
+  m=v.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]+)$/);
+  if(m) return {tipo:"spotify",categoria:m[1],id:m[2]};
+  return null;
+}
+$("abrir-link").addEventListener("click",function(){
+  var ref=parseLink(linkInput.value);
+  if(!ref){
+    erroLink.textContent="Esse link não parece do YouTube nem do Spotify. Cole o link da música ou do vídeo.";
+    erroLink.hidden=false;linkInput.focus();return;
+  }
+  erroLink.hidden=true;
+  embed.innerHTML="";
+  var f=document.createElement("iframe");
+  if(ref.tipo==="youtube"){
+    f.src="https://www.youtube-nocookie.com/embed/"+ref.id;
+    f.className="yt";
+    f.title="Player oficial do YouTube";
+    f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    f.allowFullscreen=true;
+  }else{
+    f.src="https://open.spotify.com/embed/"+ref.categoria+"/"+ref.id+"?utm_source=generator&theme=0";
+    f.style.height="352px";
+    f.title="Player oficial do Spotify";
+    f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  }
+  f.loading="lazy";
+  embed.appendChild(f);
+  embed.hidden=false;
+});
+linkInput.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();$("abrir-link").click();}
+});
+})();
+</script>
+</body>
+</html>
