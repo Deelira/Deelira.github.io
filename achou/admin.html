@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>ACHOU. — Painel</title>
+<style>
+:root{--fundo:#fffaf6;--texto:#1a120b;--muted:#6f5d4f;--linha:rgba(26,18,11,.14);--laranja:#FF6A26}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,sans-serif;padding:24px 16px 60px}
+main{max-width:860px;margin:0 auto;display:grid;gap:18px}
+h1{font-size:30px}h1 em{font-style:normal;color:var(--laranja)}
+h2{font-size:19px;margin-bottom:10px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:20px}
+p{color:var(--muted);line-height:1.55;font-size:14.5px}
+form{display:grid;gap:12px}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select{min-height:46px;border:1px solid var(--linha);border-radius:12px;padding:0 14px;font:inherit;width:100%}
+button{min-height:46px;border-radius:999px;border:0;background:var(--laranja);color:#fff;font-weight:800;padding:0 24px;cursor:pointer}
+button.secundario{background:#fff;color:var(--texto);border:1px solid var(--linha)}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.item{display:flex;gap:12px;align-items:center;border:1px solid var(--linha);border-radius:14px;padding:10px;margin-top:10px}
+.item img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.item div{flex:1;font-size:13.5px}.item b{display:block}
+.item button{min-height:40px;padding:0 16px}
+textarea{width:100%;min-height:120px;border:1px solid var(--linha);border-radius:12px;padding:12px;font:12px monospace}
+@media(min-width:900px){main{max-width:1100px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>ACHOU<em>.</em> — Painel</h1>
+  <section class="card">
+    <h2>Adicionar achadinho</h2>
+    <p>Cola o link de afiliado (Shopee ou Mercado Livre), a foto e o preço. O produto entra na vitrine <strong>neste navegador</strong>; pra valer pra todo mundo, exporta o JSON abaixo e me manda que eu publico no código da loja.</p>
+    <form id="form" style="margin-top:14px">
+      <label>Nome do produto<input id="nome" required autocomplete="off"></label>
+      <label>Preço (R$)<input id="preco" required inputmode="decimal" placeholder="49,90"></label>
+      <label>Nicho
+        <select id="nicho">
+          <option value="casa">Casa e decoração</option>
+          <option value="roupas">Roupas</option>
+          <option value="beleza">Beleza</option>
+          <option value="cozinha">Cozinha</option>
+          <option value="saude">Saúde</option>
+          <option value="tecnologia">Tecnologia</option>
+        </select>
+      </label>
+      <label>Loja
+        <select id="loja"><option>Shopee</option><option>Mercado Livre</option></select>
+      </label>
+      <label>Link de afiliado<input id="link" required type="url" placeholder="https://s.shopee.com.br/..."></label>
+      <label>URL da foto<input id="foto" required type="url" placeholder="https://..."></label>
+      <button type="submit">Adicionar à vitrine</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Produtos do painel</h2>
+    <div id="lista"></div>
+  </section>
+  <section class="card">
+    <h2>Exportar pra publicar</h2>
+    <p>Copia e me manda no chat que eu incorporo na vitrine pra todo visitante ver.</p>
+    <textarea id="exportar" readonly aria-label="JSON dos produtos do painel"></textarea>
+    <button class="secundario" id="copiar" type="button" style="margin-top:10px">Copiar JSON</button>
+  </section>
+</main>
+<script>
+"use strict";
+var CHAVE="achou-produtos-painel-v1";
+function ler(){try{var p=JSON.parse(localStorage.getItem(CHAVE)||"[]");return Array.isArray(p)?p:[]}catch(e){return[]}}
+function salvar(p){localStorage.setItem(CHAVE,JSON.stringify(p));render()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function render(){
+ var p=ler();
+ document.getElementById("lista").innerHTML=p.length?p.map(function(x,i){
+  return '<div class="item"><img src="'+esc(x.foto)+'" alt=""><div><b>'+esc(x.nome)+"</b>"+esc(x.nicho)+" · "+esc(x.loja)+" · R$ "+Number(x.preco).toFixed(2)+'</div><button type="button" data-remover="'+i+'">Remover</button></div>';
+ }).join(""):'<p>Nenhum produto do painel ainda.</p>';
+ document.getElementById("exportar").value=JSON.stringify(p,null,1);
+}
+document.getElementById("form").addEventListener("submit",function(e){
+ e.preventDefault();
+ var preco=parseFloat(document.getElementById("preco").value.replace(",","."));
+ if(!(preco>0)){alert("Confere o preço.");return}
+ var p=ler();
+ p.unshift({nome:document.getElementById("nome").value.trim(),preco:preco,nicho:document.getElementById("nicho").value,loja:document.getElementById("loja").value,link:document.getElementById("link").value.trim(),foto:document.getElementById("foto").value.trim()});
+ salvar(p);e.target.reset();
+});
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-remover]");if(!b)return;
+ var p=ler();p.splice(Number(b.getAttribute("data-remover")),1);salvar(p);
+});
+document.getElementById("copiar").addEventListener("click",function(){
+ var t=document.getElementById("exportar");t.select();
+ if(navigator.clipboard)navigator.clipboard.writeText(t.value);
+ this.textContent="Copiado ✓";
+});
+render();
+</script>
+</body>
+</html>

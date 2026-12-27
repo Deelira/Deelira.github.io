@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACHOU. — Achadinhos de tudo, selecionados por Alisson Lira</title>
+<meta name="description" content="Vitrine de achadinhos: casa e decoração, roupas, beleza, cozinha, saúde e tecnologia. Ofertas da Shopee e do Mercado Livre selecionadas por Alisson Lira.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#fffaf6;--superficie:#fff;--texto:#1a120b;--muted:#6f5d4f;--linha:rgba(26,18,11,.13);--laranja:#FF6A26;--laranja-escuro:#c24e12;--shopee:#ee4d2d;--ml:#8a6d00;--ml-fundo:#ffe600;--raio:20px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:6px}
+.topo{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(255,250,246,.9);border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:Syne,sans-serif;font-weight:800;font-size:24px;letter-spacing:.02em;text-decoration:none}
+.logo em{font-style:normal;color:var(--laranja)}
+.topo-acoes{display:flex;gap:8px;align-items:center}
+.perfil{display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--linha);padding:9px 14px;border-radius:999px;text-decoration:none}
+.btn-carrinho{display:inline-flex;align-items:center;gap:8px;background:var(--texto);color:#fff;border:0;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.btn-carrinho .qtd{background:var(--laranja);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--linha)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(720px 420px at 88% -10%,rgba(255,106,38,.18),transparent 60%),radial-gradient(600px 400px at -10% 115%,rgba(238,77,45,.12),transparent 60%)}
+.hero-in{position:relative;max-width:1240px;margin:0 auto;padding:clamp(44px,8vw,88px) 20px clamp(36px,6vw,64px);text-align:center}
+.selo{display:inline-flex;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja-escuro);border:1px solid rgba(255,106,38,.45);padding:7px 14px;border-radius:999px;background:#fff}
+.hero h1{font-family:Syne,sans-serif;font-size:clamp(38px,8vw,72px);line-height:1.02;letter-spacing:-.02em;margin:20px 0 14px}
+.hero h1 .destaque{color:var(--laranja)}
+.sub{max-width:640px;margin:0 auto;color:var(--muted);font-size:clamp(15px,2.4vw,18px);line-height:1.55}
+.lojas{margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lojas span{border:1px solid var(--linha);background:#fff;border-radius:999px;padding:7px 13px}
+.aviso-afiliado{max-width:1240px;margin:18px auto 0;padding:0 20px}
+.aviso-afiliado p{background:#fff3ea;border:1px solid rgba(255,106,38,.4);border-radius:14px;padding:12px 16px;font-size:13.5px;line-height:1.5;text-align:center}
+main{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
+.ferramentas{display:grid;gap:14px;margin-bottom:22px}
+.nichos{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.nichos button{border:1px solid var(--linha);background:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;min-height:44px}
+.nichos button.ativo{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.linha-busca{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.busca{flex:1 1 260px;max-width:480px}
+.busca label,.ordenar label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.busca input,.ordenar select{width:100%;min-height:46px;border:1px solid var(--linha);border-radius:999px;padding:0 18px;font:inherit;font-size:15px;background:#fff;color:var(--texto)}
+.ordenar{flex:0 1 220px}
+.contagem{text-align:center;color:var(--muted);font-size:13px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+@media(max-width:560px){.grade{grid-template-columns:repeat(2,1fr);gap:10px}.perfil{display:none}}
+.card{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;display:flex;flex-direction:column;text-align:center;box-shadow:0 10px 30px rgba(26,18,11,.05)}
+.card .foto{aspect-ratio:1/1;background:#f4ece4}
+.card .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.card .corpo{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;align-items:center}
+.selo-loja{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px}
+.selo-loja.Shopee{background:#ffe9e3;color:#b93314}
+.selo-loja.MercadoLivre{background:var(--ml-fundo);color:#5c4a00}
+.card h3{font-size:14.5px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.preco{font-family:Syne,sans-serif;font-size:21px;font-weight:800}
+.preco small{font-size:12px;color:var(--muted);font-family:Inter,sans-serif;font-weight:600;display:block}
+.card .acoes{margin-top:auto;display:grid;gap:8px;width:100%}
+.btn-comprar{background:var(--laranja);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px;min-height:46px;display:grid;place-items:center;font-size:14.5px}
+.btn-comprar:hover{background:var(--laranja-escuro)}
+.btn-add{background:#fff;border:1px solid var(--linha);border-radius:999px;padding:11px;min-height:44px;font-weight:700;font-size:14px}
+.vazio{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed rgba(255,106,38,.5);border-radius:var(--raio);background:#fff}
+.vazio h3{font-family:Syne,sans-serif;font-size:22px;margin-bottom:8px}
+.vazio p{color:var(--muted);line-height:1.55;max-width:460px;margin:0 auto}
+.porque{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:44px}
+.porque article{border:1px solid var(--linha);background:#fff;border-radius:16px;padding:20px;text-align:center}
+.porque h3{font-family:Syne,sans-serif;margin-bottom:8px}
+.porque p{color:var(--muted);font-size:14px;line-height:1.55}
+footer{border-top:1px solid var(--linha);background:#fff}
+.rodape-in{max-width:1240px;margin:0 auto;padding:36px 20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.rodape-in p{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:720px}
+.rodape-links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13.5px;font-weight:600}
+.gaveta-fundo{position:fixed;inset:0;background:rgba(26,18,11,.45);z-index:80;display:none}
+.gaveta-fundo.aberta{display:block}
+.gaveta{position:absolute;right:0;top:0;height:100%;width:min(420px,94vw);background:#fff;display:flex;flex-direction:column}
+.gaveta-topo{display:flex;align-items:center;justify-content:space-between;padding:18px;border-bottom:1px solid var(--linha)}
+.gaveta-topo h2{font-family:Syne,sans-serif}
+.fechar{background:none;border:1px solid var(--linha);width:44px;height:44px;border-radius:50%;font-size:17px}
+.gaveta-itens{flex:1;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.item-carrinho{display:flex;gap:12px;border:1px solid var(--linha);border-radius:14px;padding:10px;align-items:center}
+.item-carrinho img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.item-carrinho .info{flex:1;font-size:13px}
+.item-carrinho .info b{display:block;line-height:1.35}
+.remover{background:none;border:0;color:var(--laranja-escuro);font-weight:700;padding:8px}
+.gaveta-rodape{padding:16px;border-top:1px solid var(--linha);display:grid;gap:10px}
+.gaveta-rodape p{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+.cookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--linha);border-radius:18px;box-shadow:0 18px 50px rgba(26,18,11,.18);padding:18px;text-align:center}
+.cookies p{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.cookies .botoes{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.cookies button{min-height:44px;border-radius:999px;padding:0 22px;font-weight:800}
+#cookieAceitar{background:var(--laranja);border:0;color:#fff}
+#cookieRecusar{background:#fff;border:1px solid var(--linha)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="logo" href="./">ACHOU<em>.</em></a>
+    <div class="topo-acoes">
+      <a class="perfil" href="https://instagram.com/useachou.loja" target="_blank" rel="noopener">@useachou.loja</a>
+      <button class="btn-carrinho" id="abrirCarrinho" type="button" aria-label="Abrir carrinho">Carrinho<span class="qtd" id="qtdCarrinho" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <span class="selo">Achadinhos toda semana</span>
+    <h1>Você procurou.<br><span class="destaque">Achou.</span></h1>
+    <p class="sub">Casa, roupa, beleza, cozinha, saúde e tecnologia — curadoria de <strong>Alisson Lira</strong> com os achadinhos que valem o clique, sem garimpar por horas.</p>
+    <div class="lojas"><span>Ofertas de <b>Shopee</b></span><span><b>Mercado Livre</b></span></div>
+  </div>
+</section>
+
+<div class="aviso-afiliado" role="note">
+  <p><strong>Transparência:</strong> os links desta vitrine são de afiliado. Comprando por eles, você paga o mesmo preço da loja e eu recebo uma comissão da Shopee ou do Mercado Livre. A compra, a entrega, a troca e a garantia são feitas direto na loja oficial.</p>
+</div>
+
+<main>
+  <div class="ferramentas">
+    <nav class="nichos" id="nichos" aria-label="Categorias da loja"></nav>
+    <div class="linha-busca">
+      <div class="busca">
+        <label for="busca">Buscar produto</label>
+        <input id="busca" type="search" placeholder="Buscar achadinho..." autocomplete="off">
+      </div>
+      <div class="ordenar">
+        <label for="ordenar">Ordenar produtos</label>
+        <select id="ordenar">
+          <option value="relevancia">Mais relevantes</option>
+          <option value="menor">Menor preço</option>
+          <option value="maior">Maior preço</option>
+        </select>
+      </div>
+    </div>
+    <p class="contagem" id="contagem" aria-live="polite"></p>
+  </div>
+  <section class="grade" id="grade" aria-live="polite"></section>
+
+  <section class="porque" aria-label="Por que comprar pela ACHOU">
+    <article><h3>Curadoria de verdade</h3><p>Cada achadinho é escolhido um a um nos nichos que mais vendem — sem encher a vitrine de qualquer coisa.</p></article>
+    <article><h3>Compra na loja oficial</h3><p>Você finaliza na Shopee ou no Mercado Livre: entrega, troca e garantia são deles, com a segurança deles.</p></article>
+    <article><h3>Sem taxa extra</h3><p>O preço é o da loja. A comissão de afiliado sai da loja, não do seu bolso.</p></article>
+  </section>
+</main>
+
+<footer>
+  <div class="rodape-in">
+    <span class="logo">ACHOU<em>.</em></span>
+    <p>Preços e disponibilidade são definidos pelas lojas e podem mudar a qualquer momento — confira o valor final na página do produto antes de comprar. Trocas, devoluções e reembolsos seguem as regras da Shopee ou do Mercado Livre, onde a compra é feita.</p>
+    <p>ACHOU. é uma vitrine de afiliados de Alisson Lira. Contato: <a href="mailto:alisson.lira.dev@gmail.com">alisson.lira.dev@gmail.com</a></p>
+    <nav class="rodape-links" aria-label="Páginas legais">
+      <a href="https://alissonlira.com.br/privacidade/">Privacidade</a>
+      <a href="https://alissonlira.com.br/termos/">Termos de uso</a>
+      <a href="https://drip.alissonlira.com.br">DRIP. streetwear</a>
+    </nav>
+    <p>Desenvolvido por Alisson Lira</p>
+  </div>
+</footer>
+
+<div class="gaveta-fundo" id="gavetaFundo" role="dialog" aria-modal="true" aria-label="Carrinho">
+  <aside class="gaveta">
+    <div class="gaveta-topo"><h2>Teu carrinho</h2><button class="fechar" id="fecharCarrinho" type="button" aria-label="Fechar carrinho">✕</button></div>
+    <div class="gaveta-itens" id="itensCarrinho"></div>
+    <div class="gaveta-rodape" id="rodapeCarrinho"></div>
+  </aside>
+</div>
+
+<div class="cookies" id="cookies" hidden role="region" aria-label="Aviso de cookies">
+  <p>Usamos só o essencial pra vitrine funcionar (carrinho e tua escolha aqui). Com tua permissão, contamos visitas e cliques de forma agregada, sem te identificar. Detalhes na <a href="https://alissonlira.com.br/privacidade/">política de privacidade</a>.</p>
+  <div class="botoes">
+    <button id="cookieAceitar" type="button">Aceitar</button>
+    <button id="cookieRecusar" type="button">Recusar</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var NICHOS=[
+ {id:"todos",nome:"Tudo"},
+ {id:"casa",nome:"Casa e decoração"},
+ {id:"roupas",nome:"Roupas"},
+ {id:"beleza",nome:"Beleza"},
+ {id:"cozinha",nome:"Cozinha"},
+ {id:"saude",nome:"Saúde"},
+ {id:"tecnologia",nome:"Tecnologia"}
+];
+/* Produtos fixos da vitrine (links de afiliado reais).
+   Produtos do painel (admin.html) entram junto, salvos no navegador. */
+var PRODUTOS=[
+ {
+  "nome": "Camiseta Oversized Masculina Algodão Premium Streetwear Moderna Skate",
+  "preco": 24.89,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/1W1jDIRGJJ",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-mdbqq7uhmpma21@resize_w800_nl.webp"
+ },
+ {
+  "nome": "BEAST FASHION Camiseta oversized streetwear, modelagem larga para um e",
+  "preco": 27.97,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/3g6DnI5p3b",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-8259i-mg19o5wyqgi182@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Camiseta Oversized Streetwear Masculina 100% Algodão Padrão Americano",
+  "preco": 29.84,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/1BOsoijJwi",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-81zuk-ml3t433frcoz43@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Cropped Feminino Oversized Liso Camiseta Algodão Blusa Básica Academia Casual Confortável Streetwear Dia a Dia Feminina",
+  "preco": 25.17,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/30qX0t0xQz",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820mh-mtshaz86ww0214@resize_w800_nl.webp"
+ },
+ {
+  "nome": "T-shirt Streetwear Slim Feminina Cropped De Algodão Estampa Urbana Casual",
+  "preco": 25.76,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/3VmnbqFQv0",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-824i5-mpmno8468npd35@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Cropped Feminino Oversized Oncinha Estampado Camiseta Algodão Animal Print Blusa Streetwear Casual Moda Feminina Tendênc",
+  "preco": 28.76,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/9fNQx9Je0e",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-8258f-mskn6bhvbvnm1a@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Tênis Brown Suplly Low Skate Robusto Streetwear Premium Solado Resiste",
+  "preco": 79.6,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/W9C1ZoeTc",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820ll-mv6j88qgjdoh27@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Tênis Skate HEY JHOW Streetwear Premium Robusto Casual Confortável + 2",
+  "preco": 92.63,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/7KzWA9B6Rl",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820lh-musj56zzmewzfe@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Moletom Canguru Cruz Gótica Unissex Masculino e Feminino Streetwear Fl",
+  "preco": 41.9,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/2LaqD4ZyKT",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lvizd3i0xs9db9@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Moletom Masculino Adulto e Infantil Canguru Preto Unissex Estampado Alc",
+  "preco": 49.12,
+  "nicho": "roupas",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/1LiJ1Gycrs",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820l9-mmsxdy03jbifdb@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Relógio Masculino Saint Germain Bronx Black 40mm",
+  "preco": 129.0,
+  "nicho": "roupas",
+  "loja": "Mercado Livre",
+  "link": "https://meli.la/1spZrWT",
+  "foto": "https://http2.mlstatic.com/D_Q_NP_2X_891309-MLA99974332749_112025-AB.webp"
+ },
+ {
+  "nome": "Relógio Masculino Olevs 9931 Original com Caixa",
+  "preco": 119.99,
+  "nicho": "roupas",
+  "loja": "Mercado Livre",
+  "link": "https://meli.la/1g8xy4n",
+  "foto": "https://http2.mlstatic.com/D_Q_NP_2X_609213-MLB101378159767_122025-B.jpeg"
+ },
+ {
+  "nome": "Perfume Hibernatus 100ml _ Paris Elysses",
+  "preco": 48.9,
+  "nicho": "beleza",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/8Ks4Mg2yFp",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134201-23020-ijjzb0ep5anv13@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Trio Perfume Masculino 300ml | 211 For Men + Gold Milion + Selvage 100ml Cada",
+  "preco": 35.9,
+  "nicho": "beleza",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/3g6Eo6lThP",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820lh-mseg92p4be2s92@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Perfume Masculino Importado  Livence Rain 100ml | Marcante e Cheio de Atitude Entrega rapida",
+  "preco": 84.55,
+  "nicho": "beleza",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/9KkbYZ2lPf",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-8262j-mjr5rbk92xol08@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Perfume Saheb Intense Ard Al Zaafaran Masculino  50 ml • Alta Fixação • Importado • Aromático Amadeirado",
+  "preco": 75.0,
+  "nicho": "beleza",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/AUwYwhyK2u",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-81zuf-mmjdbo32hnnl6e@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Kit com 4 Perfumes Árabes Masculinos 100ml Cada Alta Fixação Importados",
+  "preco": 53.9,
+  "nicho": "beleza",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/115TdG3M3w",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820l9-mr1s244nilfr94@resize_w800_nl.webp"
+ },
+ {
+  "nome": "ROMANTIC CROWN Garrafa Térmica 800ml Aço Inox 304 Grande Capacidade com 2 Formas de Beber para Viagem e Esporte",
+  "preco": 44.99,
+  "nicho": "cozinha",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/4B2VP3VDxb",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-820m6-muvpgy6h648z59@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Garrafa Térmica Inox 500ml com Termômetro LED - Estilo Moderno e Isolamento Superior",
+  "preco": 18.51,
+  "nicho": "cozinha",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/4fylzyTJwk",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-7ravr-ma1alm0fi8pu71@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Garrafa térmica de aço inoxidável de 1.000 ml, com coador de chá, para água/café, mantém bebidas quentes e frias",
+  "preco": 34.8,
+  "nicho": "cozinha",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/1BOtpaoe26",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-825a6-mq33df0l9bm369@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Fone De Ouvido Sem Fio E6s Bluetooth 5.0  Tws Preto",
+  "preco": 15.04,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/2LarDfGbpw",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-822yz-mi8voaunyole28@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Fone Bluetooth Pro5 Premium | Imersão Total c Cancelamento Ruído Qualidade Superior p iPhoneAndroid",
+  "preco": 66.88,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/2VuHPyFyUz",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-81z1k-mg4gj8nwxkw7e0@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Fone de Ouvido Sem Fio Com Cancelamento De Ruído Bluetooth Pop-Up",
+  "preco": 59.99,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/20y0p3HsVu",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-7rffm-m4f5wo6pi7mjaa@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Fone M10 De Ouvido bluetooth 5.3 Sem Fio tws Estéreo Com Pod Carregador Power Bank",
+  "preco": 17.99,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/2BHR1MHFAx",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-8259y-mulayfalz1mt40@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Smartwatch Samsung Galaxy Fit 3 Sm-R390 Relógio Digital 40mm Grafite",
+  "preco": 208.48,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/9KkbYXGhai",
+  "foto": "https://down-br.img.susercontent.com/file/sg-11134201-7rdwf-mcjnhbqzlmww8c@resize_w800_nl.webp"
+ },
+ {
+  "nome": "Relógio Smartwatch W99+ Plus Serie 9 Amoled Chat GPT 45mm Ilha Dinamica GPS Microwear Original",
+  "preco": 151.6,
+  "nicho": "tecnologia",
+  "loja": "Shopee",
+  "link": "https://s.shopee.com.br/9V41kqG4Fl",
+  "foto": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-ls9g1zdtcnqcfa@resize_w800_nl.webp"
+ }
+];
+var nichoAtivo="todos";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function moeda(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function produtosDoPainel(){try{var p=JSON.parse(localStorage.getItem("achou-produtos-painel-v1")||"[]");return Array.isArray(p)?p:[]}catch(e){return[]}}
+function todosProdutos(){return produtosDoPainel().concat(PRODUTOS)}
+function carrinho(){try{var c=JSON.parse(localStorage.getItem("achou-carrinho-v1")||"[]");return Array.isArray(c)?c:[]}catch(e){return[]}}
+function salvarCarrinho(c){try{localStorage.setItem("achou-carrinho-v1",JSON.stringify(c))}catch(e){} atualizarQtd()}
+function atualizarQtd(){var q=carrinho().length,el=document.getElementById("qtdCarrinho");el.textContent=q;el.hidden=q===0}
+function consentiu(){try{return localStorage.getItem("achou-cookies-v1")==="aceito"}catch(e){return false}}
+function metrica(tipo){
+ if(!consentiu())return;
+ var U="https://xlwtwfnfkpsuktjhlraf.supabase.co";
+ var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
+ try{fetch(U+"/rest/v1/rpc/registrar_metrica_sistema",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_sistema:"achou",p_tipo:tipo}),keepalive:true}).catch(function(){})}catch(e){}
+}
+function renderNichos(){
+ document.getElementById("nichos").innerHTML=NICHOS.map(function(n){
+  return '<button type="button" data-nicho="'+n.id+'" class="'+(n.id===nichoAtivo?"ativo":"")+'" aria-pressed="'+(n.id===nichoAtivo)+'">'+esc(n.nome)+"</button>";
+ }).join("");
+}
+function filtrados(){
+ var termo=document.getElementById("busca").value.trim().toLowerCase();
+ var ordem=document.getElementById("ordenar").value;
+ var lista=todosProdutos().filter(function(p){
+  return (nichoAtivo==="todos"||p.nicho===nichoAtivo)&&(!termo||p.nome.toLowerCase().indexOf(termo)>=0);
+ });
+ if(ordem==="menor")lista=lista.slice().sort(function(a,b){return a.preco-b.preco});
+ if(ordem==="maior")lista=lista.slice().sort(function(a,b){return b.preco-a.preco});
+ return lista;
+}
+function render(){
+ renderNichos();
+ var lista=filtrados();
+ var nomeNicho=(NICHOS.filter(function(n){return n.id===nichoAtivo})[0]||{}).nome||"Tudo";
+ document.getElementById("contagem").textContent=lista.length?lista.length+" achadinho(s) em "+nomeNicho:"";
+ var grade=document.getElementById("grade");
+ if(!lista.length){
+  grade.innerHTML='<div class="vazio"><h3>Curadoria chegando</h3><p>Os achadinhos de '+esc(nomeNicho.toLowerCase())+' estão sendo selecionados um a um. Volta logo — ou dá uma olhada nos outros nichos enquanto isso.</p></div>';
+  return;
+ }
+ grade.innerHTML=lista.map(function(p,i){
+  var classeLoja=p.loja==="Mercado Livre"?"MercadoLivre":"Shopee";
+  return '<article class="card"><div class="foto"><img src="'+esc(p.foto)+'" alt="'+esc(p.nome)+'" loading="lazy"></div>'
+   +'<div class="corpo"><span class="selo-loja '+classeLoja+'">'+esc(p.loja)+"</span>"
+   +"<h3>"+esc(p.nome)+"</h3>"
+   +'<p class="preco">'+moeda(p.preco)+"<small>preço na loja, pode mudar</small></p>"
+   +'<div class="acoes"><a class="btn-comprar" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored" data-comprar>Ver na '+esc(p.loja)+"</a>"
+   +'<button class="btn-add" type="button" data-add="'+esc(p.link)+'">Adicionar ao carrinho</button></div></div></article>';
+ }).join("");
+}
+function renderCarrinho(){
+ var c=carrinho(),caixa=document.getElementById("itensCarrinho"),rodape=document.getElementById("rodapeCarrinho");
+ if(!c.length){caixa.innerHTML='<p style="text-align:center;color:var(--muted)">Carrinho vazio. Adiciona um achadinho pra ele aparecer aqui.</p>';rodape.innerHTML="";return}
+ caixa.innerHTML=c.map(function(p,i){
+  return '<div class="item-carrinho"><img src="'+esc(p.foto)+'" alt=""><div class="info"><b>'+esc(p.nome)+"</b>"+moeda(p.preco)+" · "+esc(p.loja)
+   +'</div><button class="remover" type="button" data-remover="'+i+'" aria-label="Remover do carrinho">Remover</button></div>';
+ }).join("");
+ var lojas={};c.forEach(function(p){lojas[p.loja]=(lojas[p.loja]||0)+1});
+ rodape.innerHTML="<p>Cada produto é comprado direto na loja dele. Toca em um pra abrir a página oficial e finalizar por lá.</p>"
+  +c.map(function(p){return '<a class="btn-comprar" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored" data-comprar>Comprar na '+esc(p.loja)+" — "+moeda(p.preco)+"</a>"}).join("");
+}
+document.getElementById("nichos").addEventListener("click",function(e){
+ var b=e.target.closest("[data-nicho]");if(!b)return;nichoAtivo=b.getAttribute("data-nicho");render();
+});
+document.getElementById("busca").addEventListener("input",render);
+document.getElementById("ordenar").addEventListener("change",render);
+document.addEventListener("click",function(e){
+ var add=e.target.closest("[data-add]");
+ if(add){
+  var p=todosProdutos().filter(function(x){return x.link===add.getAttribute("data-add")})[0];
+  if(p){var c=carrinho();c.push(p);salvarCarrinho(c);metrica("produto_adicionado");add.textContent="Adicionado ✓";setTimeout(render,900)}
+  return;
+ }
+ if(e.target.closest("[data-comprar]"))metrica("clique_comprar");
+ var rem=e.target.closest("[data-remover]");
+ if(rem){var c2=carrinho();c2.splice(Number(rem.getAttribute("data-remover")),1);salvarCarrinho(c2);renderCarrinho()}
+});
+var fundo=document.getElementById("gavetaFundo");
+function abrirCarrinho(){renderCarrinho();fundo.classList.add("aberta");document.getElementById("fecharCarrinho").focus()}
+function fecharCarrinho(){fundo.classList.remove("aberta");document.getElementById("abrirCarrinho").focus()}
+document.getElementById("abrirCarrinho").addEventListener("click",abrirCarrinho);
+document.getElementById("fecharCarrinho").addEventListener("click",fecharCarrinho);
+fundo.addEventListener("click",function(e){if(e.target===fundo)fecharCarrinho()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&fundo.classList.contains("aberta"))fecharCarrinho()});
+/* Cookies: nada de contagem antes do aceite. */
+(function(){
+ var escolha=null;try{escolha=localStorage.getItem("achou-cookies-v1")}catch(e){}
+ var caixa=document.getElementById("cookies");
+ if(!escolha)caixa.hidden=false;
+ function decidir(v){try{localStorage.setItem("achou-cookies-v1",v)}catch(e){}caixa.hidden=true;if(v==="aceito")metrica("visita")}
+ document.getElementById("cookieAceitar").addEventListener("click",function(){decidir("aceito")});
+ document.getElementById("cookieRecusar").addEventListener("click",function(){decidir("recusado")});
+ if(escolha==="aceito"&&!sessionStorage.getItem("achou-visita")){try{sessionStorage.setItem("achou-visita","1")}catch(e){}metrica("visita")}
+})();
+atualizarQtd();render();
+</script>
+</body>
+</html>

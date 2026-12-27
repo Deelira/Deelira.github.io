@@ -694,6 +694,7 @@ var SISTEMAS=[
  {id:"luciano",desativado:true,nome:"Luciano Lanches",desc:"Pedidos próprios sem mensalidade de plataforma.",url:"https://luciano-lanches.alissonlira.com.br",admin:"https://luciano-lanches.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"casamento",nome:"Casamento Ana e Pedro",desc:"Presentes virtuais com Pix direto pros noivos e confirmação de presença.",url:"https://anaepedro.alissonlira.com.br",admin:"https://anaepedro.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"drip",nome:"Drip Lira Look",desc:"Vitrine streetwear masculina e feminina — Shopee e Mercado Livre, com comissão.",url:"https://drip.alissonlira.com.br",admin:"https://drip.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","clique_comprar","venda_confirmada"]},
+ {id:"achou",nome:"ACHOU.",desc:"Vitrine de afiliados multi-nicho — casa, roupas, beleza, cozinha, saúde e tecnologia (Shopee e Mercado Livre, com comissão).",url:"https://achou.alissonlira.com.br",admin:"https://achou.alissonlira.com.br/admin.html",contadores:["visita","produto_adicionado","clique_comprar"]},
  {id:"moto-jefferson",nome:"Jefferson Motos",desc:"Peças de moto em estoque com pedido pelo WhatsApp.",url:"https://moto-jefferson.alissonlira.com.br",admin:"https://moto-jefferson.alissonlira.com.br/admin.html",contadores:["visita","carrinho_criado","produto_adicionado","pedido_finalizado"]},
  {id:"eujuro",nome:"Eu Juro",desc:"Sites de casamento com confirmação de presença e presentes sem taxa.",url:"https://alissonlira.com.br/eujuro/",admin:"https://alissonlira.com.br/eujuro/admin.html",contadores:["visita","pedido_finalizado"]},
  {id:"portfolio",nome:"Portfólio",desc:"Tua página principal de vendas. Edite conteúdo, preços e identidades pelo PDF.",url:"https://alissonlira.com.br",admin:"/admin/portfolio.html",contadores:["visita"]}
@@ -908,9 +909,9 @@ $("trocar-senha-form").addEventListener("submit",async function(e){
 
 setInterval(function(){var agora=new Date().toLocaleTimeString("pt-BR");$("relogio").textContent=agora;var dr=$("desktop-relogio");if(dr)dr.textContent=agora},1000);
 
-var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:(["jobs","sl-presents","drip","portfolio"].indexOf(s.id)>=0?"principais":"prospectos"),desativado:!!s.desativado,jobs:s.nome==="Jobs Fotografias",contadores:s.contadores||[]}})
+var TODOS=SISTEMAS.map(function(s){return{id:s.id||"",nome:s.nome,desc:s.desc,url:s.url,admin:s.admin||"",grupo:(["jobs","sl-presents","drip","achou","portfolio"].indexOf(s.id)>=0?"principais":"prospectos"),desativado:!!s.desativado,jobs:s.nome==="Jobs Fotografias",contadores:s.contadores||[]}})
  .concat(CLIENTES.map(function(c){return{id:c[1],nome:c[0],desc:"Página de apresentação com vitrine e contato.",url:c[2],admin:c[2]+"/admin.html",grupo:"prospectos",desativado:!!c[4],contadores:c[3]||["visita"]}}));
-var ORDEM={jobs:0,"sl-presents":1,drip:2,portfolio:3};
+var ORDEM={jobs:0,"sl-presents":1,drip:2,achou:3,portfolio:4};
 TODOS.sort(function(a,b){return (ORDEM[a.id]!=null?ORDEM[a.id]:9)-(ORDEM[b.id]!=null?ORDEM[b.id]:9)});
 var statusAtual={};TODOS.forEach(function(s,i){if(s.desativado)statusAtual[i]="off"});
 function linha(s,i){
@@ -2338,6 +2339,7 @@ var ALIASES_SISTEMAS_CORUJETA={
   "jobs":["jobs fotografias","jobs fotografia","live fotos","jobs","job"],
   "sl-presents":["sl presents","slpresents","presents","loja da mae","sl"],
   "drip":["drip lira look","lira look","drip","loja de roupa","streetwear"],
+  "achou":["achou","achadinhos","loja de tudo","vitrine","afiliados","shopee","mercado livre"],
   "portfolio":["portfolio","pagina de vendas","pagina principal de vendas"],
   "bugarena":["bugarena","bug arena","quiz de programacao"],
   "casamento":["casamento ana e pedro","ana e pedro","casamento"],
