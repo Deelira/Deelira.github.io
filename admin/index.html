@@ -681,9 +681,25 @@ footer b{display:block;color:var(--tx,#f2efe7);font-size:14px}
 var LOGIN_EMAIL="alisson@lira.com.br";
 var SB_URL="https://xlwtwfnfkpsuktjhlraf.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
-var sbAuth=(window.supabase&&window.supabase.createClient)
-  ?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
-  :null;
+/* Conta reserva (Sao Paulo): se a conta antiga estiver fora/restrita
+   (402 de cota, 5xx ou rede), o login cai pra ca, igual ao painel do
+   Jobs. A senha da reserva e definida pelo "Esqueci minha senha". */
+var SB_SP_URL="https://ucmkcqxitdiisaiwsrgu.supabase.co";
+var SB_SP_KEY="sb_publishable_Bc3k7RO3BCC1m9jl17ts8w_UbgSyZPs";
+function criarClienteAuth(url,key,storageKey){
+  return (window.supabase&&window.supabase.createClient)
+    ?window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:storageKey}})
+    :null;
+}
+var sbAuthAntiga=criarClienteAuth(SB_URL,SB_KEY,"sb-xlwtwfnfkpsuktjhlraf-auth-token");
+var sbAuthSP=criarClienteAuth(SB_SP_URL,SB_SP_KEY,"central-auth-sp");
+var sbAuth=sbAuthAntiga||sbAuthSP;
+function servidorFora(err){
+  var st=Number(err&&err.status)||0;
+  var m=String((err&&err.message)||err||"").toLowerCase();
+  return st===402||st>=500||m.indexOf("restricted")>=0||m.indexOf("egress")>=0
+    ||m.indexOf("failed to fetch")>=0||m.indexOf("network")>=0||m.indexOf("load failed")>=0;
+}
 /* Limpa a trava local antiga: ela não vale mais. */
 try{localStorage.removeItem("central-alisson-senha-hash");sessionStorage.removeItem("central-alisson")}catch(e){}
 
@@ -832,7 +848,9 @@ function msgErroAuth(err){
     return "A senha nova precisa ser diferente da atual.";
   if(m.indexOf("rate")>=0||m.indexOf("too many")>=0||m.indexOf("security purposes")>=0)
     return "Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.";
-  return "Não consegui concluir agora. Confere a internet e tenta de novo.";
+  if(servidorFora(err))
+    return "O servidor principal está em manutenção agora. Tenta de novo em instantes ou redefine a senha em “Esqueci minha senha” para entrar pelo servidor reserva.";
+  return "Não consegui concluir agora. Tenta de novo em instantes.";
 }
 $("login-form").addEventListener("submit",async function(e){
   e.preventDefault();erroLogin("");
@@ -847,11 +865,21 @@ $("login-form").addEventListener("submit",async function(e){
   btn.textContent=modo==="recuperar"?"Redefinindo senha…":"Entrando…";
   try{
     if(modo==="recuperar"){
-      var resp=await fetch(SB_URL+"/functions/v1/central-redefinir-senha",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
-        body:JSON.stringify({painel:"central",email:$("email").value.trim().toLowerCase(),novaSenha:senha})
-      });
+      var corpoRec=JSON.stringify({painel:"central",email:$("email").value.trim().toLowerCase(),novaSenha:senha});
+      var pedirRedefinir=function(url,key){
+        return fetch(url+"/functions/v1/central-redefinir-senha",{
+          method:"POST",
+          headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},
+          body:corpoRec
+        });
+      };
+      var resp=null;
+      try{resp=await pedirRedefinir(SB_URL,SB_KEY)}catch(e){resp=null}
+      if(!resp||resp.status===402||resp.status>=500){
+        /* Conta antiga fora: redefine na reserva (SP), onde o login
+           de fallback vai conferir a senha nova. */
+        resp=await pedirRedefinir(SB_SP_URL,SB_SP_KEY);
+      }
       var dados={};try{dados=await resp.json()}catch(e){}
       if(!resp.ok){
         erroLogin(dados.erro==="bloqueado"?"Muitas tentativas seguidas. Espera um pouquinho e tenta de novo."
@@ -864,7 +892,16 @@ $("login-form").addEventListener("submit",async function(e){
       $("senha").focus();
       return;
     }
-    var r=await sbAuth.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha});
+    var r=sbAuthAntiga?await sbAuthAntiga.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha}):{error:{status:503,message:"sem cliente"}};
+    if(r.error&&servidorFora(r.error)&&sbAuthSP){
+      /* Conta antiga fora/restrita: entra pela reserva (SP). */
+      var rSP=await sbAuthSP.auth.signInWithPassword({email:LOGIN_EMAIL,password:senha});
+      if(!rSP.error&&rSP.data&&rSP.data.session){sbAuth=sbAuthSP;r=rSP}
+      else if(rSP.error&&String(rSP.error.message||"").toLowerCase().indexOf("invalid")>=0){
+        erroLogin("O servidor principal está em manutenção. Na primeira entrada pelo reserva, toca em “Esqueci minha senha”, define a senha e entra com ela.");
+        return;
+      }else{r=rSP}
+    }else if(!r.error){sbAuth=sbAuthAntiga}
     if(r.error){erroLogin(msgErroAuth(r.error));return}
     if(!r.data||!r.data.session){
       erroLogin("Não consegui concluir a entrada. Tenta de novo.");return;
@@ -876,7 +913,8 @@ $("login-form").addEventListener("submit",async function(e){
 });
 $("sair").addEventListener("click",async function(){
   this.disabled=true;
-  try{if(sbAuth)await sbAuth.auth.signOut()}catch(e){}
+  try{if(sbAuthAntiga)await sbAuthAntiga.auth.signOut()}catch(e){}
+  try{if(sbAuthSP)await sbAuthSP.auth.signOut()}catch(e){}
   location.reload();
 });
 function msgTrocar(msg){var e=$("trocar-senha-msg");e.textContent=msg;e.hidden=!msg}
@@ -4073,16 +4111,17 @@ pintarFontesUsuarios();
 
 /* Inicialização: sessão do Supabase Auth (persistida e renovada) entra
    direto — agora sim, com TODOS e demais estruturas já prontas. */
-if(sbAuth){
-  sbAuth.auth.onAuthStateChange(function(evento,sessao){
-    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
+[sbAuthAntiga,sbAuthSP].forEach(function(cliente){
+  if(!cliente)return;
+  cliente.auth.onAuthStateChange(function(evento,sessao){
+    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL){sbAuth=cliente;entrar()}
   });
-  sbAuth.auth.getSession().then(function(r){
+  cliente.auth.getSession().then(function(r){
     var sessao=r&&r.data?r.data.session:null;
-    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL)entrar();
-    else if(sessao)sbAuth.auth.signOut();
+    if(sessao&&sessao.user&&String(sessao.user.email||"").toLowerCase()===LOGIN_EMAIL){sbAuth=cliente;entrar()}
+    else if(sessao)cliente.auth.signOut();
   }).catch(function(){});
-}
+});
 
 /* KPI nunca estoura o cartão: se o número (ex.: 104% ou valor grande)
    não couber, a fonte encolhe até caber — vale pra todos os KPIs. */
