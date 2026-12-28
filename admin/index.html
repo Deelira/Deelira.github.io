@@ -860,6 +860,24 @@ $("login-form").addEventListener("submit",async function(e){
   if(modo==="recuperar"){
     if(senha.length<6){erroLogin("A senha precisa ter pelo menos 6 caracteres.");return}
     if(senha!==$("confirmar-senha").value){erroLogin("As senhas não são iguais. Confere e tenta de novo.");return}
+    /* Senha vazada (Have I Been Pwned, k-anonymity): só os 5 primeiros
+       caracteres do hash SHA-1 saem do aparelho, nunca a senha.
+       Serviço fora = segue sem travar. */
+    try{
+      var hashBuf=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(senha));
+      var hashHex=Array.prototype.map.call(new Uint8Array(hashBuf),function(b){return("0"+b.toString(16)).slice(-2)}).join("").toUpperCase();
+      var respPwned=await fetch("https://api.pwnedpasswords.com/range/"+hashHex.slice(0,5),{headers:{"Add-Padding":"true"}});
+      if(respPwned.ok){
+        var sufixo=hashHex.slice(5),linhas=(await respPwned.text()).split(/\r?\n/);
+        for(var i=0;i<linhas.length;i++){
+          var partes=linhas[i].split(":");
+          if(partes[0]&&partes[0].trim().toUpperCase()===sufixo&&(parseInt(partes[1],10)||0)>0){
+            erroLogin("Essa senha já apareceu em vazamentos de dados. Escolhe outra, que tu não use em outro lugar.");
+            return;
+          }
+        }
+      }
+    }catch(e){/* falha aberta: não trava a redefinição */}
   }
   btn.disabled=true;
   btn.textContent=modo==="recuperar"?"Redefinindo senha…":"Entrando…";
